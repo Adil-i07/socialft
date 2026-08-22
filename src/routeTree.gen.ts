@@ -12,10 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PagesRouteImport } from './routes/pages'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
+import { Route as ProfileEditRouteImport } from './routes/profile.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +36,11 @@ const GroupsRoute = GroupsRouteImport.update({
   path: '/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -40,6 +49,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const PagesRoute = PagesRouteImport.update({
   id: '/pages',
   path: '/pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyclopediaIndexRoute = EncyclopediaIndexRouteImport.update({
@@ -52,23 +66,41 @@ const EncyclopediaSlugRoute = EncyclopediaSlugRouteImport.update({
   path: '/encyclopedia/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileEditRoute = ProfileEditRouteImport.update({
+  id: '/profile/edit',
+  path: '/profile/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/groups': typeof GroupsRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/groups': typeof GroupsRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia': typeof EncyclopediaIndexRoute
 }
 export interface FileRoutesById {
@@ -76,9 +108,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/groups': typeof GroupsRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
 }
 export interface FileRouteTypes {
@@ -87,27 +123,39 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/groups'
+    | '/messages'
     | '/notifications'
     | '/pages'
+    | '/settings'
     | '/encyclopedia/$slug'
+    | '/profile/$username'
+    | '/profile/edit'
     | '/encyclopedia/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/groups'
+    | '/messages'
     | '/notifications'
     | '/pages'
+    | '/settings'
     | '/encyclopedia/$slug'
+    | '/profile/$username'
+    | '/profile/edit'
     | '/encyclopedia'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/groups'
+    | '/messages'
     | '/notifications'
     | '/pages'
+    | '/settings'
     | '/encyclopedia/$slug'
+    | '/profile/$username'
+    | '/profile/edit'
     | '/encyclopedia/'
   fileRoutesById: FileRoutesById
 }
@@ -115,9 +163,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   GroupsRoute: typeof GroupsRoute
+  MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
   PagesRoute: typeof PagesRoute
+  SettingsRoute: typeof SettingsRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
+  ProfileEditRoute: typeof ProfileEditRoute
   EncyclopediaIndexRoute: typeof EncyclopediaIndexRoute
 }
 
@@ -144,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notifications': {
       id: '/notifications'
       path: '/notifications'
@@ -156,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/pages'
       fullPath: '/pages'
       preLoaderRoute: typeof PagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyclopedia/': {
@@ -172,6 +238,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncyclopediaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/edit': {
+      id: '/profile/edit'
+      path: '/profile/edit'
+      fullPath: '/profile/edit'
+      preLoaderRoute: typeof ProfileEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -179,9 +259,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   GroupsRoute: GroupsRoute,
+  MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
   PagesRoute: PagesRoute,
+  SettingsRoute: SettingsRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
+  ProfileEditRoute: ProfileEditRoute,
   EncyclopediaIndexRoute: EncyclopediaIndexRoute,
 }
 export const routeTree = rootRouteImport

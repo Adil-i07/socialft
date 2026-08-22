@@ -113,3 +113,161 @@ export function slugify(input: string) {
       .slice(0, 80) || `entry-${Date.now()}`
   );
 }
+
+/* ───────────── โปรไฟล์ ───────────── */
+
+export async function fetchProfileByUsername(username: string) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("username", username)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchPostsByAuthor(authorId: string) {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("author_id", authorId)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
+/* ───────────── ข้อความ / แชท ───────────── */
+
+export type MiniProfile = { id: string; username: string; avatar_url: string | null };
+
+export type ConversationRow = {
+  id: string;
+  last_message_at: string;
+  last_read_at: string;
+  others: MiniProfile[];
+  lastMessage: string | null;
+  unread: boolean;
+};
+
+export async function fetchConversations(userId: string): Promise<ConversationRow[]> {
+  const { data: mine, error } = await supabase
+    .from("conversation_participants")
+    .select("conversation_id,last_read_at, conversation:conversations(id,last_message_at)")
+    .eq("user_id", userId);
+  if (error) throw error;
+
+  const rows = (mine ?? []) as unknown as {
+    conversation_id: string;
+    last_read_at: string;
+    conversation: { id: string; last_message_at: string } | null;
+  }[];
+  const ids = rows.map((r) => r.conversation_id);
+  if (ids.length === 0) return [];
+
+  const [{ data: parts }, { data: msgs }] = await Promise.all([
+    supabase
+      .from("conversation_participants")
+      .select("conversation_id,user_id, profile:profiles!conversation_participants_user_id_fkey(id,username,avatar_url)")
+      .in("conversation_id", ids),
+    supabase
+      .from("messages")
+      .select("conversation_id,content,created_at")
+      .in("conversation_id", ids)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const partsByConv = new Map<string, MiniProfile[]>();
+  for (const p of (parts ?? []) as unknown as {
+    conversation_id: string;
+    user_id: string;
+    profile: MiniProfile | null;
+  }[]) {
+    if (p.user_id === userId || !p.profile) continue;
+    const list = partsByConv.get(p.conversation_id) ?? [];
+    list.push(p.profile);
+    partsByConv.set(p.conversation_id, list);
+  }
+
+  const lastByConv = new Map<string, { content: string; created_at: string }>();
+  for (const m of (msgs ?? []) as { conversation_id: string; content: string; created_at: string }[]) {
+    if (!lastByConv.has(m.conversation_id)) lastByConv.set(m.conversation_id, m);
+  }
+
+  return rows
+    .map((r) => {
+      const last = lastByConv.get(r.conversation_id) ?? null;
+      const lastAt = r.conversation?.last_message_at ?? last?.created_at ?? r.last_read_at;
+      return {
+        id: r.conversation_id,
+        last_message_at: lastAt,
+        last_read_at: r.last_read_at,
+        others: partsByConv.get(r.conversation_id) ?? [],
+        lastMessage: last?.content ?? null,
+        unread: !!last && new Date(last.created_at) > new Date(r.last_read_at),
+      };
+    })
+    .sort((a, b) => +new Date(b.last_message_at) - +new Date(a.last_message_at));
+}
+
+export type MessageRow = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  created_at: string;
+};
+
+export async function fetchMessages(conversationId: string) {
+  const { data, error } = await supabase
+    .from("messages")
+    .select("id,conversation_id,sender_id,content,created_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true })
+    .limit(300);
+  if (error) throw error;
+  return (data ?? []) as MessageRow[];
+}
+
+/** หาห้องสนทนาแบบตัวต่อตัว ถ้ายังไม่มีก็สร้างใหม่ */
+export async function getOrCreateConversation(meId: string, otherId: string) {
+  const { data: mine } = await supabase
+    .from("conversation_participants")
+    .select("conversation_id")
+    .eq("user_id", meId);
+  const ids = (mine ?? []).map((r) => r.conversation_id);
+  if (ids.length) {
+    const { data: shared } = await supabase
+      .from("conversation_participants")
+      .select("conversation_id")
+      .eq("user_id", otherId)
+      .in("conversation_id", ids);
+    if (shared && shared.length) return shared[0].conversation_id;
+  }
+
+  const { data: conv, error } = await supabase
+    .from("conversations")
+    .insert({ created_by: meId })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { error: pErr } = await supabase.from("conversation_participants").insert([
+    { conversation_id: conv.id, user_id: meId },
+    { conversation_id: conv.id, user_id: otherId },
+  ]);
+  if (pErr) throw pErr;
+  return conv.id;
+}
+
+export async function searchProfiles(term: string, excludeId: string) {
+  const q = term.trim();
+  if (!q) return [] as MiniProfile[];
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id,username,avatar_url")
+    .ilike("username", `%${q}%`)
+    .neq("id", excludeId)
+    .limit(10);
+  if (error) throw error;
+  return (data ?? []) as MiniProfile[];
+}

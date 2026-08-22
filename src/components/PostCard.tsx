@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
+import { PostMenu } from "@/components/PostMenu";
+import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -68,21 +70,27 @@ export function PostCard({ post }: { post: PostRow }) {
   return (
     <article className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
       <header className="flex flex-wrap items-center gap-2">
-        <span className="grid size-10 place-items-center rounded-full bg-secondary text-xl" aria-hidden>
-          {post.author?.avatar_url ? (
-            <img src={post.author.avatar_url} alt="" className="size-10 rounded-full object-cover" />
-          ) : (
-            "🙂"
-          )}
-        </span>
+        <UserAvatar value={post.author?.avatar_url} />
         <div className="min-w-0">
-          <div className="font-semibold">{post.author?.username ?? "ผู้ใช้"}</div>
+          <div className="font-semibold">
+            {post.author?.username ? (
+              <Link
+                to="/profile/$username"
+                params={{ username: post.author.username }}
+                className="hover:underline"
+              >
+                {post.author.username}
+              </Link>
+            ) : (
+              "ผู้ใช้"
+            )}
+          </div>
           <div className="text-xs text-muted-foreground">
             🕒 {new Date(post.created_at).toLocaleString("th-TH")}
           </div>
         </div>
 
-        <div className="ml-auto flex flex-wrap gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {post.group && (
             <span className="rounded-full bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
               👥 กลุ่ม · {post.group.name}
@@ -98,6 +106,7 @@ export function PostCard({ post }: { post: PostRow }) {
               📚 สารานุกรมเสรี
             </span>
           )}
+          {profile && <PostMenu post={post} />}
         </div>
       </header>
 
