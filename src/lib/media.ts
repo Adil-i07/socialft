@@ -1,0 +1,37 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export const MEDIA_BUCKET = "media";
+
+export type UploadedMedia = { path: string; type: "image" | "video" };
+
+/** อัปโหลดไฟล์ภาพ/วิดีโอจากเครื่องเข้าคลังสื่อของแอปโดยตรง */
+export async function uploadMedia(file: File, userId: string): Promise<UploadedMedia> {
+  const isVideo = file.type.startsWith("video/");
+  const isImage = file.type.startsWith("image/");
+  if (!isVideo && !isImage) throw new Error("รองรับเฉพาะไฟล์ภาพและวิดีโอ");
+  if (file.size > 50 * 1024 * 1024) throw new Error("ไฟล์ใหญ่เกิน 50MB");
+
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? (isVideo ? "mp4" : "jpg");
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(error.message);
+  return { path, type: isVideo ? "video" : "image" };
+}
+
+const urlCache = new Map<string, string>();
+
+/** แปลงค่าที่เก็บใน media_url เป็น URL ที่ใช้แสดงผลได้ (รองรับลิงก์เดิมจากระบบเก่า) */
+export async function resolveMediaUrl(value: string | null): Promise<string | null> {
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  const cached = urlCache.get(value);
+  if (cached) return cached;
+  const { data, error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .createSignedUrl(value, 60 * 60 * 6);
+  if (error || !data?.signedUrl) return null;
+  urlCache.set(value, data.signedUrl);
+  return data.signedUrl;
+}
