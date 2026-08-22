@@ -1,0 +1,86 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { fetchNotifications } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+export const Route = createFileRoute("/notifications")({
+  head: () => ({
+    meta: [
+      { title: "การแจ้งเตือน — Fā Taek Social" },
+      {
+        name: "description",
+        content: "ดูการแจ้งเตือนแบบเรียลไทม์เมื่อมีคนถูกใจหรือแสดงความคิดเห็นในโพสต์ของคุณ",
+      },
+      { property: "og:title", content: "การแจ้งเตือน — Fā Taek Social" },
+      { property: "og:description", content: "การแจ้งเตือนไลก์และคอมเมนต์แบบเรียลไทม์" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: NotificationsPage,
+});
+
+function NotificationsPage() {
+  const { session } = useAuth();
+  const qc = useQueryClient();
+  const { data: items = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: fetchNotifications,
+    enabled: !!session,
+  });
+
+  const markAll = async () => {
+    const ids = items.filter((n) => !n.is_read).map((n) => n.id);
+    if (!ids.length) return;
+    await supabase.from("notifications").update({ is_read: true }).in("id", ids);
+    void qc.invalidateQueries({ queryKey: ["notifications"] });
+  };
+
+  return (
+    <AppShell>
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <h1 className="brush text-3xl text-primary-deep">🔔 การแจ้งเตือน</h1>
+          <Button className="ml-auto" variant="secondary" size="sm" onClick={() => void markAll()}>
+            ✅ อ่านทั้งหมด
+          </Button>
+        </div>
+
+        {!session && (
+          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            🔑 เข้าสู่ระบบเพื่อดูการแจ้งเตือนของคุณ
+          </div>
+        )}
+
+        {session && items.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            🌱 ยังไม่มีการแจ้งเตือน
+          </div>
+        )}
+
+        <div className="space-y-2">
+          {items.map((n) => (
+            <div
+              key={n.id}
+              className={`rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] ${
+                n.is_read ? "bg-card" : "bg-secondary"
+              }`}
+            >
+              <span className="mr-2 text-lg" aria-hidden>
+                {n.type === "like" ? "💚" : n.type === "comment" ? "💬" : "📢"}
+              </span>
+              {n.message}
+              <div className="mt-1 text-xs text-muted-foreground">
+                🕒 {new Date(n.created_at).toLocaleString("th-TH")}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </AppShell>
+  );
+}

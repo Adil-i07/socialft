@@ -1,0 +1,120 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/useAuth";
+import { fetchPages, slugify } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/pages")({
+  head: () => ({
+    meta: [
+      { title: "เพจ — Fā Taek Social" },
+      {
+        name: "description",
+        content: "รวมเพจของร้านค้า ชุมชน และผู้สร้างสรรค์บน Fā Taek Social พร้อมสร้างเพจของคุณเอง",
+      },
+      { property: "og:title", content: "เพจ — Fā Taek Social" },
+      { property: "og:description", content: "รวมเพจของชุมชน Fā Taek และสร้างเพจใหม่ได้ทันที" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: PagesPage,
+});
+
+function PagesPage() {
+  const { profile } = useAuth();
+  const qc = useQueryClient();
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
+  const [desc, setDesc] = useState("");
+
+  const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
+
+  const create = async () => {
+    if (!profile) { toast.error("กรุณาเข้าสู่ระบบ"); return; }
+    if (name.trim().length < 2) { toast.error("ตั้งชื่อเพจอย่างน้อย 2 ตัวอักษร"); return; }
+    const { error } = await supabase.from("pages").insert({
+      owner_id: profile.id,
+      name: name.trim().slice(0, 100),
+      slug: slugify(name),
+      category: category.trim().slice(0, 60) || null,
+      description: desc.trim().slice(0, 500) || null,
+    });
+    if (error) { toast.error(error.message); return; }
+    setName("");
+    setCategory("");
+    setDesc("");
+    toast.success("สร้างเพจแล้ว 📣");
+    void qc.invalidateQueries({ queryKey: ["pages"] });
+  };
+
+  return (
+    <AppShell>
+      <div className="space-y-5">
+        <h1 className="brush text-3xl text-primary-deep">📣 เพจ</h1>
+
+        {profile && (
+          <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+            <h2 className="font-semibold">➕ สร้างเพจใหม่</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Input
+                placeholder="📣 ชื่อเพจ"
+                value={name}
+                maxLength={100}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Input
+                placeholder="🏷️ หมวดหมู่"
+                value={category}
+                maxLength={60}
+                onChange={(e) => setCategory(e.target.value)}
+              />
+            </div>
+            <Textarea
+              placeholder="📝 คำอธิบายเพจ"
+              value={desc}
+              maxLength={500}
+              onChange={(e) => setDesc(e.target.value)}
+            />
+            <div className="flex justify-end">
+              <Button onClick={() => void create()}>🌿 สร้างเพจ</Button>
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {pages.map((p) => (
+            <div
+              key={p.id}
+              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+            >
+              <div className="text-2xl" aria-hidden>
+                📣
+              </div>
+              <h3 className="text-lg font-bold">{p.name}</h3>
+              {p.category && (
+                <span className="mt-1 inline-block rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">
+                  🏷️ {p.category}
+                </span>
+              )}
+              <p className="mt-2 text-sm text-muted-foreground">{p.description ?? "—"}</p>
+            </div>
+          ))}
+        </div>
+
+        {pages.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            🌱 ยังไม่มีเพจ สร้างเพจแรกกันเลย
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

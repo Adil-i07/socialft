@@ -1,0 +1,45 @@
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+/** ฟังการเปลี่ยนแปลงแบบเรียลไทม์ของ likes / comments / notifications */
+export function useRealtime(userId: string | null | undefined) {
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("fatak-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
+        void qc.invalidateQueries({ queryKey: ["posts"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => {
+        void qc.invalidateQueries({ queryKey: ["posts"] });
+        void qc.invalidateQueries({ queryKey: ["comments"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+        void qc.invalidateQueries({ queryKey: ["posts"] });
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel(`fatak-notif-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["notifications"] });
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc, userId]);
+}

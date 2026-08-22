@@ -1,0 +1,183 @@
+import { useState, type ReactNode } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { useAuth } from "@/hooks/useAuth";
+import { useRealtime } from "@/hooks/useRealtime";
+import { fetchNotifications } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+
+const NAV = [
+  { to: "/", emoji: "🏡", label: "หน้าฟีดหลัก" },
+  { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
+  { to: "/groups", emoji: "👥", label: "กลุ่ม" },
+  { to: "/pages", emoji: "📣", label: "เพจ" },
+  { to: "/notifications", emoji: "🔔", label: "การแจ้งเตือน" },
+] as const;
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { session, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useRealtime(profile?.id);
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: fetchNotifications,
+    enabled: !!session,
+  });
+  const unread = notifications.filter((n) => !n.is_read).length;
+
+  const markAllRead = async () => {
+    const ids = notifications.filter((n) => !n.is_read).map((n) => n.id);
+    if (!ids.length) return;
+    await supabase.from("notifications").update({ is_read: true }).in("id", ids);
+    void qc.invalidateQueries({ queryKey: ["notifications"] });
+  };
+
+  const handleSignOut = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await signOut();
+    toast.success("ออกจากระบบแล้ว 👋");
+    void navigate({ to: "/auth", replace: true });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+          <button
+            type="button"
+            aria-label="เปิดเมนู"
+            className="rounded-xl px-2 py-1 text-xl hover:bg-secondary md:hidden"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            ☰
+          </button>
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-2xl" aria-hidden>
+              🌿
+            </span>
+            <span className="brush text-2xl text-primary-deep">Fā Taek Social</span>
+          </Link>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="การแจ้งเตือน"
+                  className="relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                >
+                  🔔
+                  {unread > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground">
+                      {unread}
+                    </span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-0">
+                <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                  <span className="font-semibold">🔔 การแจ้งเตือน</span>
+                  <button
+                    type="button"
+                    onClick={() => void markAllRead()}
+                    className="text-xs text-primary-deep hover:underline"
+                  >
+                    ✅ อ่านทั้งหมด
+                  </button>
+                </div>
+                <div className="max-h-80 overflow-y-auto">
+                  {!session && (
+                    <p className="p-4 text-sm text-muted-foreground">
+                      เข้าสู่ระบบเพื่อดูการแจ้งเตือน
+                    </p>
+                  )}
+                  {session && notifications.length === 0 && (
+                    <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน 🌱</p>
+                  )}
+                  {notifications.slice(0, 12).map((n) => (
+                    <div
+                      key={n.id}
+                      className={`border-b border-border/60 px-3 py-2 text-sm ${
+                        n.is_read ? "" : "bg-secondary/60"
+                      }`}
+                    >
+                      <span className="mr-1" aria-hidden>
+                        {n.type === "like" ? "💚" : n.type === "comment" ? "💬" : "📢"}
+                      </span>
+                      {n.message}
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(n.created_at).toLocaleString("th-TH")}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-border p-2">
+                  <Link to="/notifications" className="block text-center text-sm text-primary-deep hover:underline">
+                    ดูทั้งหมด →
+                  </Link>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            {session ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden text-sm sm:inline">
+                  🙂 {profile?.username ?? "ผู้ใช้"}
+                </span>
+                <Button variant="secondary" size="sm" onClick={() => void handleSignOut()}>
+                  🚪 ออก
+                </Button>
+              </div>
+            ) : (
+              <Link to="/auth">
+                <Button size="sm">🔑 เข้าสู่ระบบ</Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
+        <aside
+          className={`${menuOpen ? "block" : "hidden"} w-full shrink-0 md:block md:w-56`}
+        >
+          <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
+            {NAV.map((item) => {
+              const active =
+                item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "hover:bg-sidebar-accent text-sidebar-foreground"
+                  }`}
+                >
+                  <span aria-hidden>{item.emoji}</span>
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className={`${menuOpen ? "hidden" : "block"} min-w-0 flex-1 md:block`}>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
