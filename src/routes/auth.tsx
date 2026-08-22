@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth")({
@@ -70,11 +71,15 @@ function AuthPage() {
   };
 
   const google = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/` },
+    setBusy(true);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
     });
-    if (error) toast.error(error.message);
+    setBusy(false);
+    if (result.error) { toast.error("เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใช้อีเมลแทนได้ครับ"); return; }
+    if (result.redirected) return;
+    toast.success("ยินดีต้อนรับ 🌿");
+    void navigate({ to: "/", replace: true });
   };
 
   return (
