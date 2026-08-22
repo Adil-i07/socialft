@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PagesRouteImport } from './routes/pages'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
 
@@ -25,9 +27,19 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupsRoute = GroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagesRoute = PagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyclopediaIndexRoute = EncyclopediaIndexRouteImport.update({
@@ -44,14 +56,18 @@ const EncyclopediaSlugRoute = EncyclopediaSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/groups': typeof GroupsRoute
   '/notifications': typeof NotificationsRoute
+  '/pages': typeof PagesRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/groups': typeof GroupsRoute
   '/notifications': typeof NotificationsRoute
+  '/pages': typeof PagesRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/encyclopedia': typeof EncyclopediaIndexRoute
 }
@@ -59,21 +75,38 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/groups': typeof GroupsRoute
   '/notifications': typeof NotificationsRoute
+  '/pages': typeof PagesRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/notifications' | '/encyclopedia/$slug' | '/encyclopedia/'
+    | '/'
+    | '/auth'
+    | '/groups'
+    | '/notifications'
+    | '/pages'
+    | '/encyclopedia/$slug'
+    | '/encyclopedia/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/notifications' | '/encyclopedia/$slug' | '/encyclopedia'
+  to:
+    | '/'
+    | '/auth'
+    | '/groups'
+    | '/notifications'
+    | '/pages'
+    | '/encyclopedia/$slug'
+    | '/encyclopedia'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/groups'
     | '/notifications'
+    | '/pages'
     | '/encyclopedia/$slug'
     | '/encyclopedia/'
   fileRoutesById: FileRoutesById
@@ -81,7 +114,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  GroupsRoute: typeof GroupsRoute
   NotificationsRoute: typeof NotificationsRoute
+  PagesRoute: typeof PagesRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
   EncyclopediaIndexRoute: typeof EncyclopediaIndexRoute
 }
@@ -102,11 +137,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/groups': {
+      id: '/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notifications': {
       id: '/notifications'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages': {
+      id: '/pages'
+      path: '/pages'
+      fullPath: '/pages'
+      preLoaderRoute: typeof PagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyclopedia/': {
@@ -129,7 +178,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  GroupsRoute: GroupsRoute,
   NotificationsRoute: NotificationsRoute,
+  PagesRoute: PagesRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
   EncyclopediaIndexRoute: EncyclopediaIndexRoute,
 }
