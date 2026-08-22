@@ -461,9 +461,12 @@ export type Database = {
           claimed: boolean
           cover_url: string | null
           created_at: string
+          display_name: string | null
           email: string
           id: string
+          location: string | null
           roles: string
+          social_links: Json
           username: string
           website: string | null
         }
@@ -473,9 +476,12 @@ export type Database = {
           claimed?: boolean
           cover_url?: string | null
           created_at?: string
+          display_name?: string | null
           email: string
           id: string
+          location?: string | null
           roles?: string
+          social_links?: Json
           username: string
           website?: string | null
         }
@@ -485,9 +491,12 @@ export type Database = {
           claimed?: boolean
           cover_url?: string | null
           created_at?: string
+          display_name?: string | null
           email?: string
           id?: string
+          location?: string | null
           roles?: string
+          social_links?: Json
           username?: string
           website?: string | null
         }
@@ -551,9 +560,12 @@ export type Database = {
           claimed: boolean
           cover_url: string | null
           created_at: string
+          display_name: string | null
           email: string
           id: string
+          location: string | null
           roles: string
+          social_links: Json
           username: string
           website: string | null
         }
