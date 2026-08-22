@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
+import { PostMenu } from "@/components/PostMenu";
+import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
