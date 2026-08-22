@@ -1,0 +1,172 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { AppShell } from "@/components/AppShell";
+import { PostCard } from "@/components/PostCard";
+import { CoverBanner, UserAvatar } from "@/components/UserAvatar";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { fetchPostsByAuthor, fetchProfileByUsername, getOrCreateConversation } from "@/lib/queries";
+
+export const Route = createFileRoute("/profile/$username")({
+  head: ({ params }) => ({
+    meta: [
+      { title: `โปรไฟล์ ${params.username} — Fā Taek Social` },
+      {
+        name: "description",
+        content: `ดูโปรไฟล์ ประวัติ ลิงก์ และโพสต์ทั้งหมดของ ${params.username} บน Fā Taek Social`,
+      },
+      { property: "og:title", content: `โปรไฟล์ ${params.username} — Fā Taek Social` },
+      { property: "og:description", content: `โพสต์และประวัติของ ${params.username}` },
+      { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ProfilePage,
+});
+
+type SocialLink = { label?: string; url?: string };
+
+function ProfilePage() {
+  const { username } = Route.useParams();
+  const { profile: me } = useAuth();
+  const navigate = useNavigate();
+
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["profile", username],
+    queryFn: () => fetchProfileByUsername(username),
+  });
+
+  const { data: posts = [] } = useQuery({
+    queryKey: ["profile-posts", user?.id],
+    queryFn: () => fetchPostsByAuthor(user!.id),
+    enabled: !!user?.id,
+  });
+
+  const links: SocialLink[] = Array.isArray(user?.social_links)
+    ? (user!.social_links as SocialLink[])
+    : [];
+
+  const copyLink = async () => {
+    const url = `${window.location.origin}/profile/${username}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("คัดลอกลิงก์โปรไฟล์แล้ว 🔗");
+    } catch {
+      toast.error("คัดลอกไม่สำเร็จ");
+    }
+  };
+
+  const startChat = async () => {
+    if (!me || !user) {
+      toast.error("กรุณาเข้าสู่ระบบก่อนส่งข้อความ");
+      return;
+    }
+    try {
+      const id = await getOrCreateConversation(me.id, user.id);
+      void navigate({ to: "/messages", search: { c: id } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "เปิดห้องแชทไม่สำเร็จ");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <AppShell>
+        <p className="text-muted-foreground">⏳ กำลังโหลดโปรไฟล์...</p>
+      </AppShell>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AppShell>
+        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          🔍 ไม่พบผู้ใช้ชื่อ “{username}”
+        </div>
+      </AppShell>
+    );
+  }
+
+  const isMe = me?.id === user.id;
+
+  return (
+    <AppShell>
+      <div className="space-y-5">
+        <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
+          <CoverBanner value={user.cover_url} className="rounded-none border-0" />
+          <div className="-mt-10 flex flex-wrap items-end gap-4 px-5 pb-5">
+            <UserAvatar value={user.avatar_url} size={88} className="border-4 border-card" />
+            <div className="min-w-0 flex-1">
+              <h1 className="brush text-3xl text-primary-deep">
+                {user.display_name || user.username}
+              </h1>
+              <p className="text-sm text-muted-foreground">@{user.username}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => void copyLink()}>
+                🔗 คัดลอกลิงก์โปรไฟล์
+              </Button>
+              {isMe ? (
+                <Link to="/profile/edit">
+                  <Button size="sm">🎨 แก้ไขโปรไฟล์</Button>
+                </Link>
+              ) : (
+                <Button size="sm" onClick={() => void startChat()}>
+                  💬 ส่งข้อความ
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-border px-5 py-4 text-sm">
+            {user.bio && <p className="whitespace-pre-wrap">💬 {user.bio}</p>}
+            {user.location && <p className="text-muted-foreground">📍 {user.location}</p>}
+            {user.website && (
+              <p>
+                🌐{" "}
+                <a
+                  href={user.website}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="text-primary-deep hover:underline"
+                >
+                  {user.website}
+                </a>
+              </p>
+            )}
+            {links.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {links.map((l, i) => (
+                  <a
+                    key={i}
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground hover:bg-accent"
+                  >
+                    🔗 {l.label || l.url}
+                  </a>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              🗓️ เข้าร่วมเมื่อ {new Date(user.created_at).toLocaleDateString("th-TH")}
+            </p>
+          </div>
+        </section>
+
+        <h2 className="brush text-2xl text-primary-deep">📮 โพสต์ทั้งหมด</h2>
+        {posts.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            🌱 ยังไม่มีโพสต์
+          </div>
+        )}
+        {posts.map((p) => (
+          <PostCard key={p.id} post={p} />
+        ))}
+      </div>
+    </AppShell>
+  );
+}
