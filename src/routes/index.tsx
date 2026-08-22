@@ -1,24 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { AppShell } from "@/components/AppShell";
+import { Composer } from "@/components/Composer";
+import { PostCard } from "@/components/PostCard";
+import { fetchPosts, fetchPages, fetchGroups } from "@/lib/queries";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Fā Taek Social — ฟีดชุมชนโทนเขียว-ครีม" },
+      {
+        name: "description",
+        content:
+          "ฟีดหลักของ Fā Taek Social รวมโพสต์ล่าสุดจากเพื่อน กลุ่ม และเพจ พร้อมสารานุกรมเสรีของชุมชน",
+      },
+      { property: "og:title", content: "Fā Taek Social — ฟีดชุมชน" },
+      {
+        property: "og:description",
+        content: "โพสต์ แชร์ และเก็บความรู้ลงสารานุกรมเสรีของชุมชน Fā Taek",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: FeedPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function FeedPage() {
+  const { data: posts = [], isLoading } = useQuery({
+    queryKey: ["posts", "post"],
+    queryFn: () => fetchPosts("post"),
+  });
+  const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
+  const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AppShell>
+      <div className="space-y-5">
+        <h1 className="brush text-3xl text-primary-deep">🌿 ฟีดหลัก</h1>
+        <Composer
+          targets={{
+            pages: pages.map((p) => ({ id: p.id, name: p.name })),
+            groups: groups.map((g) => ({ id: g.id, name: g.name })),
+          }}
+        />
+        {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลดโพสต์...</p>}
+        {!isLoading && posts.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            🌱 ยังไม่มีโพสต์ เริ่มเขียนโพสต์แรกของชุมชนกันเลย
+          </div>
+        )}
+        {posts.map((p) => (
+          <PostCard key={p.id} post={p} />
+        ))}
+      </div>
+    </AppShell>
   );
 }
