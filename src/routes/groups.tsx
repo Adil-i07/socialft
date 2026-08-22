@@ -37,15 +37,15 @@ function GroupsPage() {
   const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
 
   const create = async () => {
-    if (!profile) return toast.error("กรุณาเข้าสู่ระบบ");
-    if (name.trim().length < 2) return toast.error("ตั้งชื่อกลุ่มอย่างน้อย 2 ตัวอักษร");
+    if (!profile) { toast.error("กรุณาเข้าสู่ระบบ"); return; }
+    if (name.trim().length < 2) { toast.error("ตั้งชื่อกลุ่มอย่างน้อย 2 ตัวอักษร"); return; }
     const { error } = await supabase.from("groups").insert({
       owner_id: profile.id,
       name: name.trim().slice(0, 100),
       slug: slugify(name),
       description: desc.trim().slice(0, 500) || null,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setName("");
     setDesc("");
     toast.success("สร้างกลุ่มแล้ว 👥");
@@ -53,7 +53,7 @@ function GroupsPage() {
   };
 
   const toggleJoin = async (groupId: string, joined: boolean) => {
-    if (!profile) return toast.error("กรุณาเข้าสู่ระบบ");
+    if (!profile) { toast.error("กรุณาเข้าสู่ระบบ"); return; }
     const res = joined
       ? await supabase
           .from("group_members")
@@ -61,7 +61,7 @@ function GroupsPage() {
           .eq("group_id", groupId)
           .eq("user_id", profile.id)
       : await supabase.from("group_members").insert({ group_id: groupId, user_id: profile.id });
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     void qc.invalidateQueries({ queryKey: ["groups"] });
   };
 

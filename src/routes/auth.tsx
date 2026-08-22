@@ -41,22 +41,22 @@ function AuthPage() {
 
   const sendCode = async () => {
     const parsed = emailSchema.safeParse(email);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "อีเมลไม่ถูกต้อง"); return; }
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data,
       options: { emailRedirectTo: `${window.location.origin}/` },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSent(true);
     toast.success("ส่งรหัส/ลิงก์ยืนยันไปที่อีเมลแล้ว 📧");
   };
 
   const verify = async () => {
     const parsed = emailSchema.safeParse(email);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
-    if (code.trim().length < 6) return toast.error("กรอกรหัส 6 หลัก");
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "อีเมลไม่ถูกต้อง"); return; }
+    if (code.trim().length < 6) { toast.error("กรอกรหัส 6 หลัก"); return; }
     setBusy(true);
     const { error } = await supabase.auth.verifyOtp({
       email: parsed.data,
@@ -64,7 +64,7 @@ function AuthPage() {
       type: "email",
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("ยินดีต้อนรับกลับมา 🌿");
     void navigate({ to: "/", replace: true });
   };

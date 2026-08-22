@@ -38,8 +38,8 @@ function PagesPage() {
   const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
 
   const create = async () => {
-    if (!profile) return toast.error("กรุณาเข้าสู่ระบบ");
-    if (name.trim().length < 2) return toast.error("ตั้งชื่อเพจอย่างน้อย 2 ตัวอักษร");
+    if (!profile) { toast.error("กรุณาเข้าสู่ระบบ"); return; }
+    if (name.trim().length < 2) { toast.error("ตั้งชื่อเพจอย่างน้อย 2 ตัวอักษร"); return; }
     const { error } = await supabase.from("pages").insert({
       owner_id: profile.id,
       name: name.trim().slice(0, 100),
@@ -47,7 +47,7 @@ function PagesPage() {
       category: category.trim().slice(0, 60) || null,
       description: desc.trim().slice(0, 500) || null,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setName("");
     setCategory("");
     setDesc("");
