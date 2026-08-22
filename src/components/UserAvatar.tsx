@@ -1,0 +1,41 @@
+import { useMediaUrl } from "@/hooks/useMediaUrl";
+
+export function UserAvatar({
+  value,
+  size = 40,
+  fallback = "🙂",
+  className = "",
+}: {
+  value?: string | null;
+  size?: number;
+  fallback?: string;
+  className?: string;
+}) {
+  const url = useMediaUrl(value);
+  return (
+    <span
+      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-secondary ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.5 }}
+      aria-hidden
+    >
+      {url ? <img src={url} alt="" className="size-full object-cover" /> : fallback}
+    </span>
+  );
+}
+
+export function CoverBanner({
+  value,
+  className = "",
+}: {
+  value?: string | null;
+  className?: string;
+}) {
+  const url = useMediaUrl(value);
+  return (
+    <div
+      className={`h-40 w-full overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/30 to-accent ${className}`}
+    >
+      {url && <img src={url} alt="" className="size-full object-cover" />}
+    </div>
+  );
+}
