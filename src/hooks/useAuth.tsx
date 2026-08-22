@@ -6,6 +6,9 @@ export type Profile = {
   id: string;
   email: string;
   username: string;
+  display_name: string | null;
+  location: string | null;
+  social_links: unknown;
   avatar_url: string | null;
   cover_url: string | null;
   bio: string | null;
