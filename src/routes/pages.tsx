@@ -62,7 +62,7 @@ function PagesPage() {
         <h1 className="brush text-3xl text-primary-deep">📣 เพจ</h1>
 
         {profile && (
-          <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+          <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
             <h2 className="font-semibold">➕ สร้างเพจใหม่</h2>
             <div className="grid gap-2 sm:grid-cols-2">
               <Input
@@ -94,7 +94,7 @@ function PagesPage() {
           {pages.map((p) => (
             <div
               key={p.id}
-              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion"
             >
               <CommunityMedia
                 table="pages"

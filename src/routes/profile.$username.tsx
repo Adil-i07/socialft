@@ -94,7 +94,7 @@ function ProfilePage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
+        <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] card-motion">
           <CoverBanner value={user.cover_url} className="rounded-none border-0" />
           <div className="-mt-10 flex flex-wrap items-end gap-4 px-5 pb-5">
             <UserAvatar value={user.avatar_url} size={88} className="border-4 border-card" />

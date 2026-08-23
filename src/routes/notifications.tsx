@@ -66,7 +66,7 @@ function NotificationsPage() {
           {items.map((n) => (
             <div
               key={n.id}
-              className={`rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] ${
+              className={`rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] card-motion ${
                 n.is_read ? "bg-card" : "bg-secondary"
               }`}
             >

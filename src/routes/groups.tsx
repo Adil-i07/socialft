@@ -72,7 +72,7 @@ function GroupsPage() {
         <h1 className="brush text-3xl text-primary-deep">👥 กลุ่ม</h1>
 
         {profile && (
-          <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+          <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
             <h2 className="font-semibold">➕ สร้างกลุ่มใหม่</h2>
             <Input
               placeholder="👥 ชื่อกลุ่ม"
@@ -99,7 +99,7 @@ function GroupsPage() {
             return (
               <div
                 key={g.id}
-                className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+                className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion"
               >
                 <CommunityMedia
                   table="groups"

@@ -109,7 +109,7 @@ function EditProfilePage() {
       <div className="space-y-5">
         <h1 className="brush text-3xl text-primary-deep">🎨 แก้ไขโปรไฟล์</h1>
 
-        <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <ImageUploadField
             label="รูปปก / ภาพหลัง"
             emoji="🖼️"
@@ -127,7 +127,7 @@ function EditProfilePage() {
           />
         </div>
 
-        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">📝 ข้อมูลส่วนตัว</h2>
           <Input
             placeholder="🏷️ ชื่อที่แสดง"
@@ -156,7 +156,7 @@ function EditProfilePage() {
           />
         </div>
 
-        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🔗 ลิงก์ภายนอก</h2>
           {links.map((l, i) => (
             <div key={i} className="flex flex-col gap-2 sm:flex-row">

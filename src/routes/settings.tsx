@@ -102,7 +102,7 @@ function SettingsPage() {
       <div className="space-y-5">
         <h1 className="brush text-3xl text-primary-deep">⚙️ ตั้งค่าบัญชี</h1>
 
-        <section className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <section className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🙂 ข้อมูลบัญชี</h2>
           <div className="space-y-1">
             <Label>🏷️ ชื่อที่แสดง</Label>
@@ -156,7 +156,7 @@ function SettingsPage() {
           </div>
         </section>
 
-        <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🔒 ความเป็นส่วนตัวและความปลอดภัย</h2>
           <p className="text-sm text-muted-foreground">
             📧 อีเมลที่ใช้เข้าสู่ระบบ: <span className="font-medium">{profile.email}</span>

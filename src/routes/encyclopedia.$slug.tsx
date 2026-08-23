@@ -77,7 +77,7 @@ function ArticlePage() {
 
   return (
     <AppShell>
-      <article className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+      <article className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] card-motion">
         <div className="no-print flex flex-wrap items-center gap-2">
           <Link to="/encyclopedia" className="text-sm text-primary-deep hover:underline">
             ← 📚 สารานุกรมเสรี
