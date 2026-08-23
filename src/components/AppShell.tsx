@@ -15,7 +15,10 @@ const NAV = [
   { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
   { to: "/groups", emoji: "👥", label: "กลุ่ม" },
   { to: "/pages", emoji: "📣", label: "เพจ" },
+  { to: "/friends", emoji: "🤝", label: "เพื่อน" },
+  { to: "/messages", emoji: "💬", label: "ข้อความ" },
   { to: "/notifications", emoji: "🔔", label: "การแจ้งเตือน" },
+  { to: "/settings", emoji: "⚙️", label: "ตั้งค่าบัญชี" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
