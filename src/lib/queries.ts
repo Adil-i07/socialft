@@ -119,7 +119,9 @@ export function slugify(input: string) {
 export async function fetchProfileByUsername(username: string) {
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select(
+      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,created_at",
+    )
     .eq("username", username)
     .maybeSingle();
   if (error) throw error;
