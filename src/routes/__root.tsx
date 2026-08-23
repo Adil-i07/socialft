@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Fā Taek Social — ชุมชนออนไลน์โทนเขียว-ครีม" },
-      { name: "description", content: "Fā Taek Social ชุมชนออนไลน์สำหรับโพสต์ แชร์ และเก็บความรู้ลงสารานุกรมเสรี" },
+      { name: "description", content: "Fā Taek Social ชุมชนออนไลน์สำหรับโพสต์ แชร์ และเก็บความ��ู้ลงสาร" },
       { name: "author", content: "Fā Taek Social" },
       { property: "og:title", content: "Fā Taek Social" },
       { property: "og:description", content: "ชุมชนออนไลน์โทนเขียว-ครีม พร้อมสารานุกรมเสรี" },
@@ -109,6 +109,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    // Remove Lovable badge element if it exists
+    const lovableBadge = document.getElementById("lovable-badge");
+    if (lovableBadge) {
+      lovableBadge.remove();
+    }
+  }, []);
+
   return (
     <html lang="th">
       <head>
