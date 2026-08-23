@@ -271,3 +271,59 @@ export async function searchProfiles(term: string, excludeId: string) {
   if (error) throw error;
   return (data ?? []) as MiniProfile[];
 }
+
+/* ───────────── โพสต์เดี่ยว (ลิงก์แชร์) ───────────── */
+
+export async function fetchPostById(id: string) {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as PostRow | null;
+}
+
+/* ───────────── ระบบเพื่อน ───────────── */
+
+export type FriendshipRow = {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: string;
+  created_at: string;
+  requester: MiniProfile | null;
+  addressee: MiniProfile | null;
+};
+
+export async function fetchFriendships(userId: string) {
+  const { data, error } = await supabase
+    .from("friendships")
+    .select(
+      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url)",
+    )
+    .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as unknown as FriendshipRow[];
+}
+
+export async function sendFriendRequest(meId: string, otherId: string) {
+  const { error } = await supabase
+    .from("friendships")
+    .insert({ requester_id: meId, addressee_id: otherId, status: "pending" });
+  if (error) throw error;
+}
+
+export async function respondFriendRequest(id: string, status: "accepted" | "declined") {
+  const { error } = await supabase
+    .from("friendships")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function removeFriendship(id: string) {
+  const { error } = await supabase.from("friendships").delete().eq("id", id);
+  if (error) throw error;
+}
