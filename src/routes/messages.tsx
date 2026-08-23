@@ -225,7 +225,7 @@ function MessagesPage() {
                   {messages.map((m) => {
                     const mine = m.sender_id === profile.id;
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                      <div key={m.id} className={`flex animate-fade-in ${mine ? "justify-end" : "justify-start"}`}>
                         <div
                           className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
                             mine

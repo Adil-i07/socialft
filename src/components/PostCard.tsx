@@ -144,7 +144,10 @@ export function PostCard({ post }: { post: PostRow }) {
           size="sm"
           onClick={() => toggleLike.mutate()}
         >
-          {liked ? "💚" : "🤍"} {post.likes.length}
+          <span key={liked ? "on" : "off"} className="animate-pop" aria-hidden>
+            {liked ? "💚" : "🤍"}
+          </span>{" "}
+          {post.likes.length}
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setOpenComments((v) => !v)}>
           💬 {post.comments.length}
