@@ -25,7 +25,7 @@ export function CommunityMedia({
   coverUrl: string | null;
   emoji: string;
   isOwner: boolean;
-  userId?: string;
+  userId?: string | undefined;
   onSaved: () => void;
 }) {
   const cover = useMediaUrl(coverUrl);

@@ -46,7 +46,7 @@ export function PostMenu({ post }: { post: PostRow }) {
   const [html, setHtml] = useState(post.content_html);
   const [embed, setEmbed] = useState(post.embed_html ?? "");
 
-  const [reason, setReason] = useState(REASONS[0].value);
+  const [reason, setReason] = useState(REASONS[0]!.value);
   const [details, setDetails] = useState("");
 
   const isOwner = !!profile && profile.id === post.author_id;

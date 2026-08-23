@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { CommunityMedia } from "@/components/CommunityMedia";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -95,9 +96,16 @@ function PagesPage() {
               key={p.id}
               className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
             >
-              <div className="text-2xl" aria-hidden>
-                📣
-              </div>
+              <CommunityMedia
+                table="pages"
+                id={p.id}
+                avatarUrl={p.avatar_url}
+                coverUrl={p.cover_url}
+                emoji="📣"
+                isOwner={!!profile && profile.id === p.owner_id}
+                userId={profile?.id}
+                onSaved={() => void qc.invalidateQueries({ queryKey: ["pages"] })}
+              />
               <h3 className="text-lg font-bold">{p.name}</h3>
               {p.category && (
                 <span className="mt-1 inline-block rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">

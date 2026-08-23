@@ -6,7 +6,7 @@ export function UserAvatar({
   fallback = "🙂",
   className = "",
 }: {
-  value?: string | null;
+  value?: string | null | undefined;
   size?: number;
   fallback?: string;
   className?: string;
@@ -27,7 +27,7 @@ export function CoverBanner({
   value,
   className = "",
 }: {
-  value?: string | null;
+  value?: string | null | undefined;
   className?: string;
 }) {
   const url = useMediaUrl(value);
