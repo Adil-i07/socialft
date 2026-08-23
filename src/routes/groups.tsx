@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { CommunityMedia } from "@/components/CommunityMedia";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -100,9 +101,16 @@ function GroupsPage() {
                 key={g.id}
                 className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
               >
-                <div className="text-2xl" aria-hidden>
-                  👥
-                </div>
+                <CommunityMedia
+                  table="groups"
+                  id={g.id}
+                  avatarUrl={g.avatar_url}
+                  coverUrl={g.cover_url}
+                  emoji="👥"
+                  isOwner={!!profile && profile.id === g.owner_id}
+                  userId={profile?.id}
+                  onSaved={() => void qc.invalidateQueries({ queryKey: ["groups"] })}
+                />
                 <h3 className="text-lg font-bold">{g.name}</h3>
                 <p className="text-sm text-muted-foreground">{g.description ?? "—"}</p>
                 <div className="mt-3 flex items-center gap-2">
