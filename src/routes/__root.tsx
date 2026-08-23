@@ -121,7 +121,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="th">
       <head>
         <HeadContent />
-        <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEj2XT7cEpi2GV7KOVnWq6iHUhqQKU12Q9WjZyoaU2DZHkC2o2YKliRJwY8Pp6dRRLLCRxFB1hqgV5DpJOnlXG3oxAqovAeFe3glMkUsk-arVmp31mb15a3BeWXG_9JxBgl1R-npw95L74OSY-Q1TFWTeGK9579rQQ5WYLwFIuJVuj0BZ8cRQOAOy-HyjbPN" />
+        <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEjGgWW40j8O0ARA_3VopGxnqwBIY7GA2V_JMqIKT9T74khSL3jsZI-HaHf_CuchfO_iYiykpyJfm6pLOCDXTzn0zi58LZziayGOvr8SRYqPTpdIUUuAXZyVjVBF3T7ehyJrnDtK-c5pjnFMQ5yAnGjUhcHaqmix7VZEzO7eINfbcn8yEO4Y-1tPw80EMlGT" />
       </head>
       <body>
         {children}
