@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRealtime } from "@/hooks/useRealtime";
-import { fetchNotifications } from "@/lib/queries";
+import { fetchNotifications, fetchPostById, fetchArticleBySlug } from "@/lib/queries";
+import { resolveMediaUrl } from "@/lib/media";
 import { supabase } from "@/integrations/supabase/client";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,61 @@ export function AppShell({ children }: { children: ReactNode }) {
     void navigate({ to: "/auth", replace: true });
   };
 
+  // --- Header image logic -------------------------------------------------
+  // Show the post/article media (if it's an image) in the header when viewing
+  // /post/:id or /encyclopedia/:slug. Otherwise show the default emoji.
+  const [headerImageUrl, setHeaderImageUrl] = useState<string | null>(null);
+
+  const postMatch = pathname.match(/^\/post\/([^/]+)$/);
+  const encMatch = pathname.match(/^\/encyclopedia\/([^/]+)$/);
+  const postId = postMatch?.[1] ?? null;
+  const slug = encMatch?.[1] ?? null;
+
+  const { data: headerPost } = useQuery({
+    queryKey: postId ? ["headerPost", "post", postId] : ["headerPost", "post", null],
+    queryFn: () => fetchPostById(postId!),
+    enabled: !!postId,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const { data: headerArticle } = useQuery({
+    queryKey: slug ? ["headerPost", "encyclopedia", slug] : ["headerPost", "encyclopedia", null],
+    queryFn: () => fetchArticleBySlug(slug!),
+    enabled: !!slug,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  useEffect(() => {
+    let alive = true;
+    const mediaUrl = headerPost?.media_url ?? headerArticle?.media_url ?? null;
+    const mediaType = headerPost?.media_type ?? headerArticle?.media_type ?? null;
+
+    if (!mediaUrl) {
+      setHeaderImageUrl(null);
+      return;
+    }
+
+    // Only use image media for the header
+    if (mediaType && mediaType !== "image" && !/\.(jpe?g|png|webp|gif|svg)(\?|$)/i.test(mediaUrl)) {
+      setHeaderImageUrl(null);
+      return;
+    }
+
+    void resolveMediaUrl(mediaUrl)
+      .then((u) => {
+        if (alive) setHeaderImageUrl(u);
+      })
+      .catch(() => {
+        if (alive) setHeaderImageUrl(null);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [headerPost, headerArticle]);
+
+  // ------------------------------------------------------------------------
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
@@ -65,9 +121,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             ☰
           </button>
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl" aria-hidden>
-              🌿
-            </span>
+            {headerImageUrl ? (
+              <img
+                src={headerImageUrl}
+                alt="Fā Taek Social"
+                className="h-9 w-9 rounded-full object-cover"
+              />
+            ) : (
+              <span className="text-2xl" aria-hidden>
+                🌿
+              </span>
+            )}
             <span className="brush text-2xl text-primary-deep">Fā Taek Social</span>
           </Link>
 
