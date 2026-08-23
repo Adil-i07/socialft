@@ -103,7 +103,7 @@ export function Composer({ targets }: { targets?: Target }) {
   };
 
   return (
-    <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
+    <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] animate-fade-in">
       <div className="flex items-center gap-2">
         <span className="text-xl" aria-hidden>
           ✏️

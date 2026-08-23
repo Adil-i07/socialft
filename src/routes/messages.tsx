@@ -148,7 +148,7 @@ function MessagesPage() {
 
         <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
           {/* รายการบทสนทนา */}
-          <aside className="space-y-2 rounded-3xl border border-border bg-card p-3 shadow-[var(--shadow-card)] card-motion">
+          <aside className="space-y-2 rounded-3xl border border-border bg-card p-3 shadow-[var(--shadow-card)] animate-fade-in">
             <Input
               placeholder="🔎 ค้นหาผู้ใช้เพื่อเริ่มแชท"
               value={term}
@@ -204,7 +204,7 @@ function MessagesPage() {
           </aside>
 
           {/* กล่องข้อความ */}
-          <section className="flex min-h-[26rem] flex-col rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] card-motion">
+          <section className="flex min-h-[26rem] flex-col rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] animate-fade-in">
             {!activeId ? (
               <div className="grid flex-1 place-items-center p-10 text-center text-muted-foreground">
                 💌 เลือกบทสนทนาทางซ้าย หรือค้นหาผู้ใช้เพื่อเริ่มแชท

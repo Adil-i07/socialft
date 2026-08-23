@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <aside
           className={`${menuOpen ? "block" : "hidden"} w-full shrink-0 md:block md:w-56`}
         >
-          <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] card-motion">
+          <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] animate-fade-in">
             {NAV.map((item) => {
               const active =
                 item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
