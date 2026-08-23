@@ -9,7 +9,7 @@ import { fetchPosts, fetchPages, fetchGroups } from "@/lib/queries";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Fā Taek Social — ฟีดชุมชนโทนเขียว-ครีม" },
+      { title: "Fā Taek Social" },
       {
         name: "description",
         content:
