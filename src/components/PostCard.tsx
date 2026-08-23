@@ -149,8 +149,30 @@ export function PostCard({ post }: { post: PostRow }) {
         <Button variant="secondary" size="sm" onClick={() => setOpenComments((v) => !v)}>
           💬 {post.comments.length}
         </Button>
+        <Button
+          className="ml-auto"
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            const url =
+              post.kind === "encyclopedia" && post.slug
+                ? `${window.location.origin}/encyclopedia/${post.slug}`
+                : `${window.location.origin}/post/${post.id}`;
+            void navigator.clipboard
+              .writeText(url)
+              .then(() => toast.success("คัดลอกลิงก์โพสต์แล้ว 🔗"))
+              .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
+          }}
+        >
+          🔗 แชร์
+        </Button>
+        <Link to="/post/$id" params={{ id: post.id }}>
+          <Button variant="secondary" size="sm">
+            🔎 เปิดลิงก์
+          </Button>
+        </Link>
         {post.kind === "encyclopedia" && post.slug && (
-          <Link to="/encyclopedia/$slug" params={{ slug: post.slug }} className="ml-auto">
+          <Link to="/encyclopedia/$slug" params={{ slug: post.slug }}>
             <Button variant="secondary" size="sm">
               📖 อ่านบทความ
             </Button>

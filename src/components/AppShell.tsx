@@ -15,7 +15,10 @@ const NAV = [
   { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
   { to: "/groups", emoji: "👥", label: "กลุ่ม" },
   { to: "/pages", emoji: "📣", label: "เพจ" },
+  { to: "/friends", emoji: "🤝", label: "เพื่อน" },
+  { to: "/messages", emoji: "💬", label: "ข้อความ" },
   { to: "/notifications", emoji: "🔔", label: "การแจ้งเตือน" },
+  { to: "/settings", emoji: "⚙️", label: "ตั้งค่าบัญชี" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -171,6 +174,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+            {profile?.username && (
+              <Link
+                to="/profile/$username"
+                params={{ username: profile.username }}
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                  pathname.startsWith("/profile")
+                    ? "bg-primary text-primary-foreground"
+                    : "hover:bg-sidebar-accent text-sidebar-foreground"
+                }`}
+              >
+                <span aria-hidden>🙂</span>
+                โปรไฟล์ของฉัน
+              </Link>
+            )}
           </nav>
         </aside>
 
