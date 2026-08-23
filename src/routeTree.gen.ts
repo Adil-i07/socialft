@@ -19,6 +19,7 @@ import { Route as PagesRouteImport } from './routes/pages'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
+import { Route as PostIdRouteImport } from './routes/post.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as ProfileEditRouteImport } from './routes/profile.edit'
 
@@ -72,6 +73,11 @@ const EncyclopediaSlugRoute = EncyclopediaSlugRouteImport.update({
   path: '/encyclopedia/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PostIdRoute = PostIdRouteImport.update({
+  id: '/post/$id',
+  path: '/post/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
   id: '/profile/$username',
   path: '/profile/$username',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/pages': typeof PagesRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/pages': typeof PagesRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia': typeof EncyclopediaIndexRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/pages': typeof PagesRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
   '/encyclopedia/': typeof EncyclopediaIndexRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/encyclopedia/$slug'
+    | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
     | '/encyclopedia/'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/encyclopedia/$slug'
+    | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
     | '/encyclopedia'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/encyclopedia/$slug'
+    | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
     | '/encyclopedia/'
@@ -181,6 +193,7 @@ export interface RootRouteChildren {
   PagesRoute: typeof PagesRoute
   SettingsRoute: typeof SettingsRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
+  PostIdRoute: typeof PostIdRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   ProfileEditRoute: typeof ProfileEditRoute
   EncyclopediaIndexRoute: typeof EncyclopediaIndexRoute
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncyclopediaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/post/$id': {
+      id: '/post/$id'
+      path: '/post/$id'
+      fullPath: '/post/$id'
+      preLoaderRoute: typeof PostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile/$username': {
       id: '/profile/$username'
       path: '/profile/$username'
@@ -285,6 +305,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagesRoute: PagesRoute,
   SettingsRoute: SettingsRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
+  PostIdRoute: PostIdRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   ProfileEditRoute: ProfileEditRoute,
   EncyclopediaIndexRoute: EncyclopediaIndexRoute,
