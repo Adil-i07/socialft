@@ -101,7 +101,7 @@ function FriendsPage() {
       <div className="space-y-5">
         <h1 className="brush text-3xl text-primary-deep">🤝 เพื่อน</h1>
 
-        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🔍 ค้นหาผู้ใช้</h2>
           <Input
             value={term}
@@ -128,7 +128,7 @@ function FriendsPage() {
         </div>
 
         {incoming.length > 0 && (
-          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
             <h2 className="font-semibold">📥 คำขอเป็นเพื่อน ({incoming.length})</h2>
             {incoming.map((r) => (
               <div key={r.id} className="flex items-center gap-2 rounded-2xl bg-secondary px-3 py-2">
@@ -162,7 +162,7 @@ function FriendsPage() {
         )}
 
         {outgoing.length > 0 && (
-          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
             <h2 className="font-semibold">📤 คำขอที่ส่งไป ({outgoing.length})</h2>
             {outgoing.map((r) => (
               <div key={r.id} className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
@@ -197,7 +197,7 @@ function FriendsPage() {
               return (
                 <div
                   key={r.id}
-                  className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)]"
+                  className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] card-motion"
                 >
                   <UserAvatar value={o?.avatar_url} size={44} />
                   <Link

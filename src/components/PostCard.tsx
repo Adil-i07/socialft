@@ -68,7 +68,7 @@ export function PostCard({ post }: { post: PostRow }) {
   });
 
   return (
-    <article className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+    <article className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
       <header className="flex flex-wrap items-center gap-2">
         <UserAvatar value={post.author?.avatar_url} />
         <div className="min-w-0">
@@ -144,7 +144,10 @@ export function PostCard({ post }: { post: PostRow }) {
           size="sm"
           onClick={() => toggleLike.mutate()}
         >
-          {liked ? "💚" : "🤍"} {post.likes.length}
+          <span key={liked ? "on" : "off"} className="animate-pop" aria-hidden>
+            {liked ? "💚" : "🤍"}
+          </span>{" "}
+          {post.likes.length}
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setOpenComments((v) => !v)}>
           💬 {post.comments.length}

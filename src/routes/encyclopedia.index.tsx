@@ -51,7 +51,7 @@ function EncyclopediaIndex() {
               key={a.id}
               to="/encyclopedia/$slug"
               params={{ slug: a.slug ?? "" }}
-              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion transition-shadow hover:shadow-[var(--shadow-lift)]"
             >
               <div className="text-xs text-muted-foreground">
                 📖 {new Date(a.created_at).toLocaleDateString("th-TH")} · 🙂{" "}

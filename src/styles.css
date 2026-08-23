@@ -194,3 +194,113 @@
     display: none !important;
   }
 }
+
+/* ── Motion: อนิเมชันแบบละมุนทั่วทั้งแอป ───────────────────────── */
+@keyframes ft-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ft-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ft-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ft-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-fade-in {
+  animation: ft-fade-in 0.35s ease-out both;
+}
+
+@utility animate-scale-in {
+  animation: ft-scale-in 0.22s ease-out both;
+}
+
+@utility animate-slide-in-right {
+  animation: ft-slide-in-right 0.28s ease-out both;
+}
+
+@utility animate-pop {
+  animation: ft-pop 0.35s ease-out;
+}
+
+@utility hover-scale {
+  transition: transform 0.2s ease;
+  &:hover {
+    transform: scale(1.03);
+  }
+}
+
+@utility card-motion {
+  animation: ft-fade-in 0.35s ease-out both;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -12px oklch(0 0 0 / 0.22);
+  }
+}
+
+@utility story-link {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 2px;
+    width: 100%;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 0.3s ease;
+  }
+  &:hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
