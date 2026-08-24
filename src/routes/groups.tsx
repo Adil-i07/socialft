@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
+import { CommunityEditor } from "@/components/CommunityEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -126,6 +127,15 @@ function GroupsPage() {
                     {joined ? "🚪 ออกจากกลุ่ม" : "✅ เข้าร่วม"}
                   </Button>
                 </div>
+                {!!profile && profile.id === g.owner_id && (
+                  <CommunityEditor
+                    table="groups"
+                    id={g.id}
+                    name={g.name}
+                    description={g.description}
+                    onSaved={() => void qc.invalidateQueries({ queryKey: ["groups"] })}
+                  />
+                )}
               </div>
             );
           })}

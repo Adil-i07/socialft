@@ -8,6 +8,8 @@ import { useRealtime } from "@/hooks/useRealtime";
 import { fetchNotifications, fetchPostById, fetchArticleBySlug } from "@/lib/queries";
 import { resolveMediaUrl } from "@/lib/media";
 import { supabase } from "@/integrations/supabase/client";
+import { SearchBox } from "@/components/SearchBox";
+import { BottomNav } from "@/components/BottomNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +28,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useRealtime(profile?.id);
@@ -111,16 +112,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-          <button
-            type="button"
-            aria-label="เปิดเมนู"
-            className="rounded-xl px-2 py-1 text-xl hover:bg-secondary md:hidden"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            ☰
-          </button>
-          <Link to="/" className="flex items-center gap-2">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
+          <Link to="/" className="flex shrink-0 items-center gap-2">
             {headerImageUrl ? (
               <img
                 src={headerImageUrl}
@@ -132,10 +125,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 🌿
               </span>
             )}
-            <span className="brush text-2xl text-primary-deep">Fā Taek Social</span>
+            <span className="brush text-xl text-primary-deep sm:text-2xl">Fā Taek Social</span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-2">
+          <SearchBox className="mx-1 min-w-0 max-w-md flex-1" />
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Popover>
               <PopoverTrigger asChild>
                 <button
@@ -196,18 +191,35 @@ export function AppShell({ children }: { children: ReactNode }) {
               </PopoverContent>
             </Popover>
 
+            <Link
+              to="/settings"
+              aria-label="ตั้งค่าบัญชี"
+              title="ตั้งค่าบัญชี"
+              className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+            >
+              ⚙️
+            </Link>
+
             {session ? (
               <div className="flex items-center gap-2">
-                <span className="hidden text-sm sm:inline">
+                <span className="hidden text-sm lg:inline">
                   🙂 {profile?.username ?? "ผู้ใช้"}
                 </span>
-                <Button variant="secondary" size="sm" onClick={() => void handleSignOut()}>
-                  🚪 ออก
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label="ออกจากระบบ"
+                  title="ออกจากระบบ"
+                  onClick={() => void handleSignOut()}
+                >
+                  🚪<span className="ml-1 hidden sm:inline">ออก</span>
                 </Button>
               </div>
             ) : (
-              <Link to="/auth">
-                <Button size="sm">🔑 เข้าสู่ระบบ</Button>
+              <Link to="/auth" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
+                <Button size="sm">
+                  🔑<span className="ml-1 hidden sm:inline">เข้าสู่ระบบ</span>
+                </Button>
               </Link>
             )}
           </div>
@@ -215,9 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
-        <aside
-          className={`${menuOpen ? "block" : "hidden"} w-full shrink-0 md:block md:w-56`}
-        >
+        <aside className="hidden w-56 shrink-0 md:block">
           <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] animate-fade-in">
             {NAV.map((item) => {
               const active =
@@ -226,7 +236,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => setMenuOpen(false)}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
@@ -242,7 +251,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/profile/$username"
                 params={{ username: profile.username }}
-                onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
                   pathname.startsWith("/profile")
                     ? "bg-primary text-primary-foreground"
@@ -256,10 +264,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </aside>
 
-        <main className={`${menuOpen ? "hidden" : "block"} min-w-0 flex-1 md:block`}>
-          {children}
-        </main>
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
+
+      <BottomNav />
     </div>
   );
 }

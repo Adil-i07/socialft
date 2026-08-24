@@ -99,7 +99,12 @@ function FriendsPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">🤝 เพื่อน</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="brush text-3xl text-primary-deep">🤝 เพื่อน</h1>
+          <Link to="/messages" search={{ c: undefined }} className="ml-auto">
+            <Button size="sm" variant="secondary">💬 ข้อความ</Button>
+          </Link>
+        </div>
 
         <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🔍 ค้นหาผู้ใช้</h2>

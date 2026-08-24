@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
+import { CommunityEditor } from "@/components/CommunityEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -113,6 +114,16 @@ function PagesPage() {
                 </span>
               )}
               <p className="mt-2 text-sm text-muted-foreground">{p.description ?? "—"}</p>
+              {!!profile && profile.id === p.owner_id && (
+                <CommunityEditor
+                  table="pages"
+                  id={p.id}
+                  name={p.name}
+                  description={p.description}
+                  category={p.category}
+                  onSaved={() => void qc.invalidateQueries({ queryKey: ["pages"] })}
+                />
+              )}
             </div>
           ))}
         </div>
