@@ -8,6 +8,8 @@ import { useRealtime } from "@/hooks/useRealtime";
 import { fetchNotifications, fetchPostById, fetchArticleBySlug } from "@/lib/queries";
 import { resolveMediaUrl } from "@/lib/media";
 import { supabase } from "@/integrations/supabase/client";
+import { SearchBox } from "@/components/SearchBox";
+import { BottomNav } from "@/components/BottomNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +28,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useRealtime(profile?.id);
@@ -235,7 +236,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => setMenuOpen(false)}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
@@ -251,7 +251,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/profile/$username"
                 params={{ username: profile.username }}
-                onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
                   pathname.startsWith("/profile")
                     ? "bg-primary text-primary-foreground"
