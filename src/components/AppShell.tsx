@@ -111,16 +111,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-          <button
-            type="button"
-            aria-label="เปิดเมนู"
-            className="rounded-xl px-2 py-1 text-xl hover:bg-secondary md:hidden"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            ☰
-          </button>
-          <Link to="/" className="flex items-center gap-2">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
+          <Link to="/" className="flex shrink-0 items-center gap-2">
             {headerImageUrl ? (
               <img
                 src={headerImageUrl}
@@ -132,10 +124,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 🌿
               </span>
             )}
-            <span className="brush text-2xl text-primary-deep">Fā Taek Social</span>
+            <span className="brush text-xl text-primary-deep sm:text-2xl">Fā Taek Social</span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-2">
+          <SearchBox className="mx-1 min-w-0 max-w-md flex-1" />
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Popover>
               <PopoverTrigger asChild>
                 <button
