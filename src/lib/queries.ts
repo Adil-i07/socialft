@@ -329,3 +329,62 @@ export async function removeFriendship(id: string) {
   const { error } = await supabase.from("friendships").delete().eq("id", id);
   if (error) throw error;
 }
+
+/* ───────────── ค้นหาทุกอย่าง ───────────── */
+
+export type SearchResults = {
+  posts: PostRow[];
+  articles: PostRow[];
+  profiles: MiniProfile[];
+  groups: { id: string; name: string; slug: string; avatar_url: string | null }[];
+  pages: { id: string; name: string; slug: string; avatar_url: string | null }[];
+};
+
+export async function globalSearch(term: string): Promise<SearchResults> {
+  const q = term.trim();
+  const empty: SearchResults = { posts: [], articles: [], profiles: [], groups: [], pages: [] };
+  if (q.length < 2) return empty;
+  const like = `%${q}%`;
+
+  const [postsRes, profilesRes, groupsRes, pagesRes] = await Promise.all([
+    supabase
+      .from("posts")
+      .select(POST_SELECT)
+      .eq("visibility", "public")
+      .or(`content_html.ilike.${like},title.ilike.${like}`)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase
+      .from("profiles")
+      .select("id,username,display_name,avatar_url")
+      .or(`username.ilike.${like},display_name.ilike.${like}`)
+      .limit(10),
+    supabase.from("groups").select("id,name,slug,avatar_url").ilike("name", like).limit(10),
+    supabase.from("pages").select("id,name,slug,avatar_url").ilike("name", like).limit(10),
+  ]);
+
+  const all = ((postsRes.data ?? []) as unknown as PostRow[]);
+  return {
+    posts: all.filter((p) => p.kind !== "encyclopedia"),
+    articles: all.filter((p) => p.kind === "encyclopedia"),
+    profiles: (profilesRes.data ?? []) as unknown as MiniProfile[],
+    groups: (groupsRes.data ?? []) as SearchResults["groups"],
+    pages: (pagesRes.data ?? []) as SearchResults["pages"],
+  };
+}
+
+/* ───────────── แก้ไข/ลบ กลุ่มและเพจ ───────────── */
+
+export async function updateCommunity(
+  table: "groups" | "pages",
+  id: string,
+  patch: { name?: string; description?: string | null; category?: string | null },
+) {
+  const { error } = await supabase.from(table).update(patch).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteCommunity(table: "groups" | "pages", id: string) {
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) throw error;
+}
