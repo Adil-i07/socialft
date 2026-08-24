@@ -265,10 +265,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </aside>
 
-        <main className={`${menuOpen ? "hidden" : "block"} min-w-0 flex-1 md:block`}>
-          {children}
-        </main>
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
+
+      <BottomNav />
     </div>
   );
 }
