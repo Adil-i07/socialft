@@ -113,6 +113,16 @@ function PagesPage() {
                 </span>
               )}
               <p className="mt-2 text-sm text-muted-foreground">{p.description ?? "—"}</p>
+              {!!profile && profile.id === p.owner_id && (
+                <CommunityEditor
+                  table="pages"
+                  id={p.id}
+                  name={p.name}
+                  description={p.description}
+                  category={p.category}
+                  onSaved={() => void qc.invalidateQueries({ queryKey: ["pages"] })}
+                />
+              )}
             </div>
           ))}
         </div>
