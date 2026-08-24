@@ -190,18 +190,35 @@ export function AppShell({ children }: { children: ReactNode }) {
               </PopoverContent>
             </Popover>
 
+            <Link
+              to="/settings"
+              aria-label="ตั้งค่าบัญชี"
+              title="ตั้งค่าบัญชี"
+              className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+            >
+              ⚙️
+            </Link>
+
             {session ? (
               <div className="flex items-center gap-2">
-                <span className="hidden text-sm sm:inline">
+                <span className="hidden text-sm lg:inline">
                   🙂 {profile?.username ?? "ผู้ใช้"}
                 </span>
-                <Button variant="secondary" size="sm" onClick={() => void handleSignOut()}>
-                  🚪 ออก
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label="ออกจากระบบ"
+                  title="ออกจากระบบ"
+                  onClick={() => void handleSignOut()}
+                >
+                  🚪<span className="ml-1 hidden sm:inline">ออก</span>
                 </Button>
               </div>
             ) : (
-              <Link to="/auth">
-                <Button size="sm">🔑 เข้าสู่ระบบ</Button>
+              <Link to="/auth" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
+                <Button size="sm">
+                  🔑<span className="ml-1 hidden sm:inline">เข้าสู่ระบบ</span>
+                </Button>
               </Link>
             )}
           </div>
@@ -209,9 +226,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
-        <aside
-          className={`${menuOpen ? "block" : "hidden"} w-full shrink-0 md:block md:w-56`}
-        >
+        <aside className="hidden w-56 shrink-0 md:block">
           <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] animate-fade-in">
             {NAV.map((item) => {
               const active =
