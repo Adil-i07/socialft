@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+
+/** แถบนำทางด้านล่างสำหรับมือถือ: 🏡 ฟีด | 📚 สารานุกรม | ➕ | 🤝 เพื่อน */
+export function BottomNav() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [plusOpen, setPlusOpen] = useState(false);
+
+  const item = (to: string, emoji: string, label: string, exact = false) => {
+    const active = exact ? pathname === to : pathname.startsWith(to);
+    return (
+      <Link
+        to={to}
+        onClick={() => setPlusOpen(false)}
+        className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] transition-colors ${
+          active ? "text-primary-deep font-semibold" : "text-muted-foreground"
+        }`}
+      >
+        <span className="text-xl" aria-hidden>
+          {emoji}
+        </span>
+        {label}
+      </Link>
+    );
+  };
+
+  return (
+    <>
+      {plusOpen && (
+        <button
+          type="button"
+          aria-label="ปิดเมนู"
+          className="fixed inset-0 z-40 bg-foreground/20 md:hidden"
+          onClick={() => setPlusOpen(false)}
+        />
+      )}
+
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur md:hidden">
+        {plusOpen && (
+          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-fade-in">
+            <Link
+              to="/groups"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+            >
+              👥 กลุ่ม
+            </Link>
+            <Link
+              to="/pages"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+            >
+              📣 เพจ
+            </Link>
+          </div>
+        )}
+
+        <div className="mx-auto flex max-w-md items-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] pt-1">
+          {item("/", "🏡", "ฟีด", true)}
+          {item("/encyclopedia", "📚", "สารานุกรมเสรี")}
+          <button
+            type="button"
+            aria-label="เมนูเพิ่มเติม"
+            aria-expanded={plusOpen}
+            onClick={() => setPlusOpen((v) => !v)}
+            className="mx-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-[var(--shadow-card)] transition-transform active:scale-95"
+          >
+            {plusOpen ? "✖️" : "➕"}
+          </button>
+          {item("/friends", "🤝", "เพื่อน")}
+        </div>
+      </nav>
+      <div className="h-16 md:hidden" />
+    </>
+  );
+}
