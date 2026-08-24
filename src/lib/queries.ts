@@ -380,7 +380,7 @@ export async function updateCommunity(
   id: string,
   patch: { name?: string; description?: string | null; category?: string | null },
 ) {
-  const { error } = await supabase.from(table).update(patch).eq("id", id);
+  const { error } = await supabase.from(table).update(patch as never).eq("id", id);
   if (error) throw error;
 }
 

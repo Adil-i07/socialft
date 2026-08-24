@@ -101,7 +101,7 @@ function FriendsPage() {
       <div className="space-y-5">
         <div className="flex items-center gap-3">
           <h1 className="brush text-3xl text-primary-deep">🤝 เพื่อน</h1>
-          <Link to="/messages" className="ml-auto">
+          <Link to="/messages" search={{ c: undefined }} className="ml-auto">
             <Button size="sm" variant="secondary">💬 ข้อความ</Button>
           </Link>
         </div>
