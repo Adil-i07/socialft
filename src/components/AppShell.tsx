@@ -115,15 +115,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
           {!searchOpen && (
-            <Link to="/" className="flex shrink-0 items-center gap-2">
+            <Link to="/" className="press flex shrink-0 items-center gap-2 animate-fade-in">
               {headerImageUrl ? (
                 <img
                   src={headerImageUrl}
                   alt="Fā Taek Social"
-                  className="h-9 w-9 rounded-full object-cover"
+                  className="h-9 w-9 rounded-full object-cover animate-scale-in"
                 />
               ) : (
-                <span className="text-2xl" aria-hidden>
+                <span className="text-2xl transition-transform hover:rotate-6" aria-hidden>
                   🌿
                 </span>
               )}
@@ -133,14 +133,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex min-w-0 flex-1 justify-center">
             {searchOpen ? (
-              <SearchBox className="min-w-0 w-full max-w-md" autoFocus />
+              <SearchBox className="min-w-0 w-full max-w-md animate-scale-in" autoFocus />
             ) : (
               <button
                 type="button"
                 aria-label="ค้นหา"
                 title="ค้นหา"
                 onClick={() => setSearchOpen(true)}
-                className="rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary"
+                className="press animate-scale-in rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary hover:shadow-[var(--shadow-card)]"
               >
                 🔍
               </button>
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ปิดการค้นหา"
                 title="ปิดการค้นหา"
                 onClick={() => setSearchOpen(false)}
-                className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                className="press animate-scale-in rounded-xl px-2 py-1 text-xl hover:bg-secondary"
               >
                 ✖️
               </button>
@@ -164,11 +164,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="การแจ้งเตือน"
-                  className="relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                  className="press relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
                 >
                   🔔
                   {unread > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground">
+                    <span
+                      key={unread}
+                      className="animate-pop absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground"
+                    >
                       {unread}
                     </span>
                   )}
@@ -185,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ✅ อ่านทั้งหมด
                   </button>
                 </div>
-                <div className="max-h-80 overflow-y-auto">
+                <div className="stagger-children max-h-80 overflow-y-auto">
                   {!session && (
                     <p className="p-4 text-sm text-muted-foreground">
                       เข้าสู่ระบบเพื่อดูการแจ้งเตือน
@@ -197,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {notifications.slice(0, 12).map((n) => (
                     <div
                       key={n.id}
-                      className={`border-b border-border/60 px-3 py-2 text-sm ${
+                      className={`border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
                         n.is_read ? "" : "bg-secondary/60"
                       }`}
                     >
@@ -248,7 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
-          <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] animate-fade-in">
+          <nav className="stagger-children sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
             {NAV.map((item) => {
               const active =
                 item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -256,13 +259,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                  className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-sidebar-accent text-sidebar-foreground"
+                      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                      : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                   }`}
                 >
-                  <span aria-hidden>{item.emoji}</span>
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-200 group-hover:scale-110"
+                  >
+                    {item.emoji}
+                  </span>
                   {item.label}
                 </Link>
               );
@@ -271,20 +279,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/profile/$username"
                 params={{ username: profile.username }}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
                   pathname.startsWith("/profile")
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-sidebar-accent text-sidebar-foreground"
+                    ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                    : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                 }`}
               >
-                <span aria-hidden>🙂</span>
+                <span aria-hidden className="transition-transform duration-200 group-hover:scale-110">
+                  🙂
+                </span>
                 โปรไฟล์ของฉัน
               </Link>
             )}
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main key={pathname} className="min-w-0 flex-1 animate-slide-up">
+          {children}
+        </main>
       </div>
 
       <BottomNav />
