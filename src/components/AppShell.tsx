@@ -58,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Show the post/article media (if it's an image) in the header when viewing
   // /post/:id or /encyclopedia/:slug. Otherwise show the default emoji.
   const [headerImageUrl, setHeaderImageUrl] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const postMatch = pathname.match(/^\/post\/([^/]+)$/);
   const encMatch = pathname.match(/^\/encyclopedia\/([^/]+)$/);
@@ -113,24 +114,51 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
-          <Link to="/" className="flex shrink-0 items-center gap-2">
-            {headerImageUrl ? (
-              <img
-                src={headerImageUrl}
-                alt="Fā Taek Social"
-                className="h-9 w-9 rounded-full object-cover"
-              />
-            ) : (
-              <span className="text-2xl" aria-hidden>
-                🌿
-              </span>
-            )}
-            <span className="brush text-xl text-primary-deep sm:text-2xl">Fā Taek Social</span>
-          </Link>
+          {!searchOpen && (
+            <Link to="/" className="flex shrink-0 items-center gap-2">
+              {headerImageUrl ? (
+                <img
+                  src={headerImageUrl}
+                  alt="Fā Taek Social"
+                  className="h-9 w-9 rounded-full object-cover"
+                />
+              ) : (
+                <span className="text-2xl" aria-hidden>
+                  🌿
+                </span>
+              )}
+              <span className="brush text-xl text-primary-deep sm:text-2xl">Fā Taek Social</span>
+            </Link>
+          )}
 
-          <SearchBox className="mx-1 min-w-0 max-w-md flex-1" />
+          <div className="flex min-w-0 flex-1 justify-center">
+            {searchOpen ? (
+              <SearchBox className="min-w-0 w-full max-w-md" autoFocus />
+            ) : (
+              <button
+                type="button"
+                aria-label="ค้นหา"
+                title="ค้นหา"
+                onClick={() => setSearchOpen(true)}
+                className="rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary"
+              >
+                🔍
+              </button>
+            )}
+          </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {searchOpen ? (
+              <button
+                type="button"
+                aria-label="ปิดการค้นหา"
+                title="ปิดการค้นหา"
+                onClick={() => setSearchOpen(false)}
+                className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+              >
+                ✖️
+              </button>
+            ) : (
             <Popover>
               <PopoverTrigger asChild>
                 <button
@@ -190,17 +218,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </PopoverContent>
             </Popover>
+            )}
 
-            <Link
-              to="/settings"
-              aria-label="ตั้งค่าบัญชี"
-              title="ตั้งค่าบัญชี"
-              className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
-            >
-              ⚙️
-            </Link>
-
-            {session ? (
+            {searchOpen ? null : session ? (
               <div className="flex items-center gap-2">
                 <span className="hidden text-sm lg:inline">
                   🙂 {profile?.username ?? "ผู้ใช้"}
