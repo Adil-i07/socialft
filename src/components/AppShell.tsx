@@ -115,15 +115,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
           {!searchOpen && (
-            <Link to="/" className="flex shrink-0 items-center gap-2">
+            <Link to="/" className="press flex shrink-0 items-center gap-2 animate-fade-in">
               {headerImageUrl ? (
                 <img
                   src={headerImageUrl}
                   alt="Fā Taek Social"
-                  className="h-9 w-9 rounded-full object-cover"
+                  className="h-9 w-9 rounded-full object-cover animate-scale-in"
                 />
               ) : (
-                <span className="text-2xl" aria-hidden>
+                <span className="text-2xl transition-transform hover:rotate-6" aria-hidden>
                   🌿
                 </span>
               )}
@@ -133,14 +133,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="flex min-w-0 flex-1 justify-center">
             {searchOpen ? (
-              <SearchBox className="min-w-0 w-full max-w-md" autoFocus />
+              <SearchBox className="min-w-0 w-full max-w-md animate-scale-in" autoFocus />
             ) : (
               <button
                 type="button"
                 aria-label="ค้นหา"
                 title="ค้นหา"
                 onClick={() => setSearchOpen(true)}
-                className="rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary"
+                className="press animate-scale-in rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary hover:shadow-[var(--shadow-card)]"
               >
                 🔍
               </button>
