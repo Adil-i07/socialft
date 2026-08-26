@@ -275,6 +275,67 @@
   }
 }
 
+/* กดแล้วยุบเล็กน้อย — ใช้กับปุ่ม/ลิงก์ทุกจุด */
+@utility press {
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes ft-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-slide-up {
+  animation: ft-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ลูก ๆ ทยอยโผล่ทีละชิ้น */
+@utility stagger-children {
+  & > * {
+    animation: ft-fade-in 0.4s ease-out both;
+  }
+  & > *:nth-child(1) {
+    animation-delay: 0.02s;
+  }
+  & > *:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  & > *:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  & > *:nth-child(4) {
+    animation-delay: 0.14s;
+  }
+  & > *:nth-child(5) {
+    animation-delay: 0.18s;
+  }
+  & > *:nth-child(6) {
+    animation-delay: 0.22s;
+  }
+  & > *:nth-child(7) {
+    animation-delay: 0.26s;
+  }
+  & > *:nth-child(8) {
+    animation-delay: 0.3s;
+  }
+  & > *:nth-child(n + 9) {
+    animation-delay: 0.34s;
+  }
+}
+
 @utility story-link {
   position: relative;
   &::after {
