@@ -188,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     ✅ อ่านทั้งหมด
                   </button>
                 </div>
-                <div className="max-h-80 overflow-y-auto">
+                <div className="stagger-children max-h-80 overflow-y-auto">
                   {!session && (
                     <p className="p-4 text-sm text-muted-foreground">
                       เข้าสู่ระบบเพื่อดูการแจ้งเตือน
