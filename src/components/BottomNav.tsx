@@ -68,6 +68,7 @@ export function BottomNav() {
             {plusOpen ? "✖️" : "➕"}
           </button>
           {item("/friends", "🤝", "เพื่อน")}
+          {item("/settings", "⚙️", "ตั้งค่า")}
         </div>
       </nav>
       <div className="h-16 md:hidden" />

@@ -58,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Show the post/article media (if it's an image) in the header when viewing
   // /post/:id or /encyclopedia/:slug. Otherwise show the default emoji.
   const [headerImageUrl, setHeaderImageUrl] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const postMatch = pathname.match(/^\/post\/([^/]+)$/);
   const encMatch = pathname.match(/^\/encyclopedia\/([^/]+)$/);
