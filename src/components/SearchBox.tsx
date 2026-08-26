@@ -5,7 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { globalSearch } from "@/lib/queries";
 
 /** กล่องค้นหาแบบรวม — ค้นหาโพสต์ บทความ ผู้ใช้ กลุ่ม และเพจ */
-export function SearchBox({ className = "" }: { className?: string }) {
+export function SearchBox({
+  className = "",
+  autoFocus = false,
+}: {
+  className?: string;
+  autoFocus?: boolean;
+}) {
   const [term, setTerm] = useState("");
   const [debounced, setDebounced] = useState("");
   const [open, setOpen] = useState(false);
