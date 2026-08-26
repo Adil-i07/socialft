@@ -200,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {notifications.slice(0, 12).map((n) => (
                     <div
                       key={n.id}
-                      className={`border-b border-border/60 px-3 py-2 text-sm ${
+                      className={`border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
                         n.is_read ? "" : "bg-secondary/60"
                       }`}
                     >
