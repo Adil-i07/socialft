@@ -12,14 +12,22 @@ export function BottomNav() {
       <Link
         to={to}
         onClick={() => setPlusOpen(false)}
-        className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] transition-colors ${
+        className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] ${
           active ? "text-primary-deep font-semibold" : "text-muted-foreground"
         }`}
       >
-        <span className="text-xl" aria-hidden>
+        <span
+          className={`text-xl transition-transform duration-200 ${active ? "scale-110" : ""}`}
+          aria-hidden
+        >
           {emoji}
         </span>
         {label}
+        <span
+          className={`absolute -top-px h-0.5 rounded-full bg-primary transition-all duration-300 ${
+            active ? "w-8 opacity-100" : "w-0 opacity-0"
+          }`}
+        />
       </Link>
     );
   };
