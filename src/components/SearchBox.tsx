@@ -60,6 +60,7 @@ export function SearchBox({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
+          autoFocus={autoFocus}
           placeholder="ค้นหาทุกอย่าง…"
           aria-label="ค้นหา"
           className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
