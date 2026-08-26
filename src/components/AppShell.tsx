@@ -217,17 +217,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </PopoverContent>
             </Popover>
+            )}
 
-            <Link
-              to="/settings"
-              aria-label="ตั้งค่าบัญชี"
-              title="ตั้งค่าบัญชี"
-              className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
-            >
-              ⚙️
-            </Link>
-
-            {session ? (
+            {searchOpen ? null : session ? (
               <div className="flex items-center gap-2">
                 <span className="hidden text-sm lg:inline">
                   🙂 {profile?.username ?? "ผู้ใช้"}
