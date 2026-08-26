@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ปิดการค้นหา"
                 title="ปิดการค้นหา"
                 onClick={() => setSearchOpen(false)}
-                className="rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                className="press animate-scale-in rounded-xl px-2 py-1 text-xl hover:bg-secondary"
               >
                 ✖️
               </button>
@@ -164,11 +164,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="การแจ้งเตือน"
-                  className="relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                  className="press relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
                 >
                   🔔
                   {unread > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground">
+                    <span
+                      key={unread}
+                      className="animate-pop absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground"
+                    >
                       {unread}
                     </span>
                   )}
