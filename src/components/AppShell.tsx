@@ -251,7 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
-          <nav className="sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)] animate-fade-in">
+          <nav className="stagger-children sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
             {NAV.map((item) => {
               const active =
                 item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -259,13 +259,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                  className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-sidebar-accent text-sidebar-foreground"
+                      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                      : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                   }`}
                 >
-                  <span aria-hidden>{item.emoji}</span>
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-200 group-hover:scale-110"
+                  >
+                    {item.emoji}
+                  </span>
                   {item.label}
                 </Link>
               );
@@ -274,20 +279,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/profile/$username"
                 params={{ username: profile.username }}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] transition-colors ${
+                className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
                   pathname.startsWith("/profile")
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-sidebar-accent text-sidebar-foreground"
+                    ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                    : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                 }`}
               >
-                <span aria-hidden>🙂</span>
+                <span aria-hidden className="transition-transform duration-200 group-hover:scale-110">
+                  🙂
+                </span>
                 โปรไฟล์ของฉัน
               </Link>
             )}
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main key={pathname} className="min-w-0 flex-1 animate-slide-up">
+          {children}
+        </main>
       </div>
 
       <BottomNav />
