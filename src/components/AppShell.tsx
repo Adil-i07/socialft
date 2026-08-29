@@ -33,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useRealtime(profile?.id);
+  useSwipeNav();
 
   const { data: notifications = [] } = useQuery({
     queryKey: ["notifications"],
