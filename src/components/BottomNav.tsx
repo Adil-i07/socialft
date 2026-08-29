@@ -45,7 +45,7 @@ export function BottomNav() {
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur md:hidden">
         {plusOpen && (
-          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-fade-in">
+          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-scale-in origin-bottom">
             <Link
               to="/groups"
               onClick={() => setPlusOpen(false)}
@@ -59,6 +59,21 @@ export function BottomNav() {
               className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
             >
               📣 เพจ
+            </Link>
+            <Link
+              to="/my-communities"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+            >
+              🗂️ กลุ่ม/เพจของฉัน
+            </Link>
+            <Link
+              to="/messages"
+              search={{ c: undefined }}
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+            >
+              💬 ข้อความ
             </Link>
           </div>
         )}
