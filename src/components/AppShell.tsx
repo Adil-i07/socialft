@@ -10,6 +10,7 @@ import { resolveMediaUrl } from "@/lib/media";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchBox } from "@/components/SearchBox";
 import { BottomNav } from "@/components/BottomNav";
+import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +19,7 @@ const NAV = [
   { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
   { to: "/groups", emoji: "👥", label: "กลุ่ม" },
   { to: "/pages", emoji: "📣", label: "เพจ" },
+  { to: "/my-communities", emoji: "🗂️", label: "กลุ่ม/เพจของฉัน" },
   { to: "/friends", emoji: "🤝", label: "เพื่อน" },
   { to: "/messages", emoji: "💬", label: "ข้อความ" },
   { to: "/notifications", emoji: "🔔", label: "การแจ้งเตือน" },
