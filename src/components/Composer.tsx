@@ -16,7 +16,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Target = { pages: { id: string; name: string }[]; groups: { id: string; name: string }[] };
 
-export function Composer({ targets }: { targets?: Target }) {
+export function Composer({
+  targets,
+  bare = false,
+  onDone,
+}: {
+  targets?: Target;
+  bare?: boolean;
+  onDone?: () => void;
+}) {
   const { profile } = useAuth();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -95,6 +103,8 @@ export function Composer({ targets }: { targets?: Target }) {
       toast.success(isWiki ? "บันทึกเข้าสารานุกรมเสรีแล้ว 📚" : "โพสต์เรียบร้อย 🌿");
       reset();
       void qc.invalidateQueries({ queryKey: ["posts"] });
+      void qc.invalidateQueries({ queryKey: ["my-communities"] });
+      onDone?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "โพสต์ไม่สำเร็จ");
     } finally {
@@ -103,13 +113,21 @@ export function Composer({ targets }: { targets?: Target }) {
   };
 
   return (
-    <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] animate-fade-in">
-      <div className="flex items-center gap-2">
-        <span className="text-xl" aria-hidden>
-          ✏️
-        </span>
-        <h2 className="text-lg font-semibold">สร้างโพสต์ใหม่</h2>
-      </div>
+    <div
+      className={
+        bare
+          ? "space-y-3 animate-fade-in"
+          : "space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] animate-fade-in"
+      }
+    >
+      {!bare && (
+        <div className="flex items-center gap-2">
+          <span className="text-xl" aria-hidden>
+            ✏️
+          </span>
+          <h2 className="text-lg font-semibold">สร้างโพสต์ใหม่</h2>
+        </div>
+      )}
 
       {isWiki && (
         <div className="grid gap-2 sm:grid-cols-2">

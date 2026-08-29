@@ -388,3 +388,90 @@ export async function deleteCommunity(table: "groups" | "pages", id: string) {
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) throw error;
 }
+
+/* ───────────── แดชบอร์ดกลุ่ม/เพจของฉัน ───────────── */
+
+export type MyCommunity = {
+  kind: "group" | "page";
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  avatar_url: string | null;
+  cover_url: string | null;
+  role: "owner" | "member";
+  posts: { id: string; title: string | null; content_html: string; created_at: string }[];
+};
+
+export async function fetchMyCommunities(userId: string): Promise<MyCommunity[]> {
+  const [ownedGroups, memberships, ownedPages] = await Promise.all([
+    supabase.from("groups").select("*").eq("owner_id", userId),
+    supabase.from("group_members").select("group_id, group:groups(*)").eq("user_id", userId),
+    supabase.from("pages").select("*").eq("owner_id", userId),
+  ]);
+  if (ownedGroups.error) throw ownedGroups.error;
+  if (memberships.error) throw memberships.error;
+  if (ownedPages.error) throw ownedPages.error;
+
+  const map = new Map<string, MyCommunity>();
+  const push = (kind: "group" | "page", row: Record<string, unknown>, role: "owner" | "member") => {
+    if (!row) return;
+    const id = row["id"] as string;
+    const key = `${kind}:${id}`;
+    if (map.has(key)) return;
+    map.set(key, {
+      kind,
+      id,
+      name: (row["name"] as string) ?? "",
+      slug: (row["slug"] as string) ?? "",
+      description: (row["description"] as string | null) ?? null,
+      avatar_url: (row["avatar_url"] as string | null) ?? null,
+      cover_url: (row["cover_url"] as string | null) ?? null,
+      role,
+      posts: [],
+    });
+  };
+
+  (ownedGroups.data ?? []).forEach((g) => push("group", g as never, "owner"));
+  (memberships.data ?? []).forEach((m) => {
+    const g = (m as unknown as { group: Record<string, unknown> | null }).group;
+    if (g) push("group", g, "member");
+  });
+  (ownedPages.data ?? []).forEach((p) => push("page", p as never, "owner"));
+
+  const list = [...map.values()];
+  const groupIds = list.filter((c) => c.kind === "group").map((c) => c.id);
+  const pageIds = list.filter((c) => c.kind === "page").map((c) => c.id);
+
+  const [gPosts, pPosts] = await Promise.all([
+    groupIds.length
+      ? supabase
+          .from("posts")
+          .select("id,title,content_html,created_at,group_id")
+          .in("group_id", groupIds)
+          .order("created_at", { ascending: false })
+          .limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    pageIds.length
+      ? supabase
+          .from("posts")
+          .select("id,title,content_html,created_at,page_id")
+          .in("page_id", pageIds)
+          .order("created_at", { ascending: false })
+          .limit(100)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (gPosts.error) throw gPosts.error;
+  if (pPosts.error) throw pPosts.error;
+
+  for (const row of (gPosts.data ?? []) as never[]) {
+    const r = row as unknown as { group_id: string } & MyCommunity["posts"][number];
+    map.get(`group:${r.group_id}`)?.posts.push(r);
+  }
+  for (const row of (pPosts.data ?? []) as never[]) {
+    const r = row as unknown as { page_id: string } & MyCommunity["posts"][number];
+    map.get(`page:${r.page_id}`)?.posts.push(r);
+  }
+
+  return list;
+}

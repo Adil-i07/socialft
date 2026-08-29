@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { AppShell } from "@/components/AppShell";
-import { Composer } from "@/components/Composer";
+import { ComposerDialog, ComposerFab } from "@/components/ComposerDialog";
 import { PostCard } from "@/components/PostCard";
-import { fetchPosts, fetchPages, fetchGroups } from "@/lib/queries";
+import { fetchPosts } from "@/lib/queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,29 +32,27 @@ function FeedPage() {
     queryKey: ["posts", "post"],
     queryFn: () => fetchPosts("post"),
   });
-  const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
-  const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">🌿 ฟีดหลัก</h1>
-        <Composer
-          targets={{
-            pages: pages.map((p) => ({ id: p.id, name: p.name })),
-            groups: groups.map((g) => ({ id: g.id, name: g.name })),
-          }}
-        />
+      <div className="space-y-5 animate-slide-up">
+        <h1 className="brush text-3xl text-primary-deep animate-fade-in">🌿 ฟีดหลัก</h1>
+        <div className="hidden md:block">
+          <ComposerDialog />
+        </div>
         {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลดโพสต์...</p>}
         {!isLoading && posts.length === 0 && (
           <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             🌱 ยังไม่มีโพสต์ เริ่มเขียนโพสต์แรกของชุมชนกันเลย
           </div>
         )}
-        {posts.map((p) => (
-          <PostCard key={p.id} post={p} />
-        ))}
+        <div className="space-y-5 stagger-children">
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} />
+          ))}
+        </div>
       </div>
+      <ComposerFab />
     </AppShell>
   );
 }
