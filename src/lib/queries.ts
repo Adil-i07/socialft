@@ -475,3 +475,31 @@ export async function fetchMyCommunities(userId: string): Promise<MyCommunity[]>
 
   return list;
 }
+
+/* ───────────── รีล (วิดีโอสั้น) ───────────── */
+
+export type ReelRow = PostRow & { saves: { user_id: string }[] };
+
+const REEL_SELECT = `${POST_SELECT}, saves:post_saves(user_id)`;
+
+export async function fetchReels() {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(REEL_SELECT)
+    .eq("kind", "reel")
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data ?? []) as unknown as ReelRow[];
+}
+
+export async function fetchReelById(id: string) {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(REEL_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as ReelRow | null;
+}
