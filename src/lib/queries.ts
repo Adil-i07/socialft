@@ -486,7 +486,7 @@ export async function fetchReels() {
   const { data, error } = await supabase
     .from("posts")
     .select(REEL_SELECT)
-    .eq("kind", "reel")
+    .eq("media_type", "video")
     .eq("visibility", "public")
     .order("created_at", { ascending: false })
     .limit(50);
