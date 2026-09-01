@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 /** ลำดับแท็บหลักสำหรับปัดซ้าย/ขวาบนมือถือ */
-export const SWIPE_TABS = ["/", "/encyclopedia", "/groups", "/pages", "/friends", "/messages"] as const;
+export const SWIPE_TABS = ["/", "/reels", "/encyclopedia", "/groups", "/pages", "/friends"] as const;
 
 const THRESHOLD = 70;
 const MAX_OFF_AXIS = 60;

@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { AppShell } from "@/components/AppShell";
-import { ComposerDialog, ComposerFab } from "@/components/ComposerDialog";
+import { ComposerDialog } from "@/components/ComposerDialog";
+import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
 import { fetchPosts } from "@/lib/queries";
 
@@ -53,7 +54,6 @@ function FeedPage() {
           ))}
         </div>
       </div>
-      <ComposerFab />
     </AppShell>
   );
 }
