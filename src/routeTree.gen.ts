@@ -17,6 +17,7 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MyCommunitiesRouteImport } from './routes/my-communities'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PagesRouteImport } from './routes/pages'
+import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
@@ -64,6 +65,11 @@ const PagesRoute = PagesRouteImport.update({
   path: '/pages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReelsRoute = ReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
   '/pages': typeof PagesRoute
+  '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/my-communities'
     | '/notifications'
     | '/pages'
+    | '/reels'
     | '/settings'
     | '/encyclopedia/$slug'
     | '/post/$id'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/my-communities'
     | '/notifications'
     | '/pages'
+    | '/reels'
     | '/settings'
     | '/encyclopedia/$slug'
     | '/post/$id'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/my-communities'
     | '/notifications'
     | '/pages'
+    | '/reels'
     | '/settings'
     | '/encyclopedia/$slug'
     | '/post/$id'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   MyCommunitiesRoute: typeof MyCommunitiesRoute
   NotificationsRoute: typeof NotificationsRoute
   PagesRoute: typeof PagesRoute
+  ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
   PostIdRoute: typeof PostIdRoute
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reels': {
+      id: '/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof ReelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyCommunitiesRoute: MyCommunitiesRoute,
   NotificationsRoute: NotificationsRoute,
   PagesRoute: PagesRoute,
+  ReelsRoute: ReelsRoute,
   SettingsRoute: SettingsRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
   PostIdRoute: PostIdRoute,

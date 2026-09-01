@@ -37,8 +37,9 @@ function FeedPage() {
     <AppShell>
       <div className="space-y-5 animate-slide-up">
         <h1 className="brush text-3xl text-primary-deep animate-fade-in">🌿 ฟีดหลัก</h1>
-        <div className="hidden md:block">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <ComposerDialog />
+          <ReelUploader />
         </div>
         {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลดโพสต์...</p>}
         {!isLoading && posts.length === 0 && (
