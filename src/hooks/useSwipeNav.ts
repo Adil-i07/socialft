@@ -48,11 +48,7 @@ export function useSwipeNav(enabled = true) {
       const next = dx < 0 ? index + 1 : index - 1;
       const target = SWIPE_TABS[next];
       if (!target) return;
-      if (target === "/messages") {
-        void navigate({ to: "/messages", search: { c: undefined } });
-      } else {
-        void navigate({ to: target });
-      }
+      void navigate({ to: target });
     };
 
     window.addEventListener("touchstart", onStart, { passive: true });
