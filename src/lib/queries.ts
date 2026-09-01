@@ -480,7 +480,23 @@ export async function fetchMyCommunities(userId: string): Promise<MyCommunity[]>
 
 export type ReelRow = PostRow & { saves: { user_id: string }[] };
 
-const REEL_SELECT = `${POST_SELECT}, saves:post_saves(user_id)`;
+const REEL_SELECT = POST_SELECT;
+
+/** ดึงรายการโพสต์ที่ผู้ใช้ปัจจุบันบันทึกไว้ (ต้องล็อกอิน) */
+async function fetchMySaves(postIds: string[]) {
+  if (postIds.length === 0) return new Map<string, { user_id: string }[]>();
+  const { data: auth } = await supabase.auth.getUser();
+  const uid = auth.user?.id;
+  if (!uid) return new Map<string, { user_id: string }[]>();
+  const { data } = await supabase
+    .from("post_saves")
+    .select("post_id,user_id")
+    .eq("user_id", uid)
+    .in("post_id", postIds);
+  const map = new Map<string, { user_id: string }[]>();
+  for (const row of data ?? []) map.set(row.post_id, [{ user_id: row.user_id }]);
+  return map;
+}
 
 export async function fetchReels() {
   const { data, error } = await supabase
@@ -491,7 +507,9 @@ export async function fetchReels() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
-  return (data ?? []) as unknown as ReelRow[];
+  const rows = (data ?? []) as unknown as ReelRow[];
+  const saves = await fetchMySaves(rows.map((r) => r.id));
+  return rows.map((r) => ({ ...r, saves: saves.get(r.id) ?? [] }));
 }
 
 export async function fetchReelById(id: string) {
@@ -501,5 +519,8 @@ export async function fetchReelById(id: string) {
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return (data ?? null) as unknown as ReelRow | null;
+  if (!data) return null;
+  const row = data as unknown as ReelRow;
+  const saves = await fetchMySaves([row.id]);
+  return { ...row, saves: saves.get(row.id) ?? [] };
 }
