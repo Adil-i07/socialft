@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 const NAV = [
   { to: "/", emoji: "🏡", label: "หน้าฟีดหลัก" },
   { to: "/reels", emoji: "🎬", label: "รีลสั้น" },
-  { to: "/reels", emoji: "🎬", label: "รีลสั้น" },
   { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
   { to: "/groups", emoji: "👥", label: "กลุ่ม" },
   { to: "/pages", emoji: "📣", label: "เพจ" },
