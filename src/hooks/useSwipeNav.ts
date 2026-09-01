@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 /** ลำดับแท็บหลักสำหรับปัดซ้าย/ขวาบนมือถือ */
-export const SWIPE_TABS = ["/", "/encyclopedia", "/groups", "/pages", "/friends", "/messages"] as const;
+export const SWIPE_TABS = ["/", "/reels", "/encyclopedia", "/groups", "/pages", "/friends"] as const;
 
 const THRESHOLD = 70;
 const MAX_OFF_AXIS = 60;
@@ -48,11 +48,7 @@ export function useSwipeNav(enabled = true) {
       const next = dx < 0 ? index + 1 : index - 1;
       const target = SWIPE_TABS[next];
       if (!target) return;
-      if (target === "/messages") {
-        void navigate({ to: "/messages", search: { c: undefined } });
-      } else {
-        void navigate({ to: target });
-      }
+      void navigate({ to: target });
     };
 
     window.addEventListener("touchstart", onStart, { passive: true });

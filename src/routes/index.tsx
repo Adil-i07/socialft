@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { AppShell } from "@/components/AppShell";
-import { ComposerDialog, ComposerFab } from "@/components/ComposerDialog";
+import { ComposerDialog } from "@/components/ComposerDialog";
+import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
 import { fetchPosts } from "@/lib/queries";
 
@@ -37,8 +38,9 @@ function FeedPage() {
     <AppShell>
       <div className="space-y-5 animate-slide-up">
         <h1 className="brush text-3xl text-primary-deep animate-fade-in">🌿 ฟีดหลัก</h1>
-        <div className="hidden md:block">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <ComposerDialog />
+          <ReelUploader />
         </div>
         {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลดโพสต์...</p>}
         {!isLoading && posts.length === 0 && (
@@ -52,7 +54,6 @@ function FeedPage() {
           ))}
         </div>
       </div>
-      <ComposerFab />
     </AppShell>
   );
 }

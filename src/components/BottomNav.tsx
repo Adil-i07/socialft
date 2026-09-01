@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
+import { ComposerDialog } from "@/components/ComposerDialog";
+import { ReelUploader } from "@/components/ReelUploader";
+
 /** แถบนำทางด้านล่างสำหรับมือถือ: 🏡 ฟีด | 📚 สารานุกรม | ➕ | 🤝 เพื่อน */
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -46,6 +49,26 @@ export function BottomNav() {
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur md:hidden">
         {plusOpen && (
           <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-scale-in origin-bottom">
+            <ComposerDialog
+              trigger={
+                <button
+                  type="button"
+                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
+                >
+                  ✏️ สร้างโพสต์
+                </button>
+              }
+            />
+            <ReelUploader
+              trigger={
+                <button
+                  type="button"
+                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
+                >
+                  🎬 อัปโหลดรีล
+                </button>
+              }
+            />
             <Link
               to="/groups"
               onClick={() => setPlusOpen(false)}
@@ -68,19 +91,18 @@ export function BottomNav() {
               🗂️ กลุ่ม/เพจของฉัน
             </Link>
             <Link
-              to="/messages"
-              search={{ c: undefined }}
+              to="/reels"
               onClick={() => setPlusOpen(false)}
               className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
             >
-              💬 ข้อความ
+              🎬 รีลสั้น
             </Link>
           </div>
         )}
 
         <div className="mx-auto flex max-w-md items-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] pt-1">
           {item("/", "🏡", "ฟีด", true)}
-          {item("/encyclopedia", "📚", "สารานุกรมเสรี")}
+          {item("/encyclopedia", "📚", "สารานุกรม")}
           <button
             type="button"
             aria-label="เมนูเพิ่มเติม"
