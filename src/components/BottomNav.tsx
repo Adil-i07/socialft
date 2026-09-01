@@ -53,7 +53,6 @@ export function BottomNav() {
               trigger={
                 <button
                   type="button"
-                  onClick={() => setPlusOpen(false)}
                   className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
                 >
                   ✏️ สร้างโพสต์
@@ -64,7 +63,6 @@ export function BottomNav() {
               trigger={
                 <button
                   type="button"
-                  onClick={() => setPlusOpen(false)}
                   className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
                 >
                   🎬 อัปโหลดรีล
@@ -92,12 +90,19 @@ export function BottomNav() {
             >
               🗂️ กลุ่ม/เพจของฉัน
             </Link>
+            <Link
+              to="/reels"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+            >
+              🎬 รีลสั้น
+            </Link>
           </div>
         )}
 
         <div className="mx-auto flex max-w-md items-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] pt-1">
           {item("/", "🏡", "ฟีด", true)}
-          {item("/reels", "🎬", "รีล")}
+          {item("/encyclopedia", "📚", "สารานุกรม")}
           <button
             type="button"
             aria-label="เมนูเพิ่มเติม"
