@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { fetchReels } from "@/lib/queries";
 
 export const Route = createFileRoute("/reels")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    r: typeof search['r'] === "string" ? (search['r'] as string) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { r?: string } =>
+    typeof search['r'] === "string" ? { r: search['r'] as string } : {},
   head: () => ({
     meta: [
       { title: "รีลสั้น 🎬 — Fā Taek Social" },
