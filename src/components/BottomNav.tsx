@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
+import { ComposerDialog } from "@/components/ComposerDialog";
+import { ReelUploader } from "@/components/ReelUploader";
+
 /** แถบนำทางด้านล่างสำหรับมือถือ: 🏡 ฟีด | 📚 สารานุกรม | ➕ | 🤝 เพื่อน */
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -94,7 +97,7 @@ export function BottomNav() {
 
         <div className="mx-auto flex max-w-md items-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] pt-1">
           {item("/", "🏡", "ฟีด", true)}
-          {item("/encyclopedia", "📚", "สารานุกรมเสรี")}
+          {item("/reels", "🎬", "รีล")}
           <button
             type="button"
             aria-label="เมนูเพิ่มเติม"
