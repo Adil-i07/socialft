@@ -64,17 +64,39 @@ function ProfilePage() {
     }
   };
 
+  const findLineLink = (links: SocialLink[] | undefined): string | null => {
+    if (!links || links.length === 0) return null;
+    for (const l of links) {
+      const url = (l.url || "").trim();
+      const label = (l.label || "").toLowerCase();
+      if (!url && !label) continue;
+      if (
+        label.includes("line") ||
+        /^line:\/\//i.test(url) ||
+        url.includes("line.me") ||
+        url.includes("liff.line.me")
+      ) {
+        return url || null;
+      }
+    }
+    return null;
+  };
+
   const startChat = async () => {
     if (!me || !user) {
       toast.error("กรุณาเข้าสู่ระบบก่อนส่งข้อความ");
       return;
     }
-    try {
-      const id = await getOrCreateConversation(me.id, user.id);
-      void navigate({ to: "/messages", search: { c: id } });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "เปิดห้องแชทไม่สำเร็จ");
+
+    const lineUrl = findLineLink(links);
+    if (lineUrl) {
+      // เปิดไปยัง LINE (จะพยายามเปิดแอป ถ้ามี scheme หรือเว็บลิงก์)
+      window.location.href = lineUrl;
+      return;
     }
+
+    // ถ้าไม่มี LINE ให้แจ้งชัดเจนและไม่เปิดหน้า messages
+    toast.error("ผู้ใช้คนนี้ยังไม่ได้ใส่ LINE ไว้ — ไม่สามารถเปิดไลน์ได้");
   };
 
   const handleAddFriend = async () => {
@@ -143,7 +165,7 @@ function ProfilePage() {
               ) : (
                 <>
                   <Button size="sm" onClick={() => void startChat()}>
-                    💬 ส่งข้อความ
+                    📲 ไลน์
                   </Button>
                   <Button
                     size="sm"
