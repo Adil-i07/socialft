@@ -186,7 +186,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
   );
 }
 
-}
+
 
 /** ปุ่มลอยอัปโหลดรีลสำหรับมือถือ */
 export function ReelFab() {
