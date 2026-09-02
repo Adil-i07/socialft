@@ -121,8 +121,8 @@ export function PostMenu({ post }: { post: PostRow }) {
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <AdaptiveMenu
+        trigger={
           <button
             type="button"
             aria-label="ตัวเลือกโพสต์"
@@ -130,64 +130,71 @@ export function PostMenu({ post }: { post: PostRow }) {
           >
             ⋯
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          {isOwner ? (
-            <>
-              <DropdownMenuItem onSelect={() => setEditOpen(true)}>✏️ แก้ไขโพสต์</DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => setDelOpen(true)}
-                className="text-destructive focus:text-destructive"
-              >
-                🗑️ ลบโพสต์
-              </DropdownMenuItem>
-            </>
-          ) : (
-            <DropdownMenuItem onSelect={() => setReportOpen(true)}>🚩 รายงานโพสต์</DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+        items={
+          isOwner
+            ? [
+                {
+                  label: "✏️ แก้ไขโพสต์",
+                  onSelect: () => setEditOpen(true),
+                },
+                {
+                  label: "🗑️ ลบโพสต์",
+                  onSelect: () => setDelOpen(true),
+                  danger: true,
+                },
+              ]
+            : [
+                {
+                  label: "🚩 รายงานโพสต์",
+                  onSelect: () => setReportOpen(true),
+                },
+              ]
+        }
+      />
 
-      {/* แก้ไขโพสต์ */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>✏️ แก้ไขโพสต์</DialogTitle>
-            <DialogDescription>ปรับปรุงหัวข้อ เนื้อหา หรือโค้ด Embed ของโพสต์นี้</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Input
-              placeholder="📝 หัวข้อ (ถ้ามี)"
-              value={title}
-              maxLength={200}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-            <RichTextEditor value={html} onChange={setHtml} placeholder="เขียนเนื้อหา..." />
-            <Textarea
-              placeholder="🔗 โค้ด HTML Embed (YouTube, แผนที่ ฯลฯ)"
-              value={embed}
-              onChange={(e) => setEmbed(e.target.value)}
-              rows={3}
-            />
-          </div>
-          <DialogFooter>
+      {/* แก้ไขโพสต์ (AdaptiveDialog) */}
+      <AdaptiveDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        title={<span>✏️ แก้ไขโพสต์</span>}
+        description={<span>ปรับปรุงหัวข้อ เนื้อหา หรือโค้ด Embed ของโพสต์นี้</span>}
+        footer={
+          <>
             <Button variant="secondary" onClick={() => setEditOpen(false)}>
               ยกเลิก
             </Button>
             <Button disabled={busy} onClick={() => void saveEdit()}>
               {busy ? "⏳ กำลังบันทึก..." : "💾 บันทึก"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </>
+        }
+        className="max-h-[90vh] sm:max-w-2xl"
+      >
+        <div className="space-y-3 px-4 pb-2">
+          <Input
+            placeholder="📝 หัวข้อ (ถ้ามี)"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <RichTextEditor value={html} onChange={setHtml} placeholder="เขียนเนื้อหา..." />
+          <Textarea
+            placeholder="🔗 โค้ด HTML Embed (YouTube, แผนที่ ฯลฯ)"
+            value={embed}
+            onChange={(e) => setEmbed(e.target.value)}
+            rows={3}
+          />
+        </div>
+      </AdaptiveDialog>
 
-      {/* ยืนยันลบ */}
+      {/* ยืนยันลบ (ยังใช้ Dialog เดิม) */}
       <Dialog open={delOpen} onOpenChange={setDelOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>🗑️ ลบโพสต์นี้?</DialogTitle>
             <DialogDescription>
-              เมื่อลบแล้วจะไม่สามารถกู้คืนได้ ความคิดเห็นและไลก์ทั้งหมดจะถูกลบไปด้วย
+              เมื่อลบแล้วจะไม่สามารถกู้คืนได้ ความคิดเห็นและไลก์ทั้งหมดจะถูกลบตามไปด้วย
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -201,49 +208,51 @@ export function PostMenu({ post }: { post: PostRow }) {
         </DialogContent>
       </Dialog>
 
-      {/* รายงาน */}
-      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>🚩 รายงานโพสต์</DialogTitle>
-            <DialogDescription>เลือกเหตุผลที่โพสต์นี้ไม่เหมาะสม</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            {REASONS.map((r) => (
-              <label
-                key={r.value}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
-                  reason === r.value ? "border-primary bg-secondary" : "border-border"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="report-reason"
-                  value={r.value}
-                  checked={reason === r.value}
-                  onChange={() => setReason(r.value)}
-                />
-                {r.label}
-              </label>
-            ))}
-            <Textarea
-              placeholder="📝 รายละเอียดเพิ่มเติม (ไม่บังคับ)"
-              value={details}
-              maxLength={1000}
-              onChange={(e) => setDetails(e.target.value)}
-              rows={3}
-            />
-          </div>
-          <DialogFooter>
+      {/* รายงาน (AdaptiveDialog) */}
+      <AdaptiveDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        title={<span>🚩 รายงานโพสต์</span>}
+        description={<span>เลือกเหตุผลที่โพสต์นี้ไม่เหมาะสม</span>}
+        footer={
+          <>
             <Button variant="secondary" onClick={() => setReportOpen(false)}>
               ยกเลิก
             </Button>
             <Button disabled={busy} onClick={() => void sendReport()}>
               {busy ? "⏳ กำลังส่ง..." : "🚩 ส่งรายงาน"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </>
+        }
+        className="sm:max-w-md"
+      >
+        <div className="space-y-2 px-4 pb-2">
+          {REASONS.map((r) => (
+            <label
+              key={r.value}
+              className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                reason === r.value ? "border-primary bg-secondary" : "border-border"
+              }`}
+            >
+              <input
+                type="radio"
+                name="report-reason"
+                value={r.value}
+                checked={reason === r.value}
+                onChange={() => setReason(r.value)}
+              />
+              {r.label}
+            </label>
+          ))}
+          <Textarea
+            placeholder="📝 รายละเอียดเพิ่มเติม (ไม่บังคับ)"
+            value={details}
+            maxLength={1000}
+            onChange={(e) => setDetails(e.target.value)}
+            rows={3}
+          />
+        </div>
+      </AdaptiveDialog>
     </>
   );
 }
