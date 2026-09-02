@@ -372,94 +372,93 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
       {/* ปุ่มด้านข้าง (เดสก์ท็อป) */}
       <div className="hidden flex-col items-center gap-3 self-end pb-10 md:flex">{actions(false)}</div>
 
-      {/* ความคิดเห็น */}
-      <Dialog open={commentsOpen} onOpenChange={setCommentsOpen}>
-        <DialogContent className="max-h-[80vh] overflow-y-auto rounded-3xl sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>💬 ความคิดเห็น</DialogTitle>
-            <DialogDescription>ร่วมพูดคุยเกี่ยวกับรีลนี้</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            {comments.length === 0 && (
-              <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น 🌱</p>
-            )}
-            {comments.map((c) => (
-              <div key={c.id} className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
-                <span className="font-semibold">🙂 {c.author?.username ?? "ผู้ใช้"}</span>{" "}
-                <span className="text-xs text-muted-foreground">
-                  {new Date(c.created_at).toLocaleString("th-TH")}
-                </span>
-                <p className="mt-1 whitespace-pre-wrap">{c.content}</p>
-              </div>
-            ))}
-            <div className="flex gap-2">
-              <Input
-                value={draft}
-                maxLength={1000}
-                placeholder="💬 เขียนความคิดเห็น..."
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") addComment.mutate();
-                }}
-              />
-              <Button size="sm" onClick={() => addComment.mutate()}>
-                ส่ง 📨
-              </Button>
-            </div>
+      {/* แผงความคิดเห็นด้านขวา (เดสก์ท็อป) */}
+      {commentsOpen && (
+        <aside className="hidden h-full w-80 shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] animate-slide-in-right md:flex">
+          <div className="mb-2 flex items-center gap-2">
+            <h3 className="font-semibold">💬 ความคิดเห็น</h3>
+            <button
+              type="button"
+              aria-label="ปิดความคิดเห็น"
+              onClick={() => setCommentsOpen(false)}
+              className="press ml-auto rounded-full px-2 text-lg hover:bg-secondary"
+            >
+              ✖️
+            </button>
           </div>
-        </DialogContent>
-      </Dialog>
+          <div className="flex-1 space-y-2 overflow-y-auto pr-1">{commentList}</div>
+          <div className="mt-2">{commentForm}</div>
+        </aside>
+      )}
+
+      {/* ความคิดเห็น (มือถือ → Bottom Sheet) */}
+      {isMobile && (
+        <AdaptiveDialog
+          open={commentsOpen}
+          onOpenChange={setCommentsOpen}
+          className="sm:max-w-lg"
+          title="💬 ความคิดเห็น"
+          description="ร่วมพูดคุยเกี่ยวกับรีลนี้"
+        >
+          <div className="space-y-3 pb-4">
+            {commentList}
+            {commentForm}
+          </div>
+        </AdaptiveDialog>
+      )}
 
       {/* รายละเอียด */}
-      <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
-        <DialogContent className="max-h-[80vh] overflow-y-auto rounded-3xl sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>ℹ️ {reel.title ?? "รายละเอียดรีล"}</DialogTitle>
-            <DialogDescription>
-              โดย {reel.author?.username ?? "ผู้ใช้"} · อัปโหลดเมื่อ{" "}
-              {new Date(reel.created_at).toLocaleString("th-TH")}
-            </DialogDescription>
-          </DialogHeader>
-          <RichHtml html={reel.content_html} />
-        </DialogContent>
-      </Dialog>
+      <AdaptiveDialog
+        open={infoOpen}
+        onOpenChange={setInfoOpen}
+        className="sm:max-w-lg"
+        title={`ℹ️ ${reel.title ?? "รายละเอียดรีล"}`}
+        description={`โดย ${reel.author?.username ?? "ผู้ใช้"} · อัปโหลดเมื่อ ${new Date(
+          reel.created_at,
+        ).toLocaleString("th-TH")}`}
+      >
+        <RichHtml html={reel.content_html} />
+      </AdaptiveDialog>
 
       {/* รายงาน */}
-      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>🚩 รายงานวิดีโอนี้</DialogTitle>
-            <DialogDescription>ช่วยบอกเหตุผลเพื่อให้ทีมงานตรวจสอบ</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <select
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-            >
-              <option>เนื้อหาไม่เหมาะสม</option>
-              <option>สแปมหรือหลอกลวง</option>
-              <option>ละเมิดลิขสิทธิ์</option>
-              <option>อื่น ๆ</option>
-            </select>
-            <Textarea
-              rows={3}
-              value={details}
-              maxLength={1000}
-              placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
-              onChange={(e) => setDetails(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
+      <AdaptiveDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        className="sm:max-w-md"
+        title="🚩 รายงานวิดีโอนี้"
+        description="ช่วยบอกเหตุผลเพื่อให้ทีมงานตรวจสอบ"
+        footer={
+          <>
             <Button variant="secondary" onClick={() => setReportOpen(false)}>
               ยกเลิก
             </Button>
             <Button variant="destructive" onClick={() => void sendReport()}>
               🚩 ส่งรายงาน
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <select
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+          >
+            <option>เนื้อหาไม่เหมาะสม</option>
+            <option>สแปมหรือหลอกลวง</option>
+            <option>ละเมิดลิขสิทธิ์</option>
+            <option>อื่น ๆ</option>
+          </select>
+          <Textarea
+            rows={3}
+            value={details}
+            maxLength={1000}
+            placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
+            onChange={(e) => setDetails(e.target.value)}
+          />
+        </div>
+      </AdaptiveDialog>
+
     </section>
   );
 }
