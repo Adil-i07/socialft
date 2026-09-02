@@ -182,18 +182,10 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
             onChange={(e) => setDesc(e.target.value)}
           />
         </div>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
-            ยกเลิก
-          </Button>
-          <Button disabled={busy} onClick={() => void submit()}>
-            {busy ? "⏳ กำลังอัปโหลด..." : "🎬 โพสต์รีล"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </AdaptiveDialog>
   );
+}
+
 }
 
 /** ปุ่มลอยอัปโหลดรีลสำหรับมือถือ */
