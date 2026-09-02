@@ -62,6 +62,8 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
   const qc = useQueryClient();
   const videoRef = useRef<HTMLVideoElement>(null);
   const url = useMediaUrl(reel.media_url);
+  const isMobile = useIsMobile();
+
 
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
