@@ -128,6 +128,19 @@ export async function fetchProfileByUsername(username: string) {
   return data;
 }
 
+// ใหม่: ดึงโปรไฟล์โดย id (ใช้ในหน้าเพื่อน/โปรไฟล์เพื่ออ่าน social_links)
+export async function fetchProfileById(id: string) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,created_at",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function fetchPostsByAuthor(authorId: string) {
   const { data, error } = await supabase
     .from("posts")
