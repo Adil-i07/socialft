@@ -93,32 +93,38 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
   if (!profile) return null;
 
   return (
-    <Dialog
+    <AdaptiveDialog
       open={open}
       onOpenChange={(v) => {
         setOpen(v);
         if (!v) reset();
       }}
-    >
-      <DialogTrigger asChild>
-        {trigger ?? (
+      className="sm:max-w-lg"
+      title="🎬 อัปโหลดรีล"
+      description="วิดีโอสั้นแนวตั้ง (9:16) หรือจัตุรัส (1:1) ไม่จำกัดความยาว"
+      trigger={
+        trigger ?? (
           <Button
             variant="secondary"
             className="press w-full justify-start rounded-2xl py-6 text-base shadow-[var(--shadow-card)]"
           >
             🎬 อัปโหลดรีล
           </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="max-h-[88vh] overflow-y-auto rounded-3xl sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="brush text-2xl text-primary-deep">🎬 อัปโหลดรีล</DialogTitle>
-          <DialogDescription>
-            วิดีโอสั้นแนวตั้ง (9:16) หรือจัตุรัส (1:1) ไม่จำกัดความยาว
-          </DialogDescription>
-        </DialogHeader>
-
+        )
+      }
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            ยกเลิก
+          </Button>
+          <Button disabled={busy} onClick={() => void submit()}>
+            {busy ? "⏳ กำลังอัปโหลด..." : "🎬 โพสต์รีล"}
+          </Button>
+        </>
+      }
+    >
         <div className="space-y-3">
+
           <input
             ref={fileRef}
             type="file"
