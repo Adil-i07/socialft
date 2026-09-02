@@ -3,17 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Composer } from "@/components/Composer";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { AdaptiveDialog } from "@/components/ui/adaptive-dialog";
 import { fetchGroups, fetchPages } from "@/lib/queries";
 
-/** ปุ่มเปิดกล่องเขียนโพสต์แบบ Modal (เดสก์ท็อป) + FAB (มือถือ) */
+/** ปุ่มเปิดกล่องเขียนโพสต์: เดสก์ท็อป → Modal · มือถือ → Bottom Sheet */
 export function ComposerDialog({ trigger }: { trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
@@ -21,31 +14,29 @@ export function ComposerDialog({ trigger }: { trigger?: ReactNode }) {
   const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? (
+    <AdaptiveDialog
+      open={open}
+      onOpenChange={setOpen}
+      className="sm:max-w-2xl"
+      title="✏️ สร้างโพสต์ใหม่"
+      description="เขียนข้อความ แนบภาพ/วิดีโอ ใส่ HTML embed หรือบันทึกเข้าสารานุกรมเสรี"
+      trigger={
+        trigger ?? (
           <Button className="press w-full justify-start rounded-2xl py-6 text-base shadow-[var(--shadow-card)]">
             ✏️ วันนี้อยากเล่าอะไร?
           </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="max-h-[88vh] overflow-y-auto rounded-3xl sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="brush text-2xl text-primary-deep">✏️ สร้างโพสต์ใหม่</DialogTitle>
-          <DialogDescription>
-            เขียนข้อความ แนบภาพ/วิดีโอ ใส่ HTML embed หรือบันทึกเข้าสารานุกรมเสรี
-          </DialogDescription>
-        </DialogHeader>
-        <Composer
-          bare
-          onDone={() => setOpen(false)}
-          targets={{
-            pages: pages.map((p) => ({ id: p.id as string, name: p.name as string })),
-            groups: groups.map((g) => ({ id: g.id as string, name: g.name as string })),
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+        )
+      }
+    >
+      <Composer
+        bare
+        onDone={() => setOpen(false)}
+        targets={{
+          pages: pages.map((p) => ({ id: p.id as string, name: p.name as string })),
+          groups: groups.map((g) => ({ id: g.id as string, name: g.name as string })),
+        }}
+      />
+    </AdaptiveDialog>
   );
 }
 

@@ -14,12 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { AdaptiveDialog } from "@/components/ui/adaptive-dialog";
+import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
+
 import { useAuth } from "@/hooks/useAuth";
 import { sanitizeInput, htmlToText } from "@/lib/sanitize";
 import { supabase } from "@/integrations/supabase/client";
