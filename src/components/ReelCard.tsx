@@ -196,8 +196,13 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
   };
 
   const menu = (overlay: boolean) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <AdaptiveMenu
+      title="ตัวเลือกรีล"
+      items={[
+        { label: "ℹ️ ดูรายละเอียด", onSelect: () => setInfoOpen(true) },
+        { label: "🚩 รายงานวิดีโอ", onSelect: () => setReportOpen(true) },
+      ]}
+      trigger={
         <button
           type="button"
           aria-label="ตัวเลือกเพิ่มเติม"
@@ -209,13 +214,10 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
         >
           ⋯
         </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onSelect={() => setInfoOpen(true)}>ℹ️ ดูรายละเอียด</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setReportOpen(true)}>🚩 รายงานวิดีโอ</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      }
+    />
   );
+
 
   const actions = (overlay: boolean) => (
     <>
