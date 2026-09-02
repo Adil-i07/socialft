@@ -8,25 +8,15 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { AdaptiveDialog } from "@/components/ui/adaptive-dialog";
+import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
 import { fetchComments, type ReelRow } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
 import { supabase } from "@/integrations/supabase/client";
+
 
 function ActionButton({
   emoji,
