@@ -52,17 +52,45 @@ export type CommentRow = {
   content: string;
   created_at: string;
   author_id: string;
+  parent_id: string | null;
   author: { id: string; username: string; avatar_url: string | null } | null;
 };
 
 export async function fetchComments(postId: string) {
   const { data, error } = await supabase
     .from("comments")
-    .select("id,content,created_at,author_id, author:profiles!comments_author_id_fkey(id,username,avatar_url)")
+    .select(
+      "id,content,created_at,author_id,parent_id, author:profiles!comments_author_id_fkey(id,username,avatar_url)",
+    )
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
   if (error) throw error;
   return (data ?? []) as unknown as CommentRow[];
+}
+
+/* ───────────── ลิงก์ LINE จากโปรไฟล์ ───────────── */
+
+export type SocialLink = { label?: string; url?: string };
+
+/** ดึงลิงก์ LINE จาก social_links ของโปรไฟล์ (รองรับ line.me / liff / line:// / @id) */
+export function lineLinkFrom(socialLinks: unknown): string | null {
+  const links: SocialLink[] = Array.isArray(socialLinks) ? (socialLinks as SocialLink[]) : [];
+  for (const l of links) {
+    const url = (l?.url ?? "").trim();
+    const label = (l?.label ?? "").toLowerCase();
+    if (!url && !label) continue;
+    const isLine =
+      label.includes("line") ||
+      label.includes("ไลน์") ||
+      /^line:\/\//i.test(url) ||
+      url.includes("line.me");
+    if (!isLine) continue;
+    if (!url) continue;
+    if (/^https?:\/\//i.test(url) || /^line:\/\//i.test(url)) return url;
+    // เป็น LINE ID เช่น @fataek
+    return `https://line.me/R/ti/p/${encodeURIComponent(url)}`;
+  }
+  return null;
 }
 
 export async function fetchGroups() {
@@ -307,15 +335,15 @@ export type FriendshipRow = {
   addressee_id: string;
   status: string;
   created_at: string;
-  requester: MiniProfile | null;
-  addressee: MiniProfile | null;
+  requester: (MiniProfile & { social_links?: unknown }) | null;
+  addressee: (MiniProfile & { social_links?: unknown }) | null;
 };
 
 export async function fetchFriendships(userId: string) {
   const { data, error } = await supabase
     .from("friendships")
     .select(
-      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url)",
+      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url,social_links), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url,social_links)",
     )
     .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
     .order("created_at", { ascending: false });

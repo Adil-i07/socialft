@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   fetchFriendships,
   getOrCreateConversation,
+  lineLinkFrom,
   removeFriendship,
   respondFriendRequest,
   searchProfiles,
@@ -74,8 +75,16 @@ function FriendsPage() {
     }
   };
 
-  const openChat = async (otherId: string) => {
+  const openChat = async (otherId: string, socialLinks?: unknown) => {
     if (!profile) return;
+    if (socialLinks !== undefined) {
+      const line = lineLinkFrom(socialLinks);
+      if (line) {
+        window.location.href = line;
+        return;
+      }
+      toast.info("เพื่อนคนนี้ยังไม่ได้ใส่ LINE — เปิดแชทในระบบแทน 💬");
+    }
     try {
       const id = await getOrCreateConversation(profile.id, otherId);
       void navigate({ to: "/messages", search: { c: id } });
@@ -213,7 +222,10 @@ function FriendsPage() {
                     {o?.username ?? "ผู้ใช้"}
                   </Link>
                   <div className="ml-auto flex gap-2">
-                    <Button size="sm" onClick={() => void openChat(o!.id)}>
+                    <Button size="sm" onClick={() => void openChat(o!.id, o?.social_links)}>
+                      📲 ไลน์
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => void openChat(o!.id)}>
                       💬 แชท
                     </Button>
                     <Button

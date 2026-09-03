@@ -70,8 +70,8 @@ function ReelsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-4 animate-slide-up">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="space-y-0 animate-slide-up md:space-y-4">
+        <div className="hidden flex-wrap items-center gap-3 md:flex">
           <h1 className="brush text-3xl text-primary-deep">🎬 รีลสั้น</h1>
           <div className="ml-auto">
             <ReelUploader />
@@ -97,7 +97,7 @@ function ReelsPage() {
           <div
             ref={containerRef}
             data-no-swipe
-            className="h-[calc(100vh-11rem)] snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-3xl md:h-[calc(100vh-13rem)]"
+            className="-mx-4 h-[calc(100dvh-4.5rem)] snap-y snap-mandatory overflow-y-auto overscroll-contain md:mx-0 md:h-[calc(100vh-13rem)] md:rounded-3xl"
           >
             {ordered.map((reel) => (
               <div key={reel.id} data-reel-id={reel.id} className="h-full w-full">
