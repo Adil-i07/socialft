@@ -335,15 +335,15 @@ export type FriendshipRow = {
   addressee_id: string;
   status: string;
   created_at: string;
-  requester: MiniProfile | null;
-  addressee: MiniProfile | null;
+  requester: (MiniProfile & { social_links?: unknown }) | null;
+  addressee: (MiniProfile & { social_links?: unknown }) | null;
 };
 
 export async function fetchFriendships(userId: string) {
   const { data, error } = await supabase
     .from("friendships")
     .select(
-      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url)",
+      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url,social_links), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url,social_links)",
     )
     .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
     .order("created_at", { ascending: false });
