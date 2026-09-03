@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   fetchFriendships,
   getOrCreateConversation,
+  lineLinkFrom,
   removeFriendship,
   respondFriendRequest,
   searchProfiles,
