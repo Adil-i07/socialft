@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AdaptiveDialog } from "@/components/ui/adaptive-dialog";
 import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
@@ -76,7 +75,6 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState("เนื้อหาไม่เหมาะสม");
   const [details, setDetails] = useState("");
-  const [draft, setDraft] = useState("");
 
   const liked = !!profile && reel.likes.some((l) => l.user_id === profile.id);
   const saved = !!profile && (reel.saves ?? []).some((s) => s.user_id === profile.id);
