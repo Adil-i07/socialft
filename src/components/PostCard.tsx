@@ -184,34 +184,11 @@ export function PostCard({ post }: { post: PostRow }) {
       </footer>
 
       {openComments && (
-        <div className="mt-3 space-y-3">
-          {comments.map((c) => (
-            <div key={c.id} className="rounded-2xl bg-muted px-3 py-2 text-sm">
-              <span className="font-semibold">🙂 {c.author?.username ?? "ผู้ใช้"}</span>{" "}
-              <span className="text-xs text-muted-foreground">
-                {new Date(c.created_at).toLocaleString("th-TH")}
-              </span>
-              <p className="mt-1 whitespace-pre-wrap">{c.content}</p>
-            </div>
-          ))}
-          {comments.length === 0 && (
-            <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น 🌱</p>
-          )}
-          <div className="flex gap-2">
-            <Input
-              value={draft}
-              maxLength={1000}
-              placeholder="💬 เขียนความคิดเห็น..."
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") addComment.mutate();
-              }}
-            />
-            <Button size="sm" onClick={() => addComment.mutate()}>
-              ส่ง 📨
-            </Button>
-          </div>
-        </div>
+        <CommentThread
+          className="mt-3"
+          postId={post.id}
+          onChanged={() => void qc.invalidateQueries({ queryKey: ["posts"] })}
+        />
       )}
     </article>
   );
