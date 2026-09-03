@@ -1,23 +1,22 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { fetchComments, type PostRow } from "@/lib/queries";
+import { type PostRow } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 
 export function PostCard({ post }: { post: PostRow }) {
   const { profile } = useAuth();
   const qc = useQueryClient();
   const [openComments, setOpenComments] = useState(false);
-  const [draft, setDraft] = useState("");
 
   const liked = !!profile && post.likes.some((l) => l.user_id === profile.id);
 
@@ -39,31 +38,6 @@ export function PostCard({ post }: { post: PostRow }) {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["posts"] }),
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const { data: comments = [] } = useQuery({
-    queryKey: ["comments", post.id],
-    queryFn: () => fetchComments(post.id),
-    enabled: openComments,
-  });
-
-  const addComment = useMutation({
-    mutationFn: async () => {
-      if (!profile) throw new Error("กรุณาเข้าสู่ระบบก่อนแสดงความคิดเห็น");
-      const content = draft.trim();
-      if (!content) throw new Error("พิมพ์ข้อความก่อนส่ง");
-      if (content.length > 1000) throw new Error("ความคิดเห็นยาวเกิน 1000 ตัวอักษร");
-      const { error } = await supabase
-        .from("comments")
-        .insert({ post_id: post.id, author_id: profile.id, content });
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => {
-      setDraft("");
-      void qc.invalidateQueries({ queryKey: ["comments", post.id] });
-      void qc.invalidateQueries({ queryKey: ["posts"] });
-    },
     onError: (e: Error) => toast.error(e.message),
   });
 
