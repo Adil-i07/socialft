@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
-import { fetchComments, type ReelRow } from "@/lib/queries";
+import { type ReelRow } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -151,30 +152,6 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
       .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
   };
 
-  const { data: comments = [] } = useQuery({
-    queryKey: ["comments", reel.id],
-    queryFn: () => fetchComments(reel.id),
-    enabled: commentsOpen,
-  });
-
-  const addComment = useMutation({
-    mutationFn: async () => {
-      if (!profile) throw new Error("กรุณาเข้าสู่ระบบก่อนแสดงความคิดเห็น");
-      const content = draft.trim();
-      if (!content) throw new Error("พิมพ์ข้อความก่อนส่ง");
-      const { error } = await supabase
-        .from("comments")
-        .insert({ post_id: reel.id, author_id: profile.id, content: content.slice(0, 1000) });
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => {
-      setDraft("");
-      void qc.invalidateQueries({ queryKey: ["comments", reel.id] });
-      void refresh();
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const sendReport = async () => {
     if (!profile) {
       toast.error("กรุณาเข้าสู่ระบบก่อนรายงาน");
@@ -218,38 +195,8 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
     />
   );
 
-  const commentList = (
-    <>
-      {comments.length === 0 && (
-        <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น 🌱</p>
-      )}
-      {comments.map((c) => (
-        <div key={c.id} className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
-          <span className="font-semibold">🙂 {c.author?.username ?? "ผู้ใช้"}</span>{" "}
-          <span className="text-xs text-muted-foreground">
-            {new Date(c.created_at).toLocaleString("th-TH")}
-          </span>
-          <p className="mt-1 whitespace-pre-wrap break-words">{c.content}</p>
-        </div>
-      ))}
-    </>
-  );
-
-  const commentForm = (
-    <div className="flex gap-2">
-      <Input
-        value={draft}
-        maxLength={1000}
-        placeholder="💬 เขียนความคิดเห็น..."
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") addComment.mutate();
-        }}
-      />
-      <Button size="sm" onClick={() => addComment.mutate()}>
-        ส่ง 📨
-      </Button>
-    </div>
+  const thread = (
+    <CommentThread postId={reel.id} onChanged={() => void refresh()} enabled={commentsOpen} />
   );
 
 
@@ -420,8 +367,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
               ✖️
             </button>
           </div>
-          <div className="flex-1 space-y-2 overflow-y-auto pr-1">{commentList}</div>
-          <div className="mt-2">{commentForm}</div>
+          <div className="flex-1 overflow-y-auto pr-1">{thread}</div>
         </aside>
       )}
 
@@ -434,10 +380,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
           title="💬 ความคิดเห็น"
           description="ร่วมพูดคุยเกี่ยวกับรีลนี้"
         >
-          <div className="space-y-3 pb-4">
-            {commentList}
-            {commentForm}
-          </div>
+          <div className="pb-4">{thread}</div>
         </AdaptiveDialog>
       )}
 
