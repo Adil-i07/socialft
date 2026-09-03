@@ -95,8 +95,14 @@ function ProfilePage() {
       return;
     }
 
-    // ถ้าไม่มี LINE ให้แจ้งชัดเจนและไม่เปิดหน้า messages
-    toast.error("ผู้ใช้คนนี้ยังไม่ได้ใส่ LINE ไว้ — ไม่สามารถเปิดไลน์ได้");
+    // ถ้าไม่มี LINE ใช้แชทในระบบแทน
+    try {
+      const id = await getOrCreateConversation(me.id, user.id);
+      toast.info("ผู้ใช้คนนี้ยังไม่ได้ใส่ LINE — เปิดแชทในระบบแทน 💬");
+      void navigate({ to: "/messages", search: { c: id } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "เปิดห้องแชทไม่สำเร็จ");
+    }
   };
 
   const handleAddFriend = async () => {
