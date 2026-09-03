@@ -1,0 +1,183 @@
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { UserAvatar } from "@/components/UserAvatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+import { fetchComments, type CommentRow } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+
+type Props = {
+  postId: string;
+  /** เรียกหลังจากเพิ่ม/ลบความคิดเห็นสำเร็จ (เช่นเพื่อรีเฟรชจำนวนคอมเมนต์) */
+  onChanged?: () => void;
+  enabled?: boolean;
+  className?: string;
+};
+
+export function CommentThread({ postId, onChanged, enabled = true, className }: Props) {
+  const { profile } = useAuth();
+  const qc = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+
+  const { data: comments = [] } = useQuery({
+    queryKey: ["comments", postId],
+    queryFn: () => fetchComments(postId),
+    enabled,
+  });
+
+  const { roots, childrenOf } = useMemo(() => {
+    const childrenOf = new Map<string, CommentRow[]>();
+    const roots: CommentRow[] = [];
+    const ids = new Set(comments.map((c) => c.id));
+    for (const c of comments) {
+      if (c.parent_id && ids.has(c.parent_id)) {
+        const list = childrenOf.get(c.parent_id) ?? [];
+        list.push(c);
+        childrenOf.set(c.parent_id, list);
+      } else {
+        roots.push(c);
+      }
+    }
+    return { roots, childrenOf };
+  }, [comments]);
+
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["comments", postId] });
+    onChanged?.();
+  };
+
+  const add = useMutation({
+    mutationFn: async ({ content, parentId }: { content: string; parentId: string | null }) => {
+      if (!profile) throw new Error("กรุณาเข้าสู่ระบบก่อนแสดงความคิดเห็น");
+      const text = content.trim();
+      if (!text) throw new Error("พิมพ์ข้อความก่อนส่ง");
+      if (text.length > 1000) throw new Error("ความคิดเห็นยาวเกิน 1000 ตัวอักษร");
+      const { error } = await supabase.from("comments").insert({
+        post_id: postId,
+        author_id: profile.id,
+        content: text,
+        parent_id: parentId,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_d, vars) => {
+      if (vars.parentId) {
+        setReplyDraft("");
+        setReplyTo(null);
+      } else {
+        setDraft("");
+      }
+      refresh();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("comments").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("ลบความคิดเห็นแล้ว 🗑️");
+      refresh();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const Item = ({ c, depth }: { c: CommentRow; depth: number }) => (
+    <div className={depth > 0 ? "ml-6 border-l-2 border-border pl-3" : ""}>
+      <div className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
+        <div className="flex items-center gap-2">
+          <UserAvatar value={c.author?.avatar_url} size={24} />
+          <span className="font-semibold">{c.author?.username ?? "ผู้ใช้"}</span>
+          <span className="text-xs text-muted-foreground">
+            {new Date(c.created_at).toLocaleString("th-TH")}
+          </span>
+        </div>
+        <p className="mt-1 whitespace-pre-wrap break-words">{c.content}</p>
+        <div className="mt-1 flex items-center gap-3 text-xs">
+          <button
+            type="button"
+            className="press font-semibold text-primary-deep hover:underline"
+            onClick={() => {
+              setReplyTo(replyTo?.id === c.id ? null : c);
+              setReplyDraft("");
+            }}
+          >
+            ↩️ ตอบกลับ
+          </button>
+          {profile?.id === c.author_id && (
+            <button
+              type="button"
+              className="press text-muted-foreground hover:underline"
+              onClick={() => remove.mutate(c.id)}
+            >
+              🗑️ ลบ
+            </button>
+          )}
+        </div>
+      </div>
+
+      {replyTo?.id === c.id && (
+        <div className="mt-2 ml-6 flex gap-2 animate-fade-in">
+          <Input
+            autoFocus
+            value={replyDraft}
+            maxLength={1000}
+            placeholder={`↩️ ตอบกลับ ${c.author?.username ?? "ผู้ใช้"}...`}
+            onChange={(e) => setReplyDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter")
+                add.mutate({ content: replyDraft, parentId: c.parent_id ?? c.id });
+            }}
+          />
+          <Button
+            size="sm"
+            onClick={() => add.mutate({ content: replyDraft, parentId: c.parent_id ?? c.id })}
+          >
+            ส่ง 📨
+          </Button>
+        </div>
+      )}
+
+      <div className="mt-2 space-y-2">
+        {(childrenOf.get(c.id) ?? []).map((child) => (
+          <Item key={child.id} c={child} depth={depth + 1} />
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={className}>
+      <div className="space-y-2">
+        {roots.length === 0 && (
+          <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น 🌱</p>
+        )}
+        {roots.map((c) => (
+          <Item key={c.id} c={c} depth={0} />
+        ))}
+      </div>
+
+      <div className="mt-3 flex gap-2">
+        <Input
+          value={draft}
+          maxLength={1000}
+          placeholder="💬 เขียนความคิดเห็น..."
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") add.mutate({ content: draft, parentId: null });
+          }}
+        />
+        <Button size="sm" onClick={() => add.mutate({ content: draft, parentId: null })}>
+          ส่ง 📨
+        </Button>
+      </div>
+    </div>
+  );
+}
