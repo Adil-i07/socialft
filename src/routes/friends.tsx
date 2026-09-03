@@ -213,7 +213,10 @@ function FriendsPage() {
                     {o?.username ?? "ผู้ใช้"}
                   </Link>
                   <div className="ml-auto flex gap-2">
-                    <Button size="sm" onClick={() => void openChat(o!.id)}>
+                    <Button size="sm" onClick={() => void openChat(o!.id, o?.social_links)}>
+                      📲 ไลน์
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => void openChat(o!.id)}>
                       💬 แชท
                     </Button>
                     <Button
