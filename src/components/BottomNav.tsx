@@ -15,7 +15,7 @@ export function BottomNav() {
       <Link
         to={to}
         onClick={() => setPlusOpen(false)}
-        className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] ${
+        className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[0.65rem] ${
           active ? "text-primary-deep font-semibold" : "text-muted-foreground"
         }`}
       >
@@ -27,8 +27,8 @@ export function BottomNav() {
         </span>
         {label}
         <span
-          className={`absolute -top-px h-0.5 rounded-full bg-primary transition-all duration-300 ${
-            active ? "w-8 opacity-100" : "w-0 opacity-0"
+          className={`absolute bottom-1 h-1.5 rounded-full bg-primary transition-all duration-300 ${
+            active ? "w-1.5 opacity-100" : "w-0 opacity-0"
           }`}
         />
       </Link>
