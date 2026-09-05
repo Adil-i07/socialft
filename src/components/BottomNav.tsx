@@ -15,7 +15,7 @@ export function BottomNav() {
       <Link
         to={to}
         onClick={() => setPlusOpen(false)}
-        className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] ${
+        className={`press relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[0.65rem] ${
           active ? "text-primary-deep font-semibold" : "text-muted-foreground"
         }`}
       >
@@ -27,8 +27,8 @@ export function BottomNav() {
         </span>
         {label}
         <span
-          className={`absolute -top-px h-0.5 rounded-full bg-primary transition-all duration-300 ${
-            active ? "w-8 opacity-100" : "w-0 opacity-0"
+          className={`absolute bottom-1 h-1.5 rounded-full bg-primary transition-all duration-300 ${
+            active ? "w-1.5 opacity-100" : "w-0 opacity-0"
           }`}
         />
       </Link>
@@ -46,14 +46,14 @@ export function BottomNav() {
         />
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur md:hidden">
+      <nav className="fixed bottom-4 left-4 right-4 z-50 h-16 rounded-[2rem] border border-white/60 bg-card/70 px-2 shadow-lg backdrop-blur-2xl md:hidden">
         {plusOpen && (
-          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-scale-in origin-bottom">
+          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-3xl border border-white/60 bg-white/85 p-2 shadow-xl backdrop-blur-xl animate-scale-in origin-bottom">
             <ComposerDialog
               trigger={
                 <button
                   type="button"
-                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
+                  className="block w-full rounded-2xl px-3 py-2 text-left text-sm hover:bg-secondary/80"
                 >
                   ✏️ สร้างโพสต์
                 </button>
@@ -63,7 +63,7 @@ export function BottomNav() {
               trigger={
                 <button
                   type="button"
-                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-secondary"
+                  className="block w-full rounded-2xl px-3 py-2 text-left text-sm hover:bg-secondary/80"
                 >
                   🎬 อัปโหลดรีล
                 </button>
@@ -72,35 +72,35 @@ export function BottomNav() {
             <Link
               to="/groups"
               onClick={() => setPlusOpen(false)}
-              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
             >
               👥 กลุ่ม
             </Link>
             <Link
               to="/pages"
               onClick={() => setPlusOpen(false)}
-              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
             >
               📣 เพจ
             </Link>
             <Link
               to="/my-communities"
               onClick={() => setPlusOpen(false)}
-              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
             >
               🗂️ กลุ่ม/เพจของฉัน
             </Link>
             <Link
               to="/reels"
               onClick={() => setPlusOpen(false)}
-              className="block rounded-xl px-3 py-2 text-sm hover:bg-secondary"
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
             >
               🎬 รีลสั้น
             </Link>
           </div>
         )}
 
-        <div className="mx-auto flex max-w-md items-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] pt-1">
+        <div className="mx-auto flex h-full max-w-md items-center justify-around px-2 pb-[env(safe-area-inset-bottom)] pt-1">
           {item("/", "🏡", "ฟีด", true)}
           {item("/encyclopedia", "📚", "สารานุกรม")}
           <button
@@ -108,7 +108,7 @@ export function BottomNav() {
             aria-label="เมนูเพิ่มเติม"
             aria-expanded={plusOpen}
             onClick={() => setPlusOpen((v) => !v)}
-            className="mx-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-[var(--shadow-card)] transition-transform active:scale-95"
+            className="-mt-7 mx-1 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-xl border-4 border-background transition-transform active:scale-95"
           >
             {plusOpen ? "✖️" : "➕"}
           </button>
@@ -116,7 +116,7 @@ export function BottomNav() {
           {item("/settings", "⚙️", "ตั้งค่า")}
         </div>
       </nav>
-      <div className="h-16 md:hidden" />
+      <div className="h-24 md:hidden" />
     </>
   );
 }

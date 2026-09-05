@@ -115,22 +115,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3">
+      <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
+        <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl sm:gap-3 md:px-4">
           {!searchOpen && (
             <Link to="/" className="press flex shrink-0 items-center gap-2 animate-fade-in">
               {headerImageUrl ? (
                 <img
                   src={headerImageUrl}
                   alt="Fā Taek Social"
-                  className="h-9 w-9 rounded-full object-cover animate-scale-in"
+                  className="h-8 w-8 rounded-full object-cover animate-scale-in md:h-9 md:w-9"
                 />
               ) : (
-                <span className="text-2xl transition-transform hover:rotate-6" aria-hidden>
+                <span className="text-xl transition-transform hover:rotate-6 md:text-2xl" aria-hidden>
                   🌿
                 </span>
               )}
-              <span className="brush text-xl text-primary-deep sm:text-2xl">Fā Taek Social</span>
+              <span className="brush text-lg text-primary-deep md:text-xl lg:text-2xl">Fā Taek Social</span>
             </Link>
           )}
 
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ค้นหา"
                 title="ค้นหา"
                 onClick={() => setSearchOpen(true)}
-                className="press animate-scale-in rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xl hover:bg-secondary hover:shadow-[var(--shadow-card)]"
+                className="press animate-scale-in rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-lg hover:bg-secondary hover:shadow-[var(--shadow-card)] md:text-xl"
               >
                 🔍
               </button>
@@ -157,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ปิดการค้นหา"
                 title="ปิดการค้นหา"
                 onClick={() => setSearchOpen(false)}
-                className="press animate-scale-in rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                className="press animate-scale-in rounded-full px-2 py-1 text-lg hover:bg-secondary md:text-xl"
               >
                 ✖️
               </button>
@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="การแจ้งเตือน"
-                  className="press relative rounded-xl px-2 py-1 text-xl hover:bg-secondary"
+                  className="press relative rounded-full px-2 py-1 text-lg hover:bg-secondary/80 md:text-xl"
                 >
                   🔔
                   {unread > 0 && (
@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-0">
+              <PopoverContent align="end" className="w-80 rounded-3xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-border px-3 py-2">
                   <span className="font-semibold">🔔 การแจ้งเตือน</span>
                   <button
@@ -237,13 +237,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-label="ออกจากระบบ"
                   title="ออกจากระบบ"
                   onClick={() => void handleSignOut()}
+                  className="rounded-full"
                 >
                   🚪<span className="ml-1 hidden sm:inline">ออก</span>
                 </Button>
               </div>
             ) : (
               <Link to="/auth" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
-                <Button size="sm">
+                <Button size="sm" className="rounded-full">
                   🔑<span className="ml-1 hidden sm:inline">เข้าสู่ระบบ</span>
                 </Button>
               </Link>
