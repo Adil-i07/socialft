@@ -97,6 +97,13 @@ export function BottomNav() {
             >
               🎬 รีลสั้น
             </Link>
+            <Link
+              to="/ai"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
+            >
+              ✦ ผู้ช่วย AI
+            </Link>
           </div>
         )}
 

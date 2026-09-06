@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiRouteImport } from './routes/ai'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GroupsRouteImport } from './routes/groups'
@@ -19,6 +20,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PagesRouteImport } from './routes/pages'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ApiAiRouteImport } from './routes/api/ai'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
 import { Route as PostIdRouteImport } from './routes/post.$id'
@@ -28,6 +30,11 @@ import { Route as ProfileEditRouteImport } from './routes/profile.edit'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiRoute = AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -75,6 +82,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiRoute = ApiAiRouteImport.update({
+  id: '/api/ai',
+  path: '/api/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EncyclopediaIndexRoute = EncyclopediaIndexRouteImport.update({
   id: '/encyclopedia/',
   path: '/encyclopedia/',
@@ -103,6 +115,7 @@ const ProfileEditRoute = ProfileEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/auth': typeof AuthRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
@@ -112,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/pages': typeof PagesRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
@@ -120,6 +134,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/auth': typeof AuthRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
@@ -129,6 +144,7 @@ export interface FileRoutesByTo {
   '/pages': typeof PagesRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
@@ -138,6 +154,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/auth': typeof AuthRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
@@ -147,6 +164,7 @@ export interface FileRoutesById {
   '/pages': typeof PagesRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
@@ -157,6 +175,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ai'
     | '/auth'
     | '/friends'
     | '/groups'
@@ -166,6 +185,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/reels'
     | '/settings'
+    | '/api/ai'
     | '/encyclopedia/$slug'
     | '/post/$id'
     | '/profile/$username'
@@ -174,6 +194,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ai'
     | '/auth'
     | '/friends'
     | '/groups'
@@ -183,6 +204,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/reels'
     | '/settings'
+    | '/api/ai'
     | '/encyclopedia/$slug'
     | '/post/$id'
     | '/profile/$username'
@@ -191,6 +213,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/ai'
     | '/auth'
     | '/friends'
     | '/groups'
@@ -200,6 +223,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/reels'
     | '/settings'
+    | '/api/ai'
     | '/encyclopedia/$slug'
     | '/post/$id'
     | '/profile/$username'
@@ -209,6 +233,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiRoute: typeof AiRoute
   AuthRoute: typeof AuthRoute
   FriendsRoute: typeof FriendsRoute
   GroupsRoute: typeof GroupsRoute
@@ -218,6 +243,7 @@ export interface RootRouteChildren {
   PagesRoute: typeof PagesRoute
   ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
+  ApiAiRoute: typeof ApiAiRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
   PostIdRoute: typeof PostIdRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
@@ -232,6 +258,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai': {
+      id: '/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -297,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai': {
+      id: '/api/ai'
+      path: '/api/ai'
+      fullPath: '/api/ai'
+      preLoaderRoute: typeof ApiAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/encyclopedia/': {
       id: '/encyclopedia/'
       path: '/encyclopedia'
@@ -337,6 +377,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiRoute: AiRoute,
   AuthRoute: AuthRoute,
   FriendsRoute: FriendsRoute,
   GroupsRoute: GroupsRoute,
@@ -346,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagesRoute: PagesRoute,
   ReelsRoute: ReelsRoute,
   SettingsRoute: SettingsRoute,
+  ApiAiRoute: ApiAiRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
   PostIdRoute: PostIdRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
