@@ -83,7 +83,7 @@ function AiPage() {
   const [mode, setMode] = useState<string>("assistant");
   const [persona, setPersona] = useState<string>("friendly");
   const [userName, setUserName] = useState("");
-  const [aiName, setAiName] = useState("✦ ฟ้าแต๊ก");
+  const [aiName, setAiName] = useState("✦ J.Reel");
   const [articleId, setArticleId] = useState("");
 
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -627,7 +627,7 @@ function AiPage() {
                 <input
                   value={aiName}
                   onChange={(e) => setAiName(e.target.value)}
-                  placeholder="✦ ฟ้าแต๊ก"
+                  placeholder="✦ J.Reel"
                   className="mt-1 h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
                 />
               </label>
