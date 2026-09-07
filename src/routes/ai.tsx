@@ -115,7 +115,7 @@ function AiPage() {
     const existing = loadThreads();
     if (existing.length) {
       setThreads(existing);
-      setActiveId(existing[0].id);
+      setActiveId(existing[0]!.id);
     } else {
       const t = newThread();
       setThreads([t]);
@@ -186,7 +186,7 @@ function AiPage() {
         setActiveId(t.id);
         return [t];
       }
-      if (id === activeId) setActiveId(next[0].id);
+      if (id === activeId) setActiveId(next[0]!.id);
       return next;
     });
   };
