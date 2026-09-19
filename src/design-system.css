@@ -1,12 +1,41 @@
 @import "tailwindcss";
 
-/* FT Web Hub design tokens. The browser system preference selects the palette. */
+/* FT Web Hub: preserve the original light palette and follow the system theme. */
 :root {
   --u: max(4.1666667vw, 32px);
+  --radius: 1rem;
+
+  /* Original light semantic tokens from styles.css. */
+  --background: oklch(0.985 0.016 118);
+  --foreground: oklch(0.24 0.026 128);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.026 128);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.026 128);
+  --primary: oklch(0.92 0.15 124);
+  --primary-foreground: oklch(0.28 0.06 130);
+  --primary-deep: oklch(0.62 0.13 130);
+  --secondary: oklch(0.96 0.028 122);
+  --secondary-foreground: oklch(0.32 0.05 130);
+  --muted: oklch(0.965 0.02 120);
+  --muted-foreground: oklch(0.52 0.028 128);
+  --accent: oklch(0.94 0.07 124);
+  --accent-foreground: oklch(0.28 0.06 130);
+  --border: oklch(0.92 0.03 122);
+  --input: oklch(0.92 0.03 122);
+  --ring: oklch(0.72 0.13 128);
+  --sidebar: oklch(0.99 0.014 118);
+  --sidebar-foreground: oklch(0.24 0.026 128);
+  --sidebar-primary: oklch(0.92 0.15 124);
+  --sidebar-primary-foreground: oklch(0.28 0.06 130);
+  --sidebar-accent: oklch(0.96 0.028 122);
+  --sidebar-accent-foreground: oklch(0.32 0.05 130);
+  --sidebar-border: oklch(0.92 0.03 122);
+  --sidebar-ring: oklch(0.72 0.13 128);
+
+  /* FT Web Hub category colors. */
   --paper: #fafff5;
-  --card: #ffffff;
   --card-alt: #f2f9e4;
-  --border: #e7efd9;
   --ink: #000000;
   --muted: #4a5142;
   --crimson: #7ba83f;
@@ -17,44 +46,39 @@
   --history: #a3741f;
   --politics: #6a4c93;
   --culture: #2f7a57;
-
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --popover: var(--card);
-  --popover-foreground: var(--ink);
-  --primary: var(--crimson);
-  --primary-foreground: #10160a;
-  --primary-deep: var(--crimson-dark);
-  --secondary: var(--card-alt);
-  --secondary-foreground: var(--ink);
-  --muted-background: var(--card-alt);
-  --muted-foreground: var(--muted);
-  --accent: var(--gold);
-  --accent-foreground: var(--ink);
-  --destructive: var(--important);
-  --destructive-foreground: #ffffff;
-  --warning: var(--history);
-  --warning-foreground: #ffffff;
-  --input: var(--border);
-  --ring: var(--crimson);
-  --sidebar: var(--card-alt);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--crimson);
-  --sidebar-primary-foreground: #10160a;
-  --sidebar-accent: var(--gold);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--crimson);
-  --radius: 1rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #10160a;
+    --background: #10160a;
+    --foreground: #eaf5da;
     --card: #182010;
-    --card-alt: #1f2915;
+    --card-foreground: #eaf5da;
+    --popover: #182010;
+    --popover-foreground: #eaf5da;
+    --primary: #8fce54;
+    --primary-foreground: #10160a;
+    --primary-deep: #cdeea3;
+    --secondary: #1f2915;
+    --secondary-foreground: #eaf5da;
+    --muted: #1f2915;
+    --muted-foreground: #9db98a;
+    --accent: #c9f98d;
+    --accent-foreground: #10160a;
     --border: rgba(201, 249, 141, .14);
+    --input: rgba(201, 249, 141, .14);
+    --ring: #8fce54;
+    --sidebar: #182010;
+    --sidebar-foreground: #eaf5da;
+    --sidebar-primary: #8fce54;
+    --sidebar-primary-foreground: #10160a;
+    --sidebar-accent: #1f2915;
+    --sidebar-accent-foreground: #eaf5da;
+    --sidebar-border: rgba(201, 249, 141, .14);
+    --sidebar-ring: #8fce54;
+
+    --paper: #10160a;
+    --card-alt: #1f2915;
     --ink: #eaf5da;
     --muted: #9db98a;
     --crimson: #8fce54;
@@ -65,35 +89,6 @@
     --history: #d1a24f;
     --politics: #a889d6;
     --culture: #5fbf8f;
-
-    --background: var(--paper);
-    --foreground: var(--ink);
-    --card-foreground: var(--ink);
-    --popover: var(--card);
-    --popover-foreground: var(--ink);
-    --primary: var(--crimson);
-    --primary-foreground: #10160a;
-    --primary-deep: var(--crimson-dark);
-    --secondary: var(--card-alt);
-    --secondary-foreground: var(--ink);
-    --muted-background: var(--card-alt);
-    --muted-foreground: var(--muted);
-    --accent: var(--gold);
-    --accent-foreground: #10160a;
-    --destructive: var(--important);
-    --destructive-foreground: #10160a;
-    --warning: var(--history);
-    --warning-foreground: #10160a;
-    --input: var(--border);
-    --ring: var(--crimson);
-    --sidebar: var(--card);
-    --sidebar-foreground: var(--ink);
-    --sidebar-primary: var(--crimson);
-    --sidebar-primary-foreground: #10160a;
-    --sidebar-accent: var(--card-alt);
-    --sidebar-accent-foreground: var(--ink);
-    --sidebar-border: var(--border);
-    --sidebar-ring: var(--crimson);
   }
 }
 
@@ -107,9 +102,8 @@ html {
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: "Patrick Hand", "Noto Sans Thai", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  background: var(--background);
+  color: var(--foreground);
   transition: background-color .4s cubic-bezier(0, 0, .25, 1), color .4s cubic-bezier(0, 0, .25, 1);
 }
 
@@ -119,10 +113,19 @@ h1, h2, h3, h4, h5, h6, .heading-editorial, .brush {
   letter-spacing: .01em;
 }
 
+/* Fully pill-shaped actions, including links styled as buttons. */
+button,
+[role="button"],
+a.rounded-md,
+a.rounded-lg,
+a.rounded-xl,
+a.rounded-2xl,
+a.rounded-3xl {
+  border-radius: 999px !important;
+}
+
 main { animation: editorial-enter .45s cubic-bezier(0, .1, .1, 1) both; }
 button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
-button.rounded-full, a.rounded-full { border-radius: 999px; }
-[class*="rounded-2xl"], [class*="rounded-3xl"] { border-radius: 1.25rem; }
 
 @keyframes editorial-enter {
   from { opacity: 0; transform: translateY(10px); }
