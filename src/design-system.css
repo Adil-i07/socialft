@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* FT Web Hub design tokens — shared light/dark palette. */
+/* FT Web Hub design tokens. The browser system preference selects the palette. */
 :root {
   --u: max(4.1666667vw, 32px);
   --paper: #fafff5;
@@ -18,7 +18,6 @@
   --politics: #6a4c93;
   --culture: #2f7a57;
 
-  /* Existing semantic aliases keep all screens on the same token system. */
   --background: var(--paper);
   --foreground: var(--ink);
   --card-foreground: var(--ink);
@@ -50,54 +49,62 @@
   --radius: 1rem;
 }
 
-.dark {
-  --paper: #10160a;
-  --card: #182010;
-  --card-alt: #1f2915;
-  --border: rgba(201, 249, 141, .14);
-  --ink: #eaf5da;
-  --muted: #9db98a;
-  --crimson: #8fce54;
-  --crimson-dark: #cdeea3;
-  --gold: #c9f98d;
-  --sunday: #a8e067;
-  --important: #e0817f;
-  --history: #d1a24f;
-  --politics: #a889d6;
-  --culture: #5fbf8f;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10160a;
+    --card: #182010;
+    --card-alt: #1f2915;
+    --border: rgba(201, 249, 141, .14);
+    --ink: #eaf5da;
+    --muted: #9db98a;
+    --crimson: #8fce54;
+    --crimson-dark: #cdeea3;
+    --gold: #c9f98d;
+    --sunday: #a8e067;
+    --important: #e0817f;
+    --history: #d1a24f;
+    --politics: #a889d6;
+    --culture: #5fbf8f;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --popover: var(--card);
-  --popover-foreground: var(--ink);
-  --primary: var(--crimson);
-  --primary-foreground: #10160a;
-  --primary-deep: var(--crimson-dark);
-  --secondary: var(--card-alt);
-  --secondary-foreground: var(--ink);
-  --muted-background: var(--card-alt);
-  --muted-foreground: var(--muted);
-  --accent: var(--gold);
-  --accent-foreground: #10160a;
-  --destructive: var(--important);
-  --destructive-foreground: #10160a;
-  --warning: var(--history);
-  --warning-foreground: #10160a;
-  --input: var(--border);
-  --ring: var(--crimson);
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--crimson);
-  --sidebar-primary-foreground: #10160a;
-  --sidebar-accent: var(--card-alt);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--crimson);
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card-foreground: var(--ink);
+    --popover: var(--card);
+    --popover-foreground: var(--ink);
+    --primary: var(--crimson);
+    --primary-foreground: #10160a;
+    --primary-deep: var(--crimson-dark);
+    --secondary: var(--card-alt);
+    --secondary-foreground: var(--ink);
+    --muted-background: var(--card-alt);
+    --muted-foreground: var(--muted);
+    --accent: var(--gold);
+    --accent-foreground: #10160a;
+    --destructive: var(--important);
+    --destructive-foreground: #10160a;
+    --warning: var(--history);
+    --warning-foreground: #10160a;
+    --input: var(--border);
+    --ring: var(--crimson);
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--crimson);
+    --sidebar-primary-foreground: #10160a;
+    --sidebar-accent: var(--card-alt);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--crimson);
+  }
 }
 
-html { color-scheme: light; scroll-behavior: smooth; }
-html.dark { color-scheme: dark; }
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: dark; }
+}
 
 body {
   background: var(--paper);
@@ -117,26 +124,16 @@ button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
 button.rounded-full, a.rounded-full { border-radius: 999px; }
 [class*="rounded-2xl"], [class*="rounded-3xl"] { border-radius: 1.25rem; }
 
-.theme-mode-control {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: .5rem .8rem;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  color: var(--ink);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent);
-  backdrop-filter: blur(14px);
-  font: 500 .9rem/1 "Patrick Hand", "Noto Sans Thai", sans-serif;
+@keyframes editorial-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
-.theme-mode-control:hover { background: var(--crimson); color: #10160a; }
-.theme-mode-control:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 
-@keyframes editorial-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (max-width: 767px) { :root { --u: 32px; } .theme-mode-control { bottom: 5.5rem; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+@media (max-width: 767px) { :root { --u: 32px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
