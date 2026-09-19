@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Editorial green system inspired by the supplied design reference. */
+:root {
+  --u: max(4.1666667vw, 32px);
+  --theme-background: #fbfdf7;
+  --theme-surface: #e7efe3;
+  --theme-foreground: #132016;
+  --theme-accent: #397a42;
+  --theme-accent-active: #286334;
+  --theme-bright: #efffe8;
+  --background: var(--theme-background);
+  --foreground: var(--theme-foreground);
+  --card: #ffffff;
+  --card-foreground: var(--theme-foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--theme-foreground);
+  --primary: #b9e86b;
+  --primary-foreground: #18351d;
+  --primary-deep: var(--theme-accent);
+  --secondary: var(--theme-surface);
+  --secondary-foreground: var(--theme-foreground);
+  --muted: #edf4e9;
+  --muted-foreground: #5d7060;
+  --accent: #dcefcf;
+  --accent-foreground: var(--theme-foreground);
+  --border: #d7e3d3;
+  --input: #cbdac7;
+  --ring: #5b9c5a;
+  --sidebar: #f1f7ed;
+  --sidebar-foreground: var(--theme-foreground);
+  --sidebar-accent: #deefd7;
+  --sidebar-accent-foreground: var(--theme-foreground);
+  --sidebar-border: var(--border);
+  --radius: 1.25rem;
+}
+
+.dark {
+  --theme-background: #0f1b13;
+  --theme-surface: #233a28;
+  --theme-foreground: #f4fff0;
+  --theme-accent: #a9e878;
+  --theme-accent-active: #c7f5a2;
+  --theme-bright: #e9ffdc;
+  --background: var(--theme-background);
+  --foreground: var(--theme-foreground);
+  --card: #17291c;
+  --card-foreground: var(--theme-foreground);
+  --popover: #1b3020;
+  --popover-foreground: var(--theme-foreground);
+  --primary: #a9e878;
+  --primary-foreground: #17351d;
+  --primary-deep: #b4ed86;
+  --secondary: #294530;
+  --secondary-foreground: #efffe9;
+  --muted: #1e3323;
+  --muted-foreground: #b1c6ad;
+  --accent: #315438;
+  --accent-foreground: #f4fff0;
+  --border: #36543c;
+  --input: #426247;
+  --ring: #a9e878;
+  --sidebar: #14251a;
+  --sidebar-foreground: #efffe9;
+  --sidebar-accent: #294530;
+  --sidebar-accent-foreground: #efffe9;
+  --sidebar-border: #36543c;
+}
+
+html { color-scheme: light; scroll-behavior: smooth; }
+html.dark { color-scheme: dark; }
+body {
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  transition: background-color .4s cubic-bezier(0,0,.25,1), color .4s cubic-bezier(0,0,.25,1);
+}
+
+h1, h2, h3, h4, h5, h6, .heading-editorial, .brush {
+  font-family: "Roboto Flex", "Noto Sans Thai", sans-serif;
+  font-stretch: 120%;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+/* Consistent editorial spacing and pill actions across existing screens. */
+main { animation: editorial-enter .45s cubic-bezier(0,.1,.1,1) both; }
+button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+button.rounded-full, a.rounded-full { border-radius: 999px; }
+[class*="rounded-2xl"], [class*="rounded-3xl"] { border-radius: 1.25rem; }
+
+.theme-mode-control {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: .5rem .8rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--foreground);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 12%, transparent);
+  backdrop-filter: blur(14px);
+  font: 500 .78rem/1 "Roboto", "Noto Sans Thai", sans-serif;
+}
+.theme-mode-control:hover { background: var(--primary); color: var(--primary-foreground); }
+.theme-mode-control:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+@keyframes editorial-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 767px) { :root { --u: 32px; } .theme-mode-control { bottom: 5.5rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
