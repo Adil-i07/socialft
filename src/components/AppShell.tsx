@@ -13,6 +13,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { WelcomeBanner } from "@/components/WelcomeBanner";
 
 const NAV = [
   { to: "/", emoji: "🏡", label: "หน้าฟีดหลัก" },
@@ -117,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl sm:gap-3 md:px-4">
+        <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-x[...]">
           {!searchOpen && (
             <Link to="/" className="press flex shrink-0 items-center gap-2 animate-fade-in">
               {headerImageUrl ? (
@@ -253,6 +254,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+
+      {/* Welcome banner inserted below header so it shows on every page */}
+      <WelcomeBanner />
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
