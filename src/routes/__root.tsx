@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Fā Taek Social — ชุมชนออนไลน์โทนเขียว-ครีม" },
-      { name: "description", content: "Fā Taek Social ชุมชนออนไลน์สำหรับโพสต์ แชร์ และเก็บความรู้ลงสารานุกรมเสรี" },
+      { name: "description", content: "Fā Taek Social ชุมชนออนไลน์สำหรับโพสต์ แชร์ และเก็บความรู้ลงสารานุกรม" },
       { name: "author", content: "Fā Taek Social" },
       { property: "og:title", content: "Fā Taek Social" },
       { property: "og:description", content: "ชุมชนออนไลน์โทนเขียว-ครีม พร้อมสารานุกรมเสรี" },
@@ -93,12 +93,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: designSystemCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Noto+Sans+Thai:wght@400;600;700&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -120,7 +114,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="th">
       <head>
         <HeadContent />
-        <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEjGgWW40j8O0ARA_3VopGxnqwBIY7GA2V_JMqIKT9T74khSL3jsZI-HaHf_CuchfO_iYiykpyJfm6pLOCDXTzn0zi58LZziayGOvr8SRYqPTpdIUUuAXZyVjVBF3T7ehyJrnDtK-c5pjnFMQ5yAnGjUhcHaqmix7VZEzO7eINfbcn8yEO4Y-1tPw80EMlGT" />
+        <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEjGgWW40j8O0ARA_3VopGxnqwBIY7GA2V_JMqIKT9T74khSL3jsZI-HaHf_CuchfO_iYiykpyJfm6pLOCDXTzn0zi58LZziayG-Gp-4sxTgH4Dv6vOPAe4nqNzLXm0u-mDXmhZHdZ4ueXMg=s96-c" />
       </head>
       <body>
         {children}
