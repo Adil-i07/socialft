@@ -316,7 +316,7 @@ function AiPage() {
 
   return (
     <div
-      className="flex h-dvh flex-col bg-background"
+      className="fixed inset-0 z-50 flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background"
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -329,7 +329,7 @@ function AiPage() {
       }}
     >
       {/* ===== Top bar ===== */}
-      <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
+      <header className="z-40 shrink-0 border-b border-border/60 bg-background/90 px-2 py-2 backdrop-blur-xl md:border-0 md:bg-transparent md:px-4 md:pb-0 md:pt-3">
         <div className="mx-auto flex h-12 max-w-4xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl md:h-14">
           <Link
             to="/"
@@ -393,15 +393,15 @@ function AiPage() {
       </header>
 
       {/* ===== Body: desktop sidebar + chat ===== */}
-      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 gap-4 px-2 py-3 md:px-4">
+      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 gap-4 overflow-hidden md:px-4 md:py-3">
         {/* Desktop history sidebar */}
         <aside className="hidden w-64 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] md:block">
           {historyPanel}
         </aside>
 
         {/* Chat column */}
-        <main className="flex min-w-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)]">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-card px-4 py-5 md:rounded-3xl md:border md:border-border md:shadow-[var(--shadow-card)]">
             {messages.length === 0 && (
               <div className="py-10 text-center">
                 <div className="animate-pop text-4xl">✦</div>
@@ -433,7 +433,7 @@ function AiPage() {
           </div>
 
           {/* ===== Bottom composer ===== */}
-          <div className="relative mt-3 flex items-end gap-2">
+          <div className="relative z-30 flex shrink-0 items-end gap-2 border-t border-border/70 bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_oklch(0.35_0.03_130_/_0.08)] backdrop-blur-xl md:mt-3 md:rounded-2xl md:border md:p-2 md:shadow-[var(--shadow-card)]">
             {plusOpen && (
               <div className="animate-scale-in absolute bottom-full left-0 mb-2 w-72 space-y-2 rounded-3xl border border-white/60 bg-white/85 p-3 shadow-xl backdrop-blur-xl origin-bottom-left">
                 <p className="px-1 text-xs font-semibold text-muted-foreground">
@@ -523,7 +523,7 @@ function AiPage() {
                   void send();
                 }
               }}
-              className="min-h-11 flex-1 resize-none rounded-2xl"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl bg-card"
             />
             {busy ? (
               <Button
@@ -534,8 +534,14 @@ function AiPage() {
                 ⏹️
               </Button>
             ) : (
-              <Button className="h-11 shrink-0 rounded-2xl" onClick={() => void send()}>
-                ✦ ส่ง
+              <Button
+                aria-label="ส่งข้อความ"
+                className="h-11 shrink-0 rounded-2xl px-3 sm:px-4"
+                disabled={!draft.trim()}
+                onClick={() => void send()}
+              >
+                <span className="sm:hidden">➤</span>
+                <span className="hidden sm:inline">✦ ส่ง</span>
               </Button>
             )}
           </div>
