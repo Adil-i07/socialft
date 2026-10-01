@@ -143,12 +143,17 @@
     border-color: var(--color-border);
   }
 
+  /* Filter lives on <html> (root): on <body> it would become the containing
+     block for position:fixed and make bottom bars / sheets scroll away. */
+  html {
+    filter: grayscale(100%) contrast(0.96) brightness(0.98);
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
-    filter: grayscale(100%) contrast(0.96) brightness(0.98);
   }
 
   img,
