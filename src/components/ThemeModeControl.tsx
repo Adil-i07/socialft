@@ -10,7 +10,7 @@ function applyTheme(mode: ThemeMode) {
     ? window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
     : mode;
   root.classList.toggle("dark", resolved === "dark");
-  root.dataset.themeMode = mode;
+  root.dataset["themeMode"] = mode;
 }
 
 export function ThemeModeControl() {
