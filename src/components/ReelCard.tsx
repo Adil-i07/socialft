@@ -249,12 +249,12 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
         ) : hasVideo ? (
           <div className="flex h-full items-center justify-center text-background">⏳ กำลังโหลด...</div>
         ) : (
-          <div className="flex h-full items-center justify-center bg-card px-7 pb-40 pt-20 text-card-foreground">
-            <div className="w-full max-w-sm space-y-5 text-center animate-slide-up">
+          <div className="flex h-full items-start justify-center bg-card pb-52 pl-6 pr-20 pt-20 text-card-foreground md:items-center md:px-7 md:pb-40">
+            <div className="w-full max-w-sm space-y-4 text-center animate-slide-up md:space-y-5">
               <div className="text-5xl" aria-hidden>📢</div>
               <p className="text-sm font-semibold text-destructive">ประกาศด่วน</p>
               {reel.title && <h2 className="text-3xl font-bold leading-tight">{reel.title}</h2>}
-              {description && <p className="text-lg leading-relaxed">{description}</p>}
+              {description && <p className="text-base leading-relaxed md:text-lg">{description}</p>}
               {reel.page && (
                 <div className="mx-auto w-fit rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
                   📣 เพจ · {reel.page.name}
