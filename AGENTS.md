@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Reels are `posts.kind = 'reel'` and may contain either a video or text-only content, because urgent announcements must appear in the same vertical feed.
