@@ -23,6 +23,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiAiRouteImport } from './routes/api/ai'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
+import { Route as Flood139RouteImport } from './routes/flood/1-39'
 import { Route as PostIdRouteImport } from './routes/post.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as ProfileEditRouteImport } from './routes/profile.edit'
@@ -97,6 +98,11 @@ const EncyclopediaSlugRoute = EncyclopediaSlugRouteImport.update({
   path: '/encyclopedia/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Flood139Route = Flood139RouteImport.update({
+  id: '/flood/1-39',
+  path: '/flood/1-39',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PostIdRoute = PostIdRouteImport.update({
   id: '/post/$id',
   path: '/post/$id',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/flood/1-39': typeof Flood139Route
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/flood/1-39': typeof Flood139Route
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/api/ai': typeof ApiAiRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
+  '/flood/1-39': typeof Flood139Route
   '/post/$id': typeof PostIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/profile/edit': typeof ProfileEditRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/ai'
     | '/encyclopedia/$slug'
+    | '/flood/1-39'
     | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/ai'
     | '/encyclopedia/$slug'
+    | '/flood/1-39'
     | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/ai'
     | '/encyclopedia/$slug'
+    | '/flood/1-39'
     | '/post/$id'
     | '/profile/$username'
     | '/profile/edit'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   ApiAiRoute: typeof ApiAiRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
+  Flood139Route: typeof Flood139Route
   PostIdRoute: typeof PostIdRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   ProfileEditRoute: typeof ProfileEditRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncyclopediaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flood/1-39': {
+      id: '/flood/1-39'
+      path: '/flood/1-39'
+      fullPath: '/flood/1-39'
+      preLoaderRoute: typeof Flood139RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/post/$id': {
       id: '/post/$id'
       path: '/post/$id'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   ApiAiRoute: ApiAiRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
+  Flood139Route: Flood139Route,
   PostIdRoute: PostIdRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   ProfileEditRoute: ProfileEditRoute,
