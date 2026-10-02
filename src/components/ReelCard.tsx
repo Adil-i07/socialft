@@ -261,6 +261,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
                 </div>
               )}
             </div>
+          </div>
         )}
 
         {/* ปุ่มเล่น/หยุด */}
