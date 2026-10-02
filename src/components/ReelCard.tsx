@@ -79,6 +79,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
   const liked = !!profile && reel.likes.some((l) => l.user_id === profile.id);
   const saved = !!profile && (reel.saves ?? []).some((s) => s.user_id === profile.id);
   const description = htmlToText(reel.content_html);
+  const hasVideo = reel.media_type === "video" && !!reel.media_url;
 
   // เล่น/หยุดอัตโนมัติเมื่อรีลอยู่ในจอ
   useEffect(() => {
@@ -230,7 +231,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
   return (
     <section className="relative flex h-full w-full snap-start snap-always items-center justify-center gap-5 animate-fade-in">
       <div className="relative h-full w-full max-w-[26rem] overflow-hidden bg-foreground md:rounded-3xl md:shadow-[var(--shadow-card)]">
-        {url ? (
+        {hasVideo && url ? (
           <video
             ref={videoRef}
             src={url}
@@ -245,29 +246,44 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
               if (v.duration) setProgress((v.currentTime / v.duration) * 100);
             }}
           />
-        ) : (
+        ) : hasVideo ? (
           <div className="flex h-full items-center justify-center text-background">⏳ กำลังโหลด...</div>
+        ) : (
+          <div className="flex h-full items-center justify-center bg-card px-7 pb-40 pt-20 text-card-foreground">
+            <div className="w-full max-w-sm space-y-5 text-center animate-slide-up">
+              <div className="text-5xl" aria-hidden>📢</div>
+              <p className="text-sm font-semibold text-destructive">ประกาศด่วน</p>
+              {reel.title && <h2 className="text-3xl font-bold leading-tight">{reel.title}</h2>}
+              {description && <p className="text-lg leading-relaxed">{description}</p>}
+              {reel.page && (
+                <div className="mx-auto w-fit rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
+                  📣 เพจ · {reel.page.name}
+                </div>
+              )}
+            </div>
         )}
 
         {/* ปุ่มเล่น/หยุด */}
-        <button
-          type="button"
-          aria-label={playing ? "หยุดชั่วคราว" : "เล่นวิดีโอ"}
-          onClick={togglePlay}
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          <span
-            className={`text-6xl transition-all duration-300 ${
-              playing ? "scale-75 opacity-0" : "scale-100 opacity-90 animate-scale-in"
-            }`}
-            aria-hidden
+        {hasVideo && (
+          <button
+            type="button"
+            aria-label={playing ? "หยุดชั่วคราว" : "เล่นวิดีโอ"}
+            onClick={togglePlay}
+            className="absolute inset-0 flex items-center justify-center"
           >
-            ▶️
-          </span>
-        </button>
+            <span
+              className={`text-6xl transition-all duration-300 ${
+                playing ? "scale-75 opacity-0" : "scale-100 opacity-90 animate-scale-in"
+              }`}
+              aria-hidden
+            >
+              ▶️
+            </span>
+          </button>
+        )}
 
         {/* เสียง */}
-        <div className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-foreground/40 px-2 py-1 backdrop-blur">
+        {hasVideo && <div className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-foreground/40 px-2 py-1 backdrop-blur">
           <button
             type="button"
             aria-label={muted ? "เปิดเสียง" : "ปิดเสียง"}
@@ -290,7 +306,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
             }}
             className="h-1 w-16 accent-primary"
           />
-        </div>
+        </div>}
 
         {/* ปุ่มโอเวอร์เลย์ด้านขวา (มือถือ) */}
         <div className="absolute bottom-32 right-3 flex flex-col items-center gap-3 md:hidden">
@@ -321,13 +337,18 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
                 </div>
               </div>
             </div>
-            {reel.title && <h2 className="line-clamp-2 text-base font-bold">{reel.title}</h2>}
-            {description && (
+            {reel.page && (
+              <div className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+                📣 เพจ · {reel.page.name}
+              </div>
+            )}
+            {hasVideo && reel.title && <h2 className="line-clamp-2 text-base font-bold">{reel.title}</h2>}
+            {hasVideo && description && (
               <p className={`text-xs leading-relaxed ${expanded ? "" : "line-clamp-2"}`}>
                 {description}
               </p>
             )}
-            {description.length > 90 && (
+            {hasVideo && description.length > 90 && (
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
@@ -340,12 +361,12 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
         </div>
 
         {/* แถบความคืบหน้า */}
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-background/25">
+        {hasVideo && <div className="absolute inset-x-0 bottom-0 h-1 bg-background/25">
           <div
             className="h-full bg-primary transition-[width] duration-200"
             style={{ width: `${progress}%` }}
           />
-        </div>
+        </div>}
       </div>
 
       {/* ปุ่มด้านข้าง (เดสก์ท็อป) */}
