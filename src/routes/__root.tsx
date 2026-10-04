@@ -15,6 +15,7 @@ import designSystemCss from "../design-system.css?url";
 import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { OutageScreen, isOutageActive } from "@/components/OutageScreen";
 
 function NotFoundComponent() {
   return (
@@ -127,6 +128,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  if (isOutageActive()) return <OutageScreen />;
+
 
   return (
     <QueryClientProvider client={queryClient}>
