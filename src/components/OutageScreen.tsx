@@ -104,7 +104,16 @@ function ServerIcon() {
   );
 }
 
-function Arrow() {
+function Arrow({ vertical }: { vertical?: boolean }) {
+  if (vertical) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+        <div style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderBottom: `7px solid ${SOFT}` }} />
+        <div style={{ width: 2, height: 24, background: SOFT }} />
+        <div style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: `7px solid ${SOFT}` }} />
+      </div>
+    );
+  }
   return (
     <div style={{ display: "flex", alignItems: "center", marginTop: -26 }}>
       <div style={{ width: 0, height: 0, borderTop: "5px solid transparent", borderBottom: "5px solid transparent", borderRight: `7px solid ${SOFT}` }} />
@@ -112,6 +121,19 @@ function Arrow() {
       <div style={{ width: 0, height: 0, borderTop: "5px solid transparent", borderBottom: "5px solid transparent", borderLeft: `7px solid ${SOFT}` }} />
     </div>
   );
+}
+
+/** Below ~560px the three nodes cannot sit side by side, so stack them. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 560px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return narrow;
 }
 
 function Node({
@@ -159,6 +181,7 @@ export function OutageScreen() {
   const host = typeof window !== "undefined" ? window.location.hostname : "socialft.lovable.app";
   const [stamp, setStamp] = useState<{ ray: string; time: string } | null>(null);
   const [bannerHidden, setBannerHidden] = useState(false);
+  const narrow = useNarrow();
 
   useEffect(() => {
     // The app's grayscale theme filter lives on <html>; drop it so the
@@ -245,11 +268,19 @@ export function OutageScreen() {
 
       {/* Connection status diagram */}
       <div style={{ background: BAND, borderTop: "1px solid #ececec", borderBottom: "1px solid #ececec", padding: "30px 16px 44px", position: "relative" }}>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: narrow ? "column" : "row",
+            justifyContent: "center",
+            alignItems: narrow ? "center" : "flex-start",
+            gap: narrow ? 4 : 14,
+          }}
+        >
           <Node icon={<BrowserIcon />} name="You" role="Browser" status="Working" ok />
-          <Arrow />
+          <Arrow vertical={narrow} />
           <Node icon={<CloudIcon />} name="Phoenix" role="Cloudflare" status="Working" ok />
-          <Arrow />
+          <Arrow vertical={narrow} />
           <Node icon={<ServerIcon />} name={host} role="Host" status="Error" ok={false} />
         </div>
         <div
