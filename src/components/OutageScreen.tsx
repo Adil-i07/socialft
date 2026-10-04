@@ -1,34 +1,282 @@
-// Temporary outage screen: shown until midnight Bangkok time (2026-10-05 00:00 +07:00).
+// Temporary outage screen: classic Cloudflare "Error 504 Gateway Timeout" page.
+// Shown until midnight Bangkok time (2026-10-05 00:00 +07:00).
 export const OUTAGE_UNTIL = Date.parse("2026-10-05T00:00:00+07:00");
 
 export function isOutageActive() {
   return Date.now() < OUTAGE_UNTIL;
 }
 
-export function OutageScreen() {
-  const host = typeof window !== "undefined" ? window.location.hostname : "socialft.lovable.app";
+const INK = "#404040";
+const MID = "#808080";
+const SOFT = "#a6a6a6";
+const GREEN = "#82b341";
+const RED = "#bd2426";
+const LINK = "#0088cc";
+const BAND = "#f9f9f9";
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+function clockUtc(d: Date) {
+  return (
+    `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
+    `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`
+  );
+}
+
+/** Classic 16-hex-char Cloudflare ray id. */
+function newRayId() {
+  let s = "";
+  while (s.length < 16) s += Math.random().toString(16).slice(2);
+  return s.slice(0, 16);
+}
+
+function StatusDot({ ok }: { ok: boolean }) {
   return (
     <div
-      style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#fff", color: "#202124", fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" }}
+      style={{
+        position: "absolute",
+        right: 6,
+        bottom: -2,
+        width: 22,
+        height: 22,
+        borderRadius: "50%",
+        background: ok ? GREEN : RED,
+        color: "#fff",
+        fontSize: 12,
+        fontWeight: 700,
+        lineHeight: "22px",
+        textAlign: "center",
+        border: `2px solid ${BAND}`,
+      }}
     >
-      <div style={{ maxWidth: 600, margin: "14vh auto 0", padding: "0 24px" }}>
-        <div style={{ fontSize: 56, lineHeight: 1, marginBottom: 32, color: "#5f6368" }}>☹</div>
-        <h1 style={{ fontSize: 24, fontWeight: 500, margin: "0 0 16px" }}>This site can't be reached</h1>
-        <p style={{ fontSize: 15, color: "#5f6368", margin: "0 0 12px" }}>
-          <strong style={{ color: "#202124" }}>{host}</strong> refused to connect.
-        </p>
-        <p style={{ fontSize: 15, color: "#5f6368", margin: "0 0 8px" }}>Try:</p>
-        <ul style={{ fontSize: 15, color: "#5f6368", margin: "0 0 20px", paddingLeft: 40, listStyle: "disc" }}>
-          <li>Checking the connection</li>
-          <li>Checking the proxy and the firewall</li>
-        </ul>
-        <p style={{ fontSize: 12, color: "#5f6368", letterSpacing: 0.5 }}>ERR_CONNECTION_REFUSED</p>
-        <button
-          onClick={() => location.reload()}
-          style={{ marginTop: 28, background: "#1a73e8", color: "#fff", border: 0, borderRadius: 4, padding: "9px 22px", fontSize: 14, cursor: "pointer" }}
+      {ok ? "✓" : "✕"}
+    </div>
+  );
+}
+
+function BrowserIcon() {
+  return (
+    <div style={{ width: 46, height: 34, border: `2px solid ${SOFT}`, borderRadius: 3, background: "#fff" }}>
+      <div style={{ height: 8, background: SOFT }} />
+      <div style={{ padding: "4px 5px", display: "flex", flexDirection: "column", gap: 3 }}>
+        <div style={{ height: 3, background: SOFT, opacity: 0.5, borderRadius: 2 }} />
+        <div style={{ height: 3, width: "70%", background: SOFT, opacity: 0.5, borderRadius: 2 }} />
+      </div>
+    </div>
+  );
+}
+
+function CloudIcon() {
+  return (
+    <div style={{ position: "relative", width: 54, height: 32 }}>
+      <div style={{ position: "absolute", left: 13, top: 0, width: 27, height: 27, borderRadius: "50%", background: SOFT }} />
+      <div style={{ position: "absolute", left: 0, top: 9, width: 21, height: 21, borderRadius: "50%", background: SOFT }} />
+      <div style={{ position: "absolute", right: 0, top: 11, width: 19, height: 19, borderRadius: "50%", background: SOFT }} />
+      <div style={{ position: "absolute", left: 5, bottom: 0, width: 44, height: 12, borderRadius: 6, background: SOFT }} />
+    </div>
+  );
+}
+
+function ServerIcon() {
+  return (
+    <div
+      style={{
+        width: 38,
+        height: 40,
+        border: `2px solid ${SOFT}`,
+        borderRadius: 3,
+        background: "#fff",
+        padding: 4,
+        display: "flex",
+        flexDirection: "column",
+        gap: 4,
+      }}
+    >
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ flex: 1, borderRadius: 2, background: SOFT, opacity: 0.35 }} />
+      ))}
+    </div>
+  );
+}
+
+function Arrow() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", marginTop: -26 }}>
+      <div style={{ width: 0, height: 0, borderTop: "5px solid transparent", borderBottom: "5px solid transparent", borderRight: `7px solid ${SOFT}` }} />
+      <div style={{ height: 2, width: 34, background: SOFT }} />
+      <div style={{ width: 0, height: 0, borderTop: "5px solid transparent", borderBottom: "5px solid transparent", borderLeft: `7px solid ${SOFT}` }} />
+    </div>
+  );
+}
+
+function Node({
+  icon,
+  name,
+  role,
+  status,
+  ok,
+}: {
+  icon: React.ReactNode;
+  name: string;
+  role: string;
+  status: string;
+  ok: boolean;
+}) {
+  return (
+    <div style={{ width: 130, textAlign: "center" }}>
+      <div style={{ position: "relative", height: 46, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {icon}
+        <StatusDot ok={ok} />
+      </div>
+      <div style={{ marginTop: 10, fontSize: 14, color: INK }}>{name}</div>
+      <div style={{ fontSize: 11, color: "#b3b3b3", marginTop: 2 }}>{role}</div>
+      <div style={{ fontSize: 11, color: ok ? GREEN : RED, marginTop: 2 }}>{status}</div>
+    </div>
+  );
+}
+
+function Linkish({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) {
+  return (
+    <a
+      href="#"
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.();
+      }}
+      style={{ color: LINK, textDecoration: "none" }}
+    >
+      {children}
+    </a>
+  );
+}
+
+export function OutageScreen() {
+  const host = typeof window !== "undefined" ? window.location.hostname : "socialft.lovable.app";
+  const [stamp, setStamp] = (React as any).useState<{ ray: string; time: string } | null>(null);
+  const [bannerHidden, setBannerHidden] = (React as any).useState(false);
+
+  (React as any).useEffect(() => {
+    // The app's grayscale theme filter lives on <html>; drop it so the
+    // green/red status dots and the green button render in colour.
+    const html = document.documentElement;
+    const previous = html.style.filter;
+    html.style.filter = "none";
+    setStamp({ ray: newRayId(), time: clockUtc(new Date()) });
+    return () => {
+      html.style.filter = previous;
+    };
+  }, []);
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        overflowY: "auto",
+        background: "#fff",
+        color: INK,
+        fontFamily: FONT,
+        WebkitFontSmoothing: "antialiased",
+      }}
+    >
+      {/* Always Online™ banner */}
+      {!bannerHidden && (
+        <div
+          style={{
+            background: "#f2f2f2",
+            borderBottom: "1px solid #d1d1d1",
+            padding: "10px 18px",
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            flexWrap: "wrap",
+          }}
         >
-          Reload
-        </button>
+          <button
+            onClick={() => location.reload()}
+            style={{
+              margin: 0,
+              padding: "7px 14px",
+              fontSize: 12,
+              fontWeight: 700,
+              color: "#fff",
+              fontFamily: FONT,
+              background: "linear-gradient(180deg, #7bb31a, #628e15)",
+              border: "1px solid #4f7311",
+              borderRadius: 4,
+              cursor: "pointer",
+              boxShadow: "0 1px 0 rgba(0,0,0,0.12) inset",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Retry for a live version
+          </button>
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: INK, flex: "1 1 320px" }}>
+            This page (<Linkish>{host}</Linkish>) is currently offline. However, because the site uses Cloudflare's
+            Always Online™ technology you can continue to surf a snapshot of the site. We will keep checking in the
+            background and, as soon as the site comes back, you will automatically be served the live version. Always
+            Online™ is powered by <Linkish>Cloudflare</Linkish> | <Linkish onClick={() => setBannerHidden(true)}>Hide this Alert</Linkish>
+          </p>
+        </div>
+      )}
+
+      {/* Header */}
+      <div style={{ textAlign: "center", padding: "38px 16px 30px" }}>
+        <div style={{ fontSize: 42, fontWeight: 300, letterSpacing: 1, color: INK }}>Error 504</div>
+        <div
+          style={{
+            marginTop: 8,
+            fontFamily: '"Courier New", Courier, monospace',
+            fontSize: 11,
+            color: MID,
+            minHeight: 14,
+          }}
+        >
+          {stamp ? `Ray ID: ${stamp.ray} • ${stamp.time}` : "Ray ID: • "}
+        </div>
+        <div style={{ marginTop: 12, fontSize: 20, fontWeight: 300, color: "#999" }}>Gateway timeout</div>
+      </div>
+
+      {/* Connection status diagram */}
+      <div style={{ background: BAND, borderTop: "1px solid #ececec", borderBottom: "1px solid #ececec", padding: "30px 16px 44px", position: "relative" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
+          <Node icon={<BrowserIcon />} name="You" role="Browser" status="Working" ok />
+          <Arrow />
+          <Node icon={<CloudIcon />} name="Phoenix" role="Cloudflare" status="Working" ok />
+          <Arrow />
+          <Node icon={<ServerIcon />} name={host} role="Host" status="Error" ok={false} />
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: 0,
+            transform: "translateX(-50%)",
+            width: 0,
+            height: 0,
+            borderLeft: "14px solid transparent",
+            borderRight: "14px solid transparent",
+            borderBottom: "14px solid #fff",
+          }}
+        />
+      </div>
+
+      {/* Explanation */}
+      <div style={{ maxWidth: 780, margin: "0 auto", padding: "34px 24px 48px", display: "flex", gap: 56, flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 260px" }}>
+          <h2 style={{ fontSize: 16, fontWeight: 400, color: INK, margin: "0 0 8px" }}>What happened?</h2>
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: MID, margin: 0 }}>
+            The web server reported a bad gateway error.
+          </p>
+        </div>
+        <div style={{ flex: "1 1 260px" }}>
+          <h2 style={{ fontSize: 16, fontWeight: 400, color: INK, margin: "0 0 8px" }}>What can I do?</h2>
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: MID, margin: 0 }}>Please try again in a few minutes.</p>
+        </div>
       </div>
     </div>
   );
