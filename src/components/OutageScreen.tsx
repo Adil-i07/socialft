@@ -1,3 +1,5 @@
+import { useEffect, useState, type ReactNode } from "react";
+
 // Temporary outage screen: classic Cloudflare "Error 504 Gateway Timeout" page.
 // Shown until midnight Bangkok time (2026-10-05 00:00 +07:00).
 export const OUTAGE_UNTIL = Date.parse("2026-10-05T00:00:00+07:00");
