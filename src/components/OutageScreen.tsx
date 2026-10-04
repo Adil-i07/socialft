@@ -121,7 +121,7 @@ function Node({
   status,
   ok,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   name: string;
   role: string;
   status: string;
@@ -140,7 +140,7 @@ function Node({
   );
 }
 
-function Linkish({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) {
+function Linkish({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
   return (
     <a
       href="#"
@@ -157,10 +157,10 @@ function Linkish({ children, onClick }: { children: React.ReactNode; onClick?: (
 
 export function OutageScreen() {
   const host = typeof window !== "undefined" ? window.location.hostname : "socialft.lovable.app";
-  const [stamp, setStamp] = (React as any).useState<{ ray: string; time: string } | null>(null);
-  const [bannerHidden, setBannerHidden] = (React as any).useState(false);
+  const [stamp, setStamp] = useState<{ ray: string; time: string } | null>(null);
+  const [bannerHidden, setBannerHidden] = useState(false);
 
-  (React as any).useEffect(() => {
+  useEffect(() => {
     // The app's grayscale theme filter lives on <html>; drop it so the
     // green/red status dots and the green button render in colour.
     const html = document.documentElement;
