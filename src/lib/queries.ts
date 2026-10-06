@@ -327,47 +327,53 @@ export async function fetchPostById(id: string) {
   return (data ?? null) as unknown as PostRow | null;
 }
 
-/* ───────────── ระบบเพื่อน ───────────── */
+/* ───────────── ระบบติดตาม ───────────── */
 
-export type FriendshipRow = {
+export type FollowRow = {
   id: string;
-  requester_id: string;
-  addressee_id: string;
-  status: string;
+  follower_id: string;
+  followee_id: string;
   created_at: string;
-  requester: (MiniProfile & { social_links?: unknown }) | null;
-  addressee: (MiniProfile & { social_links?: unknown }) | null;
+  follower: MiniProfile | null;
+  followee: MiniProfile | null;
 };
 
-export async function fetchFriendships(userId: string) {
+export async function fetchFollows(userId: string) {
   const { data, error } = await supabase
-    .from("friendships")
+    .from("follows")
     .select(
-      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url,social_links), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url,social_links)",
+      "id,follower_id,followee_id,created_at, follower:profiles!follows_follower_id_profiles_id_fk(id,username,avatar_url), followee:profiles!follows_followee_id_profiles_id_fk(id,username,avatar_url)",
     )
-    .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+    .or(`follower_id.eq.${userId},followee_id.eq.${userId}`)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as unknown as FriendshipRow[];
+  return (data ?? []) as unknown as FollowRow[];
 }
 
-export async function sendFriendRequest(meId: string, otherId: string) {
+export async function fetchFollowStatus(followerId: string, followeeId: string) {
+  const { data, error } = await supabase
+    .from("follows")
+    .select("id")
+    .eq("follower_id", followerId)
+    .eq("followee_id", followeeId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
+export async function followProfile(followerId: string, followeeId: string) {
   const { error } = await supabase
-    .from("friendships")
-    .insert({ requester_id: meId, addressee_id: otherId, status: "pending" });
+    .from("follows")
+    .insert({ follower_id: followerId, followee_id: followeeId });
   if (error) throw error;
 }
 
-export async function respondFriendRequest(id: string, status: "accepted" | "declined") {
+export async function unfollowProfile(followerId: string, followeeId: string) {
   const { error } = await supabase
-    .from("friendships")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) throw error;
-}
-
-export async function removeFriendship(id: string) {
-  const { error } = await supabase.from("friendships").delete().eq("id", id);
+    .from("follows")
+    .delete()
+    .eq("follower_id", followerId)
+    .eq("followee_id", followeeId);
   if (error) throw error;
 }
 
