@@ -14,18 +14,24 @@ import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { WelcomeBanner } from "@/components/WelcomeBanner";
+import logoAsset from "@/assets/fa-taek-logo.png.asset.json";
+import {
+  Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, LogOut,
+  Megaphone, Search, Settings, Sparkles, User, UserRoundCheck, Users, X,
+  Heart, MessageCircle,
+} from "lucide-react";
 
 const NAV = [
-  { to: "/", emoji: "🏡", label: "หน้าฟีดหลัก" },
-  { to: "/reels", emoji: "🎬", label: "รีลสั้น" },
-  { to: "/ai", emoji: "✦", label: "ผู้ช่วย AI" },
-  { to: "/encyclopedia", emoji: "📚", label: "สารานุกรมเสรี" },
-  { to: "/groups", emoji: "👥", label: "กลุ่ม" },
-  { to: "/pages", emoji: "📣", label: "เพจ" },
-  { to: "/my-communities", emoji: "🗂️", label: "กลุ่ม/เพจของฉัน" },
-  { to: "/friends", emoji: "🤝", label: "เพื่อน" },
-  { to: "/notifications", emoji: "🔔", label: "การแจ้งเตือน" },
-  { to: "/settings", emoji: "⚙️", label: "ตั้งค่าบัญชี" },
+  { to: "/", icon: Home, label: "หน้าฟีดหลัก" },
+  { to: "/reels", icon: Clapperboard, label: "รีลสั้น" },
+  { to: "/ai", icon: Sparkles, label: "ผู้ช่วย AI" },
+  { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี" },
+  { to: "/groups", icon: Users, label: "กลุ่ม" },
+  { to: "/pages", icon: Megaphone, label: "เพจ" },
+  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน" },
+  { to: "/friends", icon: UserRoundCheck, label: "การติดตาม" },
+  { to: "/notifications", icon: Bell, label: "การแจ้งเตือน" },
+  { to: "/settings", icon: Settings, label: "ตั้งค่าบัญชี" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -127,12 +133,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   alt="Fā Taek Social"
                   className="h-8 w-8 rounded-full object-cover animate-scale-in md:h-9 md:w-9"
                 />
-              ) : (
-                <span className="text-xl transition-transform hover:rotate-6 md:text-2xl" aria-hidden>
-                  🌿
-                </span>
-              )}
-              <span className="brush text-lg text-primary-deep md:text-xl lg:text-2xl">Fā Taek Social</span>
+              ) : <img src={logoAsset.url} alt="" className="size-9 rounded-xl object-cover" />}
+              <span className="brush hidden text-lg text-primary-deep sm:inline md:text-xl">Fā Taek</span>
             </Link>
           )}
 
@@ -147,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setSearchOpen(true)}
                 className="press animate-scale-in rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-lg hover:bg-secondary hover:shadow-[var(--shadow-card)] md:text-xl"
               >
-                🔍
+                <Search className="size-5" />
               </button>
             )}
           </div>
@@ -161,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setSearchOpen(false)}
                 className="press animate-scale-in rounded-full px-2 py-1 text-lg hover:bg-secondary md:text-xl"
               >
-                ✖️
+                  <X className="size-5" />
               </button>
             ) : (
             <Popover>
@@ -171,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-label="การแจ้งเตือน"
                   className="press relative rounded-full px-2 py-1 text-lg hover:bg-secondary/80 md:text-xl"
                 >
-                  🔔
+                  <Bell className="size-5" />
                   {unread > 0 && (
                     <span
                       key={unread}
@@ -184,13 +186,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 rounded-3xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-border px-3 py-2">
-                  <span className="font-semibold">🔔 การแจ้งเตือน</span>
+                  <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
                   <button
                     type="button"
                     onClick={() => void markAllRead()}
                     className="text-xs text-primary-deep hover:underline"
                   >
-                    ✅ อ่านทั้งหมด
+                    อ่านทั้งหมด
                   </button>
                 </div>
                 <div className="stagger-children max-h-80 overflow-y-auto">
@@ -210,7 +212,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       }`}
                     >
                       <span className="mr-1" aria-hidden>
-                        {n.type === "like" ? "💚" : n.type === "comment" ? "💬" : "📢"}
+                        {n.type === "like" ? <Heart className="size-4" /> : n.type === "comment" ? <MessageCircle className="size-4" /> : <Bell className="size-4" />}
                       </span>
                       {n.message}
                       <div className="text-xs text-muted-foreground">
@@ -231,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {searchOpen ? null : session ? (
               <div className="flex items-center gap-2">
                 <span className="hidden text-sm lg:inline">
-                  🙂 {profile?.username ?? "ผู้ใช้"}
+                  {profile?.username ?? "ผู้ใช้"}
                 </span>
                 <Button
                   variant="secondary"
@@ -241,13 +243,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => void handleSignOut()}
                   className="rounded-full"
                 >
-                  🚪<span className="ml-1 hidden sm:inline">ออก</span>
+                  <LogOut className="size-4" /><span className="sr-only">ออกจากระบบ</span>
                 </Button>
               </div>
             ) : (
               <Link to="/auth" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
                 <Button size="sm" className="rounded-full">
-                  🔑<span className="ml-1 hidden sm:inline">เข้าสู่ระบบ</span>
+                  <LogIn className="size-4" /><span className="sr-only">เข้าสู่ระบบ</span>
                 </Button>
               </Link>
             )}
@@ -274,12 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                   }`}
                 >
-                  <span
-                    aria-hidden
-                    className="transition-transform duration-200 group-hover:scale-110"
-                  >
-                    {item.emoji}
-                  </span>
+                  <item.icon className="size-5 transition-transform duration-200 group-hover:scale-110" aria-hidden />
                   {item.label}
                 </Link>
               );
@@ -294,9 +291,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
                 }`}
               >
-                <span aria-hidden className="transition-transform duration-200 group-hover:scale-110">
-                  🙂
-                </span>
+                <User className="size-5 transition-transform duration-200 group-hover:scale-110" aria-hidden />
                 โปรไฟล์ของฉัน
               </Link>
             )}

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Reels are `posts.kind = 'reel'` and may contain either a video or text-only content, because urgent announcements must appear in the same vertical feed.
+- Social relationships use asymmetric `follows`; legacy friendships and chat data remain only for compatibility and are not exposed in navigation.

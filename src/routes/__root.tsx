@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: designSystemCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -116,7 +116,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="th">
       <head>
         <HeadContent />
-        <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEjGgWW40j8O0ARA_3VopGxnqwBIY7GA2V_JMqIKT9T74khSL3jsZI-HaHf_CuchfO_iYiykpyJfm6pLOCDXTzn0zi58LZziayG-Gp-4sxTgH4Dv6vOPAe4nqNzLXm0u-mDXmhZHdZ4ueXMg=s96-c" />
       </head>
       <body>
         {children}
