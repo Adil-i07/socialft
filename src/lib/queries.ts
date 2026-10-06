@@ -377,6 +377,50 @@ export async function unfollowProfile(followerId: string, followeeId: string) {
   if (error) throw error;
 }
 
+/** @deprecated Compatibility layer while the remaining social screens move to follows. */
+export type FriendshipRow = {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: string;
+  created_at: string;
+  requester: (MiniProfile & { social_links?: unknown }) | null;
+  addressee: (MiniProfile & { social_links?: unknown }) | null;
+};
+
+/** @deprecated Use fetchFollows. */
+export async function fetchFriendships(userId: string) {
+  const { data, error } = await supabase
+    .from("friendships")
+    .select(
+      "id,requester_id,addressee_id,status,created_at, requester:profiles!friendships_requester_id_fkey(id,username,avatar_url,social_links), addressee:profiles!friendships_addressee_id_fkey(id,username,avatar_url,social_links)",
+    )
+    .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as unknown as FriendshipRow[];
+}
+
+/** @deprecated Use followProfile. */
+export async function sendFriendRequest(meId: string, otherId: string) {
+  return followProfile(meId, otherId);
+}
+
+/** @deprecated Friend requests are no longer created. */
+export async function respondFriendRequest(id: string, status: "accepted" | "declined") {
+  const { error } = await supabase
+    .from("friendships")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** @deprecated Legacy friendships remain available until their screen is replaced. */
+export async function removeFriendship(id: string) {
+  const { error } = await supabase.from("friendships").delete().eq("id", id);
+  if (error) throw error;
+}
+
 /* ───────────── ค้นหาทุกอย่าง ───────────── */
 
 export type SearchResults = {
