@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { type PostRow } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
+import { BookOpen, Clock, Heart, Link2, MessageCircle, Megaphone, Search, Share2, Users } from "lucide-react";
 
 export function PostCard({ post }: { post: PostRow }) {
   const { profile } = useAuth();
@@ -60,24 +61,24 @@ export function PostCard({ post }: { post: PostRow }) {
             )}
           </div>
           <div className="text-xs text-muted-foreground">
-            🕒 {new Date(post.created_at).toLocaleString("th-TH")}
+            <Clock className="mr-1 inline size-3" />{new Date(post.created_at).toLocaleString("th-TH")}
           </div>
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {post.group && (
             <span className="rounded-full bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
-              👥 กลุ่ม · {post.group.name}
+              <Users className="mr-1 inline size-3" /> กลุ่ม · {post.group.name}
             </span>
           )}
           {post.page && (
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-              📣 เพจ · {post.page.name}
+              <Megaphone className="mr-1 inline size-3" /> เพจ · {post.page.name}
             </span>
           )}
           {post.kind === "encyclopedia" && (
             <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-              📚 สารานุกรมเสรี
+              <BookOpen className="mr-1 inline size-3" /> สารานุกรมเสรี
             </span>
           )}
           {profile && <PostMenu post={post} />}
@@ -118,13 +119,12 @@ export function PostCard({ post }: { post: PostRow }) {
           size="sm"
           onClick={() => toggleLike.mutate()}
         >
-          <span key={liked ? "on" : "off"} className="animate-pop" aria-hidden>
-            {liked ? "💚" : "🤍"}
-          </span>{" "}
+          <Heart key={liked ? "on" : "off"} className="size-4 animate-pop" fill={liked ? "currentColor" : "none"} aria-hidden />
+          <span className="sr-only">ถูกใจ</span>
           {post.likes.length}
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setOpenComments((v) => !v)}>
-          💬 {post.comments.length}
+          <MessageCircle className="size-4" /><span className="sr-only">ความคิดเห็น</span>{post.comments.length}
         </Button>
         <Button
           className="ml-auto"
@@ -141,17 +141,17 @@ export function PostCard({ post }: { post: PostRow }) {
               .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
           }}
         >
-          🔗 แชร์
+          <Share2 className="size-4" /><span className="sr-only">แชร์</span>
         </Button>
         <Link to="/post/$id" params={{ id: post.id }}>
           <Button variant="secondary" size="sm">
-            🔎 เปิดลิงก์
+            <Search className="size-4" /><span className="sr-only">เปิดโพสต์</span>
           </Button>
         </Link>
         {post.kind === "encyclopedia" && post.slug && (
           <Link to="/encyclopedia/$slug" params={{ slug: post.slug }}>
             <Button variant="secondary" size="sm">
-              📖 อ่านบทความ
+              <BookOpen className="size-4" /><span className="sr-only">อ่านบทความ</span>
             </Button>
           </Link>
         )}
