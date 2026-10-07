@@ -79,7 +79,10 @@ function ProfilePage() {
   };
 
   const toggleFollow = async () => {
-    if (!me || !user) return toast.error("กรุณาเข้าสู่ระบบก่อน");
+    if (!me || !user) {
+      toast.error("กรุณาเข้าสู่ระบบก่อน");
+      return;
+    }
     setBusy(true);
     try {
       if (followId) await unfollowProfile(me.id, user.id);
