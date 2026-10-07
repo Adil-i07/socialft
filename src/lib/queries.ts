@@ -342,7 +342,7 @@ export async function fetchFollows(userId: string) {
   const { data, error } = await supabase
     .from("follows")
     .select(
-      "id,follower_id,followee_id,created_at, follower:profiles!follows_follower_id_profiles_id_fk(id,username,avatar_url), followee:profiles!follows_followee_id_profiles_id_fk(id,username,avatar_url)",
+      "id,follower_id,followee_id,created_at, follower:profiles!follows_follower_id_fkey(id,username,avatar_url), followee:profiles!follows_followee_id_fkey(id,username,avatar_url)",
     )
     .or(`follower_id.eq.${userId},followee_id.eq.${userId}`)
     .order("created_at", { ascending: false });
