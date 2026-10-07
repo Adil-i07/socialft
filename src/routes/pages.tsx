@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Megaphone, Plus, Leaf, Tag, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
@@ -53,40 +54,49 @@ function PagesPage() {
     setName("");
     setCategory("");
     setDesc("");
-    toast.success("สร้างเพจแล้ว 📣");
+    toast.success("สร้างเพจแล้ว");
     void qc.invalidateQueries({ queryKey: ["pages"] });
   };
 
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">📣 เพจ</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+          <Megaphone className="size-7" aria-hidden />
+          เพจ
+        </h1>
 
         {profile && (
           <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-            <h2 className="font-semibold">➕ สร้างเพจใหม่</h2>
+            <h2 className="flex items-center gap-1.5 font-semibold">
+              <Plus className="size-4" aria-hidden />
+              สร้างเพจใหม่
+            </h2>
             <div className="grid gap-2 sm:grid-cols-2">
               <Input
-                placeholder="📣 ชื่อเพจ"
+                placeholder="ชื่อเพจ"
                 value={name}
                 maxLength={100}
                 onChange={(e) => setName(e.target.value)}
               />
               <Input
-                placeholder="🏷️ หมวดหมู่"
+                placeholder="หมวดหมู่"
                 value={category}
                 maxLength={60}
                 onChange={(e) => setCategory(e.target.value)}
               />
             </div>
             <Textarea
-              placeholder="📝 คำอธิบายเพจ"
+              placeholder="คำอธิบายเพจ"
               value={desc}
               maxLength={500}
               onChange={(e) => setDesc(e.target.value)}
             />
             <div className="flex justify-end">
-              <Button onClick={() => void create()}>🌿 สร้างเพจ</Button>
+              <Button className="gap-1.5" onClick={() => void create()}>
+                <Leaf className="size-4" aria-hidden />
+                สร้างเพจ
+              </Button>
             </div>
           </div>
         )}
@@ -102,15 +112,16 @@ function PagesPage() {
                 id={p.id}
                 avatarUrl={p.avatar_url}
                 coverUrl={p.cover_url}
-                emoji="📣"
+                emoji="P"
                 isOwner={!!profile && profile.id === p.owner_id}
                 userId={profile?.id}
                 onSaved={() => void qc.invalidateQueries({ queryKey: ["pages"] })}
               />
               <h3 className="text-lg font-bold">{p.name}</h3>
               {p.category && (
-                <span className="mt-1 inline-block rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">
-                  🏷️ {p.category}
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">
+                  <Tag className="size-3.5" aria-hidden />
+                  {p.category}
                 </span>
               )}
               <p className="mt-2 text-sm text-muted-foreground">{p.description ?? "—"}</p>
@@ -129,8 +140,9 @@ function PagesPage() {
         </div>
 
         {pages.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            🌱 ยังไม่มีเพจ สร้างเพจแรกกันเลย
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            <Sprout className="size-6" aria-hidden />
+            ยังไม่มีเพจ สร้างเพจแรกกันเลย
           </div>
         )}
       </div>

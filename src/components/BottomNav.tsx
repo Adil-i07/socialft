@@ -5,7 +5,7 @@ import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { BookOpen, Clapperboard, FolderKanban, Home, Megaphone, Plus, Settings, Sparkles, SquarePen, UserRoundCheck, Users, X } from "lucide-react";
 
-/** แถบนำทางด้านล่างสำหรับมือถือ: 🏡 ฟีด | 📚 สารานุกรม | ➕ | 🤝 เพื่อน */
+/** แถบนำทางด้านล่างสำหรับมือถือ */
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [plusOpen, setPlusOpen] = useState(false);

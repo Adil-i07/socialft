@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Pencil } from "lucide-react";
 
 import { Composer } from "@/components/Composer";
 import { Button } from "@/components/ui/button";
@@ -18,12 +19,12 @@ export function ComposerDialog({ trigger }: { trigger?: ReactNode }) {
       open={open}
       onOpenChange={setOpen}
       className="sm:max-w-2xl"
-      title="✏️ สร้างโพสต์ใหม่"
+      title={<span className="flex items-center gap-2"><Pencil className="size-4" /> สร้างโพสต์ใหม่</span>}
       description="เขียนข้อความ แนบภาพ/วิดีโอ ใส่ HTML embed หรือบันทึกเข้าสารานุกรมเสรี"
       trigger={
         trigger ?? (
-          <Button className="press w-full justify-start rounded-2xl py-6 text-base shadow-[var(--shadow-card)]">
-            ✏️ วันนี้อยากเล่าอะไร?
+          <Button className="press w-full justify-start gap-2 rounded-2xl py-6 text-base shadow-[var(--shadow-card)]">
+            <Pencil className="size-4" /> วันนี้อยากเล่าอะไร?
           </Button>
         )
       }
@@ -48,9 +49,10 @@ export function ComposerFab() {
         trigger={
           <Button
             aria-label="สร้างโพสต์"
-            className="press size-14 rounded-full p-0 text-2xl shadow-[var(--shadow-card)]"
+            title="สร้างโพสต์"
+            className="press size-14 rounded-full p-0 shadow-[var(--shadow-card)]"
           >
-            ✏️
+            <Pencil className="size-5" />
           </Button>
         }
       />

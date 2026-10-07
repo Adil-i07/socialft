@@ -1,14 +1,16 @@
+import type { ReactNode } from "react";
+import { User } from "lucide-react";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
 
 export function UserAvatar({
   value,
   size = 40,
-  fallback = "🙂",
+  fallback,
   className = "",
 }: {
   value?: string | null | undefined;
   size?: number;
-  fallback?: string;
+  fallback?: ReactNode;
   className?: string;
 }) {
   const url = useMediaUrl(value);
@@ -18,7 +20,7 @@ export function UserAvatar({
       style={{ width: size, height: size, fontSize: size * 0.5 }}
       aria-hidden
     >
-      {url ? <img src={url} alt="" className="size-full object-cover" /> : fallback}
+      {url ? <img src={url} alt="" className="size-full object-cover" /> : (fallback ?? <User className="size-[55%]" />)}
     </span>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Leaf, Search, Mail, CheckCircle2, RotateCw, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +52,7 @@ function AuthPage() {
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     setSent(true);
-    toast.success("ส่งรหัส/ลิงก์ยืนยันไปที่อีเมลแล้ว 📧");
+    toast.success("ส่งรหัส/ลิงก์ยืนยันไปที่อีเมลแล้ว");
   };
 
   const verify = async () => {
@@ -66,7 +67,7 @@ function AuthPage() {
     });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("ยินดีต้อนรับกลับมา 🌿");
+    toast.success("ยินดีต้อนรับกลับมา");
     void navigate({ to: "/", replace: true });
   };
 
@@ -78,7 +79,7 @@ function AuthPage() {
     setBusy(false);
     if (result.error) { toast.error("เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใช้อีเมลแทนได้ครับ"); return; }
     if (result.redirected) return;
-    toast.success("ยินดีต้อนรับ 🌿");
+    toast.success("ยินดีต้อนรับ");
     void navigate({ to: "/", replace: true });
   };
 
@@ -86,17 +87,16 @@ function AuthPage() {
     <div className="grid min-h-screen place-items-center bg-background px-4">
       <div className="w-full max-w-md space-y-4 rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-lift)]">
         <div className="text-center">
-          <div className="text-4xl" aria-hidden>
-            🌿
-          </div>
+          <Leaf className="mx-auto size-10 text-primary" aria-hidden />
           <h1 className="brush text-3xl text-primary-deep">Fā Taek Social</h1>
           <p className="text-sm text-muted-foreground">
             เข้าสู่ระบบด้วยอีเมลเดิมของคุณเพื่อกู้คืนบัญชีอัตโนมัติ
           </p>
         </div>
 
-        <Button className="w-full" variant="secondary" onClick={() => void google()}>
-          🔍 เข้าสู่ระบบด้วย Google
+        <Button className="w-full gap-2" variant="secondary" onClick={() => void google()}>
+          <Search className="size-4" aria-hidden />
+          เข้าสู่ระบบด้วย Google
         </Button>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -105,34 +105,37 @@ function AuthPage() {
 
         <Input
           type="email"
-          placeholder="📧 your@gmail.com"
+          placeholder="your@gmail.com"
           value={email}
           maxLength={255}
           onChange={(e) => setEmail(e.target.value)}
         />
 
         {!sent ? (
-          <Button className="w-full" disabled={busy} onClick={() => void sendCode()}>
-            {busy ? "⏳ กำลังส่ง..." : "📨 ส่งรหัส OTP / Magic Link"}
+          <Button className="w-full gap-2" disabled={busy} onClick={() => void sendCode()}>
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Mail className="size-4" aria-hidden />}
+            {busy ? "กำลังส่ง..." : "ส่งรหัส OTP / Magic Link"}
           </Button>
         ) : (
           <div className="space-y-2">
             <Input
               inputMode="numeric"
-              placeholder="🔢 กรอกรหัส 6 หลักจากอีเมล"
+              placeholder="กรอกรหัส 6 หลักจากอีเมล"
               value={code}
               maxLength={8}
               onChange={(e) => setCode(e.target.value)}
             />
-            <Button className="w-full" disabled={busy} onClick={() => void verify()}>
-              {busy ? "⏳ กำลังตรวจสอบ..." : "✅ ยืนยันรหัส"}
+            <Button className="w-full gap-2" disabled={busy} onClick={() => void verify()}>
+              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <CheckCircle2 className="size-4" aria-hidden />}
+              {busy ? "กำลังตรวจสอบ..." : "ยืนยันรหัส"}
             </Button>
             <button
               type="button"
-              className="w-full text-xs text-muted-foreground hover:underline"
+              className="flex w-full items-center justify-center gap-1 text-xs text-muted-foreground hover:underline"
               onClick={() => void sendCode()}
             >
-              ส่งรหัสอีกครั้ง 🔁
+              <RotateCw className="size-3" aria-hidden />
+              ส่งรหัสอีกครั้ง
             </button>
           </div>
         )}

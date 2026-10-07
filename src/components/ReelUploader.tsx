@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Clapperboard, FileVideo } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
   const submit = async () => {
     if (!profile) return;
     if (!file) {
-      toast.error("เลือกไฟล์วิดีโอก่อนนะครับ 🎬");
+      toast.error("เลือกไฟล์วิดีโอก่อนนะครับ");
       return;
     }
     if (title.trim().length < 2) {
@@ -79,7 +80,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
         visibility: "public",
       });
       if (error) throw new Error(error.message);
-      toast.success("อัปโหลดรีลเรียบร้อย 🎬");
+      toast.success("อัปโหลดรีลเรียบร้อย");
       reset();
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ["reels"] });
@@ -100,15 +101,15 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
         if (!v) reset();
       }}
       className="sm:max-w-lg"
-      title="🎬 อัปโหลดรีล"
+      title={<span className="flex items-center gap-2"><Clapperboard className="size-4" /> อัปโหลดรีล</span>}
       description="วิดีโอสั้นแนวตั้ง (9:16) หรือจัตุรัส (1:1) ไม่จำกัดความยาว"
       trigger={
         trigger ?? (
           <Button
             variant="secondary"
-            className="press w-full justify-start rounded-2xl py-6 text-base shadow-[var(--shadow-card)]"
+            className="press w-full justify-start gap-2 rounded-2xl py-6 text-base shadow-[var(--shadow-card)]"
           >
-            🎬 อัปโหลดรีล
+            <Clapperboard className="size-4" /> อัปโหลดรีล
           </Button>
         )
       }
@@ -118,7 +119,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
             ยกเลิก
           </Button>
           <Button disabled={busy} onClick={() => void submit()}>
-            {busy ? "⏳ กำลังอัปโหลด..." : "🎬 โพสต์รีล"}
+            {busy ? "กำลังอัปโหลด..." : "โพสต์รีล"}
           </Button>
         </>
       }
@@ -153,14 +154,14 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
               onClick={() => fileRef.current?.click()}
               className="press flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border text-muted-foreground hover:bg-secondary/60"
             >
-              <span className="text-3xl">📼</span>
+              <FileVideo className="size-8" />
               แตะเพื่อเลือกวิดีโอจากเครื่อง
             </button>
           )}
 
           {file && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>🗂️ {file.name}</span>
+              <span className="flex items-center gap-1"><FileVideo className="size-3.5" /> {file.name}</span>
               {ratio && <span>· สัดส่วน {ratio}</span>}
               <button type="button" className="underline" onClick={() => pick(null)}>
                 เลือกใหม่
@@ -169,14 +170,14 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
           )}
 
           <Input
-            placeholder="🏷️ ชื่อรีล"
+            placeholder="ชื่อรีล"
             value={title}
             maxLength={200}
             onChange={(e) => setTitle(e.target.value)}
           />
           <Textarea
             rows={4}
-            placeholder="📝 คำอธิบายรีล..."
+            placeholder="คำอธิบายรีล..."
             value={desc}
             maxLength={2000}
             onChange={(e) => setDesc(e.target.value)}
@@ -196,10 +197,11 @@ export function ReelFab() {
         trigger={
           <Button
             aria-label="อัปโหลดรีล"
+            title="อัปโหลดรีล"
             variant="secondary"
-            className="press size-14 rounded-full p-0 text-2xl shadow-[var(--shadow-card)]"
+            className="press size-14 rounded-full p-0 shadow-[var(--shadow-card)]"
           >
-            🎬
+            <Clapperboard className="size-5" />
           </Button>
         }
       />

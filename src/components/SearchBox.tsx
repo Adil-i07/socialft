@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, FileText, Loader2, Megaphone, Search, Sprout, User, Users } from "lucide-react";
 
 import { globalSearch } from "@/lib/queries";
 
@@ -52,7 +53,7 @@ export function SearchBox({
   return (
     <div ref={boxRef} className={`relative ${className}`}>
       <div className="flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-3 py-1.5">
-        <span aria-hidden>🔍</span>
+        <Search className="size-4 text-muted-foreground" aria-hidden />
         <input
           value={term}
           onChange={(e) => {
@@ -69,13 +70,19 @@ export function SearchBox({
 
       {open && term.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-fade-in">
-          {isFetching && <p className="p-3 text-sm text-muted-foreground">⏳ กำลังค้นหา…</p>}
+          {isFetching && (
+            <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> กำลังค้นหา…
+            </p>
+          )}
           {!isFetching && total === 0 && (
-            <p className="p-3 text-sm text-muted-foreground">🌱 ไม่พบผลลัพธ์</p>
+            <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+              <Sprout className="size-4" /> ไม่พบผลลัพธ์
+            </p>
           )}
 
           {!!data?.profiles.length && (
-            <Section title="🙂 ผู้ใช้">
+            <Section icon={User} title="ผู้ใช้">
               {data.profiles.map((p) => (
                 <Link
                   key={p.id}
@@ -91,7 +98,7 @@ export function SearchBox({
           )}
 
           {!!data?.groups.length && (
-            <Section title="👥 กลุ่ม">
+            <Section icon={Users} title="กลุ่ม">
               {data.groups.map((g) => (
                 <Link
                   key={g.id}
@@ -106,7 +113,7 @@ export function SearchBox({
           )}
 
           {!!data?.pages.length && (
-            <Section title="📣 เพจ">
+            <Section icon={Megaphone} title="เพจ">
               {data.pages.map((p) => (
                 <Link
                   key={p.id}
@@ -121,7 +128,7 @@ export function SearchBox({
           )}
 
           {!!data?.articles.length && (
-            <Section title="📚 สารานุกรมเสรี">
+            <Section icon={BookOpen} title="สารานุกรมเสรี">
               {data.articles.map((a) => (
                 <Link
                   key={a.id}
@@ -137,7 +144,7 @@ export function SearchBox({
           )}
 
           {!!data?.posts.length && (
-            <Section title="📝 โพสต์">
+            <Section icon={FileText} title="โพสต์">
               {data.posts.map((p) => (
                 <Link
                   key={p.id}
@@ -159,10 +166,20 @@ export function SearchBox({
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
   return (
     <div className="py-1">
-      <div className="px-3 py-1 text-xs font-semibold text-muted-foreground">{title}</div>
+      <div className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-muted-foreground">
+        <Icon className="size-3.5" /> {title}
+      </div>
       {children}
     </div>
   );

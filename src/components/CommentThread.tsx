@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { CornerDownRight, Send, Trash2 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,7 +84,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
       if (error) throw new Error(error.message);
     },
     onSuccess: () => {
-      toast.success("ลบความคิดเห็นแล้ว 🗑️");
+      toast.success("ลบความคิดเห็นแล้ว");
       refresh();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -103,21 +104,21 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
         <div className="mt-1 flex items-center gap-3 text-xs">
           <button
             type="button"
-            className="press font-semibold text-primary-deep hover:underline"
+            className="press flex items-center gap-1 font-semibold text-primary-deep hover:underline"
             onClick={() => {
               setReplyTo(replyTo?.id === c.id ? null : c);
               setReplyDraft("");
             }}
           >
-            ↩️ ตอบกลับ
+            <CornerDownRight className="size-3.5" /> ตอบกลับ
           </button>
           {profile?.id === c.author_id && (
             <button
               type="button"
-              className="press text-muted-foreground hover:underline"
+              className="press flex items-center gap-1 text-muted-foreground hover:underline"
               onClick={() => remove.mutate(c.id)}
             >
-              🗑️ ลบ
+              <Trash2 className="size-3.5" /> ลบ
             </button>
           )}
         </div>
@@ -129,7 +130,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
             autoFocus
             value={replyDraft}
             maxLength={1000}
-            placeholder={`↩️ ตอบกลับ ${c.author?.username ?? "ผู้ใช้"}...`}
+            placeholder={`ตอบกลับ ${c.author?.username ?? "ผู้ใช้"}...`}
             onChange={(e) => setReplyDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter")
@@ -140,7 +141,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
             size="sm"
             onClick={() => add.mutate({ content: replyDraft, parentId: c.parent_id ?? c.id })}
           >
-            ส่ง 📨
+            <Send className="size-4" /> ส่ง
           </Button>
         </div>
       )}
@@ -157,7 +158,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
     <div className={className}>
       <div className="space-y-2">
         {roots.length === 0 && (
-          <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น 🌱</p>
+          <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น</p>
         )}
         {roots.map((c) => (
           <Item key={c.id} c={c} depth={0} />
@@ -168,14 +169,14 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
         <Input
           value={draft}
           maxLength={1000}
-          placeholder="💬 เขียนความคิดเห็น..."
+          placeholder="เขียนความคิดเห็น..."
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") add.mutate({ content: draft, parentId: null });
           }}
         />
         <Button size="sm" onClick={() => add.mutate({ content: draft, parentId: null })}>
-          ส่ง 📨
+          <Send className="size-4" /> ส่ง
         </Button>
       </div>
     </div>

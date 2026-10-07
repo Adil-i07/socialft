@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { Search, ArrowLeft, BookOpen, Link2, FileText, Printer, User, Clock, Users, Megaphone } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { RichHtml } from "@/components/RichHtml";
@@ -42,9 +43,14 @@ function ArticleNotFound() {
   return (
     <AppShell>
       <div className="rounded-3xl border border-dashed border-border p-10 text-center">
-        <p className="text-muted-foreground">🔍 ไม่พบบทความนี้ในสารานุกรมเสรี</p>
-        <Link to="/encyclopedia" className="mt-3 inline-block text-primary-deep hover:underline">
-          ← กลับไปหน้าสารานุกรม
+        <Search className="mx-auto mb-2 size-6 text-muted-foreground" aria-hidden />
+        <p className="text-muted-foreground">ไม่พบบทความนี้ในสารานุกรมเสรี</p>
+        <Link
+          to="/encyclopedia"
+          className="mt-3 inline-flex items-center justify-center gap-1 text-primary-deep hover:underline"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          กลับไปหน้าสารานุกรม
         </Link>
       </div>
     </AppShell>
@@ -69,7 +75,7 @@ function ArticlePage() {
     const url = window.location.href;
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("คัดลอกลิงก์บทความแล้ว 🔗");
+      toast.success("คัดลอกลิงก์บทความแล้ว");
     } catch {
       toast.error("คัดลอกลิงก์ไม่สำเร็จ");
     }
@@ -79,25 +85,34 @@ function ArticlePage() {
     <AppShell>
       <article className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] card-motion">
         <div className="no-print flex flex-wrap items-center gap-2">
-          <Link to="/encyclopedia" className="text-sm text-primary-deep hover:underline">
-            ← 📚 สารานุกรมเสรี
+          <Link
+            to="/encyclopedia"
+            className="flex items-center gap-1 text-sm text-primary-deep hover:underline"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            <BookOpen className="size-4" aria-hidden />
+            สารานุกรมเสรี
           </Link>
           <div className="ml-auto flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={() => void share()}>
-              🔗 คัดลอกลิงก์
+            <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => void share()}>
+              <Link2 className="size-4" aria-hidden />
+              คัดลอกลิงก์
             </Button>
             <Button
               size="sm"
               variant="secondary"
+              className="gap-1.5"
               onClick={() =>
                 download(`${base}.txt`, `${base}\n\n${htmlToText(article.content_html)}`, "text/plain;charset=utf-8")
               }
             >
-              📄 TXT
+              <FileText className="size-4" aria-hidden />
+              TXT
             </Button>
             <Button
               size="sm"
               variant="secondary"
+              className="gap-1.5"
               onClick={() =>
                 download(
                   `${base}.md`,
@@ -106,29 +121,36 @@ function ArticlePage() {
                 )
               }
             >
-              📝 Markdown
+              <FileText className="size-4" aria-hidden />
+              Markdown
             </Button>
-            <Button size="sm" onClick={() => window.print()}>
-              🖨️ PDF
+            <Button size="sm" className="gap-1.5" onClick={() => window.print()}>
+              <Printer className="size-4" aria-hidden />
+              PDF
             </Button>
           </div>
         </div>
 
         <header>
           <h1 className="brush text-4xl text-primary-deep">{article.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            🙂 {article.author?.username ?? "ผู้ใช้"} · 🕒{" "}
+          <p className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+            <User className="size-3.5" aria-hidden />
+            {article.author?.username ?? "ผู้ใช้"}
+            <span aria-hidden>·</span>
+            <Clock className="size-3.5" aria-hidden />
             {new Date(article.created_at).toLocaleString("th-TH")}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {article.group && (
-              <span className="rounded-full bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
-                👥 กลุ่ม · {article.group.name}
+              <span className="flex items-center gap-1 rounded-full bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
+                <Users className="size-3.5" aria-hidden />
+                กลุ่ม · {article.group.name}
               </span>
             )}
             {article.page && (
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-                📣 เพจ · {article.page.name}
+              <span className="flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+                <Megaphone className="size-3.5" aria-hidden />
+                เพจ · {article.page.name}
               </span>
             )}
           </div>

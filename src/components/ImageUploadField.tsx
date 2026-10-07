@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { ImageIcon, Trash2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { uploadMedia } from "@/lib/media";
@@ -8,8 +9,9 @@ import { useMediaUrl } from "@/hooks/useMediaUrl";
 /** ปุ่มอัปโหลดรูปเดี่ยว (รูปโปรไฟล์ / รูปปก) เข้าคลังสื่อ */
 export function ImageUploadField({
   label,
-  emoji = "🖼️",
   value,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  emoji: _emoji,
   userId,
   onChange,
   preview = "cover",
@@ -34,7 +36,7 @@ export function ImageUploadField({
     try {
       const up = await uploadMedia(file, userId);
       onChange(up.path);
-      toast.success("อัปโหลดรูปแล้ว ✅");
+      toast.success("อัปโหลดรูปแล้ว");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "อัปโหลดไม่สำเร็จ");
     } finally {
@@ -45,8 +47,8 @@ export function ImageUploadField({
 
   return (
     <div className="space-y-2">
-      <div className="text-sm font-semibold">
-        {emoji} {label}
+      <div className="flex items-center gap-1.5 text-sm font-semibold">
+        <ImageIcon className="size-4" /> {label}
       </div>
       {url &&
         (preview === "avatar" ? (
@@ -72,11 +74,11 @@ export function ImageUploadField({
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          {busy ? "⏳ กำลังอัปโหลด..." : "📤 เลือกรูป"}
+          <Upload className="size-4" /> {busy ? "กำลังอัปโหลด..." : "เลือกรูป"}
         </Button>
         {value && (
           <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
-            🗑️ ลบรูป
+            <Trash2 className="size-4" /> ลบรูป
           </Button>
         )}
       </div>
