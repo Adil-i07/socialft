@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     await qc.cancelQueries();
     qc.clear();
     await signOut();
-    toast.success("ออกจากระบบแล้ว 👋");
+    toast.success("ออกจากระบบแล้ว");
     void navigate({ to: "/auth", replace: true });
   };
 
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </p>
                   )}
                   {session && notifications.length === 0 && (
-                    <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน 🌱</p>
+                    <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน</p>
                   )}
                   {notifications.slice(0, 12).map((n) => (
                     <div

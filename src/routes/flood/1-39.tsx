@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Waves, Megaphone, Loader2, Search, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PostCard } from "@/components/PostCard";
@@ -49,15 +50,20 @@ function FloodPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">🌊 น้ำท่วม — 17:4-ฝ.ต.39</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+          <Waves className="size-7" aria-hidden />
+          น้ำท่วม — 17:4-ฝ.ต.39
+        </h1>
 
         <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
           <h2 className="text-lg font-semibold">ข้อมูลเหตุการณ์</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             เหตุการณ์น้ำท่วม (ชื่อทางการ: 17:4-ฝ.ต.39) — เกิดจากพายุตามฤดูกาล
           </p>
-          <p className="mt-2 text-sm">
-            แหล่งข้อมูล: 📣 เพจ · ข่าวสารจากรัฐบาล — โพสต์ที่รวบรวมเป็นโพสต์ของผู้ใช้{' '}
+          <p className="mt-2 flex flex-wrap items-center gap-1 text-sm">
+            แหล่งข้อมูล:
+            <Megaphone className="size-4" aria-hidden />
+            เพจ · ข่าวสารจากรัฐบาล — โพสต์ที่รวบรวมเป็นโพสต์ของผู้ใช้{' '}
             <strong>@{TARGET_USERNAME}</strong> ที่แชร์/โพสต์มาจากเพจดังกล่าว
           </p>
           <div className="mt-3">
@@ -65,17 +71,24 @@ function FloodPage() {
           </div>
         </div>
 
-        {(profileLoading || postsLoading) && <p className="text-muted-foreground">⏳ กำลังโหลดข้อมูล…</p>}
+        {(profileLoading || postsLoading) && (
+          <p className="flex items-center gap-1.5 text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            กำลังโหลดข้อมูล…
+          </p>
+        )}
 
         {!profileLoading && !profile && (
-          <div className="rounded-3xl border border-dashed border-border p-6 text-muted-foreground text-center">
-            🔍 ไม่พบโปรไฟล์ @{TARGET_USERNAME}
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-6 text-muted-foreground text-center">
+            <Search className="size-5" aria-hidden />
+            ไม่พบโปรไฟล์ @{TARGET_USERNAME}
           </div>
         )}
 
         {!postsLoading && (!filtered || filtered.length === 0) && profile && (
-          <div className="rounded-3xl border border-dashed border-border p-6 text-muted-foreground text-center">
-            🌱 ยังไม่มีโพสต์จาก @{TARGET_USERNAME} ที่มาจากเพจ "{TARGET_PAGE_NAME}"
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-6 text-muted-foreground text-center">
+            <Sprout className="size-5" aria-hidden />
+            ยังไม่มีโพสต์จาก @{TARGET_USERNAME} ที่มาจากเพจ "{TARGET_PAGE_NAME}"
           </div>
         )}
 

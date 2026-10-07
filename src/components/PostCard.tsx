@@ -137,7 +137,7 @@ export function PostCard({ post }: { post: PostRow }) {
                 : `${window.location.origin}/post/${post.id}`;
             void navigator.clipboard
               .writeText(url)
-              .then(() => toast.success("คัดลอกลิงก์โพสต์แล้ว 🔗"))
+              .then(() => toast.success("คัดลอกลิงก์โพสต์แล้ว"))
               .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
           }}
         >

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, Sprout, Loader2, User } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { fetchPosts } from "@/lib/queries";
@@ -32,16 +33,25 @@ function EncyclopediaIndex() {
     <AppShell>
       <div className="space-y-5">
         <div>
-          <h1 className="brush text-3xl text-primary-deep">📚 สารานุกรมเสรี</h1>
+          <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+            <BookOpen className="size-7" aria-hidden />
+            สารานุกรมเสรี
+          </h1>
           <p className="text-muted-foreground">
             บทความความรู้ที่ชุมชนช่วยกันเก็บไว้ · แชร์ได้ผ่านลิงก์เฉพาะของแต่ละบทความ
           </p>
         </div>
 
-        {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลด...</p>}
+        {isLoading && (
+          <p className="flex items-center gap-1.5 text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            กำลังโหลด...
+          </p>
+        )}
         {!isLoading && articles.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            🌱 ยังไม่มีบทความ ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            <Sprout className="size-6" aria-hidden />
+            ยังไม่มีบทความ ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์
           </div>
         )}
 
@@ -53,8 +63,10 @@ function EncyclopediaIndex() {
               params={{ slug: a.slug ?? "" }}
               className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion transition-shadow hover:shadow-[var(--shadow-lift)]"
             >
-              <div className="text-xs text-muted-foreground">
-                📖 {new Date(a.created_at).toLocaleDateString("th-TH")} · 🙂{" "}
+              <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                {new Date(a.created_at).toLocaleDateString("th-TH")}
+                <span aria-hidden>·</span>
+                <User className="size-3.5" aria-hidden />
                 {a.author?.username ?? "ผู้ใช้"}
               </div>
               <h2 className="mt-1 text-lg font-bold">{a.title ?? "ไม่มีชื่อเรื่อง"}</h2>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Check, X } from "lucide-react";
 
 // Temporary outage screen: classic Cloudflare "Error 504 Gateway Timeout" page.
 // Shown until midnight Bangkok time (2026-10-05 00:00 +07:00).
@@ -54,7 +55,7 @@ function StatusDot({ ok }: { ok: boolean }) {
         border: `2px solid ${BAND}`,
       }}
     >
-      {ok ? "✓" : "✕"}
+      {ok ? <Check className="size-3.5" /> : <X className="size-3.5" />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { Image as ImageIcon, Pencil, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ImageUploadField } from "@/components/ImageUploadField";
@@ -14,7 +15,8 @@ export function CommunityMedia({
   id,
   avatarUrl,
   coverUrl,
-  emoji,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  emoji: _emoji,
   isOwner,
   userId,
   onSaved,
@@ -23,7 +25,7 @@ export function CommunityMedia({
   id: string;
   avatarUrl: string | null;
   coverUrl: string | null;
-  emoji: string;
+  emoji?: string;
   isOwner: boolean;
   userId?: string | undefined;
   onSaved: () => void;
@@ -38,7 +40,7 @@ export function CommunityMedia({
       toast.error(error.message);
       return;
     }
-    toast.success("บันทึกรูปแล้ว ✅");
+    toast.success("บันทึกรูปแล้ว");
     onSaved();
   };
 
@@ -49,13 +51,17 @@ export function CommunityMedia({
           {cover ? (
             <img src={cover} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full items-center justify-center text-3xl" aria-hidden>
-              🌿
+            <div className="flex h-full items-center justify-center text-muted-foreground" aria-hidden>
+              <ImageIcon className="size-8" />
             </div>
           )}
         </div>
-        <div className="absolute -bottom-5 left-4 flex size-14 items-center justify-center overflow-hidden rounded-full border-2 border-card bg-card text-2xl shadow">
-          {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span aria-hidden>{emoji}</span>}
+        <div className="absolute -bottom-5 left-4 flex size-14 items-center justify-center overflow-hidden rounded-full border-2 border-card bg-card shadow">
+          {avatar ? (
+            <img src={avatar} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <ImageIcon className="size-6 text-muted-foreground" aria-hidden />
+          )}
         </div>
       </div>
       <div className="h-4" />
@@ -63,13 +69,13 @@ export function CommunityMedia({
       {isOwner && userId && (
         <div>
           <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>
-            {editing ? "✖️ ปิดการแก้ไขรูป" : "🖼️ เปลี่ยนรูปปก/โลโก้"}
+            {editing ? <X className="size-4" /> : <Pencil className="size-4" />}
+            {editing ? "ปิดการแก้ไขรูป" : "เปลี่ยนรูปปก/โลโก้"}
           </Button>
           {editing && (
             <div className="mt-2 space-y-3 rounded-2xl border border-border p-3">
               <ImageUploadField
                 label="รูปปก"
-                emoji="🏞️"
                 value={coverUrl}
                 userId={userId}
                 preview="cover"
@@ -77,7 +83,6 @@ export function CommunityMedia({
               />
               <ImageUploadField
                 label="โลโก้"
-                emoji="🖼️"
                 value={avatarUrl}
                 userId={userId}
                 preview="avatar"

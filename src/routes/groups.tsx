@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Users, Plus, Leaf, UserCheck, LogOut, CheckCircle2, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
@@ -50,7 +51,7 @@ function GroupsPage() {
     if (error) { toast.error(error.message); return; }
     setName("");
     setDesc("");
-    toast.success("สร้างกลุ่มแล้ว 👥");
+    toast.success("สร้างกลุ่มแล้ว");
     void qc.invalidateQueries({ queryKey: ["groups"] });
   };
 
@@ -70,25 +71,34 @@ function GroupsPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">👥 กลุ่ม</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+          <Users className="size-7" aria-hidden />
+          กลุ่ม
+        </h1>
 
         {profile && (
           <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-            <h2 className="font-semibold">➕ สร้างกลุ่มใหม่</h2>
+            <h2 className="flex items-center gap-1.5 font-semibold">
+              <Plus className="size-4" aria-hidden />
+              สร้างกลุ่มใหม่
+            </h2>
             <Input
-              placeholder="👥 ชื่อกลุ่ม"
+              placeholder="ชื่อกลุ่ม"
               value={name}
               maxLength={100}
               onChange={(e) => setName(e.target.value)}
             />
             <Textarea
-              placeholder="📝 คำอธิบายกลุ่ม"
+              placeholder="คำอธิบายกลุ่ม"
               value={desc}
               maxLength={500}
               onChange={(e) => setDesc(e.target.value)}
             />
             <div className="flex justify-end">
-              <Button onClick={() => void create()}>🌿 สร้างกลุ่ม</Button>
+              <Button className="gap-1.5" onClick={() => void create()}>
+                <Leaf className="size-4" aria-hidden />
+                สร้างกลุ่ม
+              </Button>
             </div>
           </div>
         )}
@@ -107,7 +117,7 @@ function GroupsPage() {
                   id={g.id}
                   avatarUrl={g.avatar_url}
                   coverUrl={g.cover_url}
-                  emoji="👥"
+                  emoji="G"
                   isOwner={!!profile && profile.id === g.owner_id}
                   userId={profile?.id}
                   onSaved={() => void qc.invalidateQueries({ queryKey: ["groups"] })}
@@ -115,16 +125,27 @@ function GroupsPage() {
                 <h3 className="text-lg font-bold">{g.name}</h3>
                 <p className="text-sm text-muted-foreground">{g.description ?? "—"}</p>
                 <div className="mt-3 flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    🙋 สมาชิก {members.length} คน
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <UserCheck className="size-3.5" aria-hidden />
+                    สมาชิก {members.length} คน
                   </span>
                   <Button
-                    className="ml-auto"
+                    className="ml-auto gap-1.5"
                     size="sm"
                     variant={joined ? "secondary" : "default"}
                     onClick={() => void toggleJoin(g.id, joined)}
                   >
-                    {joined ? "🚪 ออกจากกลุ่ม" : "✅ เข้าร่วม"}
+                    {joined ? (
+                      <>
+                        <LogOut className="size-4" aria-hidden />
+                        ออกจากกลุ่ม
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="size-4" aria-hidden />
+                        เข้าร่วม
+                      </>
+                    )}
                   </Button>
                 </div>
                 {!!profile && profile.id === g.owner_id && (
@@ -142,8 +163,9 @@ function GroupsPage() {
         </div>
 
         {groups.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            🌱 ยังไม่มีกลุ่ม สร้างกลุ่มแรกของชุมชนกันเลย
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            <Sprout className="size-6" aria-hidden />
+            ยังไม่มีกลุ่ม สร้างกลุ่มแรกของชุมชนกันเลย
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Leaf, Loader2, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { ComposerDialog } from "@/components/ComposerDialog";
@@ -37,15 +38,24 @@ function FeedPage() {
   return (
     <AppShell>
       <div className="space-y-5 animate-slide-up">
-        <h1 className="brush text-3xl text-primary-deep animate-fade-in">🌿 ฟีดหลัก</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep animate-fade-in">
+          <Leaf className="size-7" aria-hidden />
+          ฟีดหลัก
+        </h1>
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <ComposerDialog />
           <ReelUploader />
         </div>
-        {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลดโพสต์...</p>}
+        {isLoading && (
+          <p className="flex items-center gap-1.5 text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            กำลังโหลดโพสต์...
+          </p>
+        )}
         {!isLoading && posts.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            🌱 ยังไม่มีโพสต์ เริ่มเขียนโพสต์แรกของชุมชนกันเลย
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            <Sprout className="size-6" aria-hidden />
+            ยังไม่มีโพสต์ เริ่มเขียนโพสต์แรกของชุมชนกันเลย
           </div>
         )}
         <div className="space-y-5 stagger-children">

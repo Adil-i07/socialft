@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 
 type ThemeMode = "system" | "light" | "dark";
 
@@ -38,7 +39,7 @@ export function ThemeModeControl() {
   };
 
   const label = mode === "system" ? "ตามระบบ" : mode === "light" ? "สว่าง" : "มืด";
-  const icon = mode === "system" ? "◐" : mode === "light" ? "☀" : "☾";
+  const Icon = mode === "system" ? Monitor : mode === "light" ? Sun : Moon;
 
   return (
     <button
@@ -48,7 +49,7 @@ export function ThemeModeControl() {
       aria-label={`โหมดสี: ${label} กดเพื่อเปลี่ยนโหมด`}
       title={`โหมดสี: ${label}`}
     >
-      <span aria-hidden>{icon}</span>
+      <Icon className="size-4" aria-hidden />
       <span>{label}</span>
     </button>
   );

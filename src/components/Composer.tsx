@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { BookOpen, KeyRound, Link2, Paperclip, Pencil, Sprout } from "lucide-react";
 
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,9 @@ export function Composer({
   if (!profile) {
     return (
       <div className="rounded-2xl border border-border bg-card p-5 text-center shadow-[var(--shadow-card)] card-motion">
-        <p className="text-muted-foreground">🔑 เข้าสู่ระบบเพื่อเขียนโพสต์ใหม่</p>
+        <p className="flex items-center justify-center gap-2 text-muted-foreground">
+          <KeyRound className="size-4" /> เข้าสู่ระบบเพื่อเขียนโพสต์ใหม่
+        </p>
       </div>
     );
   }
@@ -100,7 +103,7 @@ export function Composer({
       });
       if (error) throw new Error(error.message);
 
-      toast.success(isWiki ? "บันทึกเข้าสารานุกรมเสรีแล้ว 📚" : "โพสต์เรียบร้อย 🌿");
+      toast.success(isWiki ? "บันทึกเข้าสารานุกรมเสรีแล้ว" : "โพสต์เรียบร้อย");
       reset();
       void qc.invalidateQueries({ queryKey: ["posts"] });
       void qc.invalidateQueries({ queryKey: ["my-communities"] });
@@ -122,9 +125,7 @@ export function Composer({
     >
       {!bare && (
         <div className="flex items-center gap-2">
-          <span className="text-xl" aria-hidden>
-            ✏️
-          </span>
+          <Pencil className="size-5" aria-hidden />
           <h2 className="text-lg font-semibold">สร้างโพสต์ใหม่</h2>
         </div>
       )}
@@ -132,13 +133,13 @@ export function Composer({
       {isWiki && (
         <div className="grid gap-2 sm:grid-cols-2">
           <Input
-            placeholder="📖 ชื่อบทความสารานุกรม"
+            placeholder="ชื่อบทความสารานุกรม"
             value={title}
             maxLength={160}
             onChange={(e) => setTitle(e.target.value)}
           />
           <Input
-            placeholder="🔗 slug (เว้นว่างให้สร้างอัตโนมัติ)"
+            placeholder="slug (เว้นว่างให้สร้างอัตโนมัติ)"
             value={slug}
             maxLength={80}
             onChange={(e) => setSlug(e.target.value)}
@@ -157,7 +158,7 @@ export function Composer({
           rows={4}
           value={embed}
           onChange={(e) => setEmbed(e.target.value)}
-          placeholder='🧩 วางโค้ด HTML / iframe (YouTube, Google Maps ฯลฯ)'
+          placeholder="วางโค้ด HTML / iframe (YouTube, Google Maps ฯลฯ)"
           className="font-mono text-sm"
         />
       )}
@@ -169,10 +170,10 @@ export function Composer({
             onChange={(e) => setPageId(e.target.value)}
             className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
           >
-            <option value="">📣 ไม่ระบุเพจ</option>
+            <option value="">ไม่ระบุเพจ</option>
             {targets?.pages?.map((p) => (
               <option key={p.id} value={p.id}>
-                📣 {p.name}
+                {p.name}
               </option>
             ))}
           </select>
@@ -181,10 +182,10 @@ export function Composer({
             onChange={(e) => setGroupId(e.target.value)}
             className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
           >
-            <option value="">👥 ไม่ระบุกลุ่ม</option>
+            <option value="">ไม่ระบุกลุ่ม</option>
             {targets?.groups?.map((g) => (
               <option key={g.id} value={g.id}>
-                👥 {g.name}
+                {g.name}
               </option>
             ))}
           </select>
@@ -201,7 +202,7 @@ export function Composer({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
-          📎 แนบภาพ/วิดีโอ
+          <Paperclip className="size-4" /> แนบภาพ/วิดีโอ
         </Button>
         <Button
           type="button"
@@ -209,11 +210,11 @@ export function Composer({
           size="sm"
           onClick={() => setShowEmbed((v) => !v)}
         >
-          🧩 HTML Embed
+          <Link2 className="size-4" /> HTML Embed
         </Button>
         {file && (
-          <span className="text-sm text-muted-foreground">
-            🗂️ {file.name}{" "}
+          <span className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Paperclip className="size-3.5" /> {file.name}{" "}
             <button type="button" className="underline" onClick={() => setFile(null)}>
               ลบ
             </button>
@@ -222,15 +223,19 @@ export function Composer({
 
         <div className="ml-auto flex items-center gap-2">
           <Switch id="wiki" checked={isWiki} onCheckedChange={setIsWiki} />
-          <Label htmlFor="wiki" className="text-sm">
-            📚 จัดเก็บเข้าสารานุกรมเสรี
+          <Label htmlFor="wiki" className="flex items-center gap-1.5 text-sm">
+            <BookOpen className="size-4" /> จัดเก็บเข้าสารานุกรมเสรี
           </Label>
         </div>
       </div>
 
       <div className="flex justify-end">
         <Button onClick={() => void submit()} disabled={busy}>
-          {busy ? "⏳ กำลังบันทึก..." : isWiki ? "📚 บันทึกบทความ" : "🌿 โพสต์เลย"}
+          {busy ? "กำลังบันทึก..." : isWiki ? (
+            <span className="flex items-center gap-1.5"><BookOpen className="size-4" /> บันทึกบทความ</span>
+          ) : (
+            <span className="flex items-center gap-1.5"><Sprout className="size-4" /> โพสต์เลย</span>
+          )}
         </Button>
       </div>
     </div>

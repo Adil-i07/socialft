@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PostCard } from "@/components/PostCard";
@@ -34,14 +35,21 @@ function PostPage() {
     <AppShell>
       <div className="space-y-4">
         <Link to="/">
-          <Button variant="secondary" size="sm">
-            ← กลับหน้าฟีด
+          <Button variant="secondary" size="sm" className="gap-1.5">
+            <ArrowLeft className="size-4" aria-hidden />
+            กลับหน้าฟีด
           </Button>
         </Link>
-        {isLoading && <p className="text-muted-foreground">⏳ กำลังโหลด...</p>}
+        {isLoading && (
+          <p className="flex items-center gap-1.5 text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            กำลังโหลด...
+          </p>
+        )}
         {!isLoading && !post && (
-          <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            🔍 ไม่พบโพสต์นี้ หรือโพสต์ถูกลบไปแล้ว
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+            <Search className="size-6" aria-hidden />
+            ไม่พบโพสต์นี้ หรือโพสต์ถูกลบไปแล้ว
           </div>
         )}
         {post && <PostCard post={post} />}

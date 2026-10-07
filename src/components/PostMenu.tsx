@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Ellipsis, Flag, Pencil, Trash2 } from "lucide-react";
 
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,11 @@ import { supabase } from "@/integrations/supabase/client";
 import type { PostRow } from "@/lib/queries";
 
 const REASONS = [
-  { value: "spam", label: "🚫 สแปม / โฆษณา" },
-  { value: "harassment", label: "😠 คุกคาม / ใช้ถ้อยคำรุนแรง" },
-  { value: "misinformation", label: "❓ ข้อมูลเท็จ" },
-  { value: "sexual", label: "🔞 เนื้อหาไม่เหมาะสม" },
-  { value: "other", label: "📝 อื่น ๆ" },
+  { value: "spam", label: "สแปม / โฆษณา" },
+  { value: "harassment", label: "คุกคาม / ใช้ถ้อยคำรุนแรง" },
+  { value: "misinformation", label: "ข้อมูลเท็จ" },
+  { value: "sexual", label: "เนื้อหาไม่เหมาะสม" },
+  { value: "other", label: "อื่น ๆ" },
 ];
 
 export function PostMenu({ post }: { post: PostRow }) {
@@ -72,7 +73,7 @@ export function PostMenu({ post }: { post: PostRow }) {
         })
         .eq("id", post.id);
       if (error) throw new Error(error.message);
-      toast.success("แก้ไขโพสต์แล้ว ✏️");
+      toast.success("แก้ไขโพสต์แล้ว");
       setEditOpen(false);
       refresh();
     } catch (e) {
@@ -90,7 +91,7 @@ export function PostMenu({ post }: { post: PostRow }) {
       toast.error(error.message);
       return;
     }
-    toast.success("ลบโพสต์แล้ว 🗑️");
+    toast.success("ลบโพสต์แล้ว");
     setDelOpen(false);
     refresh();
   };
@@ -110,11 +111,11 @@ export function PostMenu({ post }: { post: PostRow }) {
     setBusy(false);
     if (error) {
       toast.error(
-        error.code === "23505" ? "คุณรายงานโพสต์นี้ไปแล้ว 🙏" : error.message,
+        error.code === "23505" ? "คุณรายงานโพสต์นี้ไปแล้ว" : error.message,
       );
       return;
     }
-    toast.success("ส่งรายงานแล้ว ขอบคุณที่ช่วยดูแลชุมชน 🙏");
+    toast.success("ส่งรายงานแล้ว ขอบคุณที่ช่วยดูแลชุมชน");
     setDetails("");
     setReportOpen(false);
   };
@@ -126,27 +127,28 @@ export function PostMenu({ post }: { post: PostRow }) {
           <button
             type="button"
             aria-label="ตัวเลือกโพสต์"
-            className="rounded-full px-2 py-1 text-lg leading-none hover:bg-secondary"
+            title="ตัวเลือกโพสต์"
+            className="rounded-full p-1.5 leading-none hover:bg-secondary"
           >
-            ⋯
+            <Ellipsis className="size-4" />
           </button>
         }
         items={
           isOwner
             ? [
                 {
-                  label: "✏️ แก้ไขโพสต์",
+                  label: "แก้ไขโพสต์",
                   onSelect: () => setEditOpen(true),
                 },
                 {
-                  label: "🗑️ ลบโพสต์",
+                  label: "ลบโพสต์",
                   onSelect: () => setDelOpen(true),
                   danger: true,
                 },
               ]
             : [
                 {
-                  label: "🚩 รายงานโพสต์",
+                  label: "รายงานโพสต์",
                   onSelect: () => setReportOpen(true),
                 },
               ]
@@ -157,7 +159,7 @@ export function PostMenu({ post }: { post: PostRow }) {
       <AdaptiveDialog
         open={editOpen}
         onOpenChange={setEditOpen}
-        title={<span>✏️ แก้ไขโพสต์</span>}
+        title={<span>แก้ไขโพสต์</span>}
         description={<span>ปรับปรุงหัวข้อ เนื้อหา หรือโค้ด Embed ของโพสต์นี้</span>}
         footer={
           <>
@@ -165,7 +167,7 @@ export function PostMenu({ post }: { post: PostRow }) {
               ยกเลิก
             </Button>
             <Button disabled={busy} onClick={() => void saveEdit()}>
-              {busy ? "⏳ กำลังบันทึก..." : "💾 บันทึก"}
+              {busy ? "กำลังบันทึก..." : "บันทึก"}
             </Button>
           </>
         }
@@ -173,14 +175,14 @@ export function PostMenu({ post }: { post: PostRow }) {
       >
         <div className="space-y-3 px-4 pb-2">
           <Input
-            placeholder="📝 หัวข้อ (ถ้ามี)"
+            placeholder="หัวข้อ (ถ้ามี)"
             value={title}
             maxLength={200}
             onChange={(e) => setTitle(e.target.value)}
           />
           <RichTextEditor value={html} onChange={setHtml} placeholder="เขียนเนื้อหา..." />
           <Textarea
-            placeholder="🔗 โค้ด HTML Embed (YouTube, แผนที่ ฯลฯ)"
+            placeholder="โค้ด HTML Embed (YouTube, แผนที่ ฯลฯ)"
             value={embed}
             onChange={(e) => setEmbed(e.target.value)}
             rows={3}
@@ -192,7 +194,9 @@ export function PostMenu({ post }: { post: PostRow }) {
       <Dialog open={delOpen} onOpenChange={setDelOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>🗑️ ลบโพสต์นี้?</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="size-4" /> ลบโพสต์นี้?
+            </DialogTitle>
             <DialogDescription>
               เมื่อลบแล้วจะไม่สามารถกู้คืนได้ ความคิดเห็นและไลก์ทั้งหมดจะถูกลบตามไปด้วย
             </DialogDescription>
@@ -202,7 +206,7 @@ export function PostMenu({ post }: { post: PostRow }) {
               ยกเลิก
             </Button>
             <Button variant="destructive" disabled={busy} onClick={() => void removePost()}>
-              {busy ? "⏳ กำลังลบ..." : "🗑️ ลบเลย"}
+              {busy ? "กำลังลบ..." : "ลบเลย"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -212,7 +216,7 @@ export function PostMenu({ post }: { post: PostRow }) {
       <AdaptiveDialog
         open={reportOpen}
         onOpenChange={setReportOpen}
-        title={<span>🚩 รายงานโพสต์</span>}
+        title={<span className="flex items-center gap-2"><Flag className="size-4" /> รายงานโพสต์</span>}
         description={<span>เลือกเหตุผลที่โพสต์นี้ไม่เหมาะสม</span>}
         footer={
           <>
@@ -220,7 +224,7 @@ export function PostMenu({ post }: { post: PostRow }) {
               ยกเลิก
             </Button>
             <Button disabled={busy} onClick={() => void sendReport()}>
-              {busy ? "⏳ กำลังส่ง..." : "🚩 ส่งรายงาน"}
+              {busy ? "กำลังส่ง..." : "ส่งรายงาน"}
             </Button>
           </>
         }
@@ -245,7 +249,7 @@ export function PostMenu({ post }: { post: PostRow }) {
             </label>
           ))}
           <Textarea
-            placeholder="📝 รายละเอียดเพิ่มเติม (ไม่บังคับ)"
+            placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"
             value={details}
             maxLength={1000}
             onChange={(e) => setDetails(e.target.value)}

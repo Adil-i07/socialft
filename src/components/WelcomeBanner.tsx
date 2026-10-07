@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Link } from "@tanstack/react-router";
+import { X } from "lucide-react";
 
 const STORAGE_KEY = "welcome_banner_hide_until";
 
@@ -87,9 +88,9 @@ export function WelcomeBanner({
           aria-label="ปิด"
           title="ปิด"
           onClick={closeNow}
-          className="absolute left-3 top-3 rounded-full bg-white/80 p-1 text-sm shadow-sm hover:bg-white"
+          className="absolute left-3 top-3 rounded-full bg-white/80 p-1.5 shadow-sm hover:bg-white"
         >
-          ✖
+          <X className="size-3.5" />
         </button>
 
         {/* left action buttons bottom-left */}

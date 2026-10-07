@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { KeyRound, MessageCircle, Search, Sprout, Hand, Clock, Send } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -103,8 +104,9 @@ function MessagesPage() {
   if (!profile) {
     return (
       <AppShell>
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          🔑 กรุณาเข้าสู่ระบบเพื่อใช้งานข้อความ
+        <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <KeyRound className="size-6" aria-hidden />
+          กรุณาเข้าสู่ระบบเพื่อใช้งานข้อความ
         </div>
       </AppShell>
     );
@@ -144,16 +146,23 @@ function MessagesPage() {
   return (
     <AppShell>
       <div className="space-y-4">
-        <h1 className="brush text-3xl text-primary-deep">💬 ข้อความ</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+          <MessageCircle className="size-7" aria-hidden />
+          ข้อความ
+        </h1>
 
         <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
           {/* รายการบทสนทนา */}
           <aside className="space-y-2 rounded-3xl border border-border bg-card p-3 shadow-[var(--shadow-card)] animate-fade-in">
-            <Input
-              placeholder="🔎 ค้นหาผู้ใช้เพื่อเริ่มแชท"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-            />
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                className="pl-9"
+                placeholder="ค้นหาผู้ใช้เพื่อเริ่มแชท"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+              />
+            </div>
             {found.length > 0 && (
               <div className="space-y-1 rounded-2xl bg-muted p-2">
                 {found.map((p) => (
@@ -171,8 +180,9 @@ function MessagesPage() {
             )}
 
             {conversations.length === 0 && (
-              <p className="p-3 text-sm text-muted-foreground">
-                🌱 ยังไม่มีบทสนทนา ลองค้นหาเพื่อนด้านบน
+              <p className="flex items-center gap-1.5 p-3 text-sm text-muted-foreground">
+                <Sprout className="size-4" aria-hidden />
+                ยังไม่มีบทสนทนา ลองค้นหาเพื่อนด้านบน
               </p>
             )}
 
@@ -194,10 +204,16 @@ function MessagesPage() {
                       {other?.username ?? "ผู้ใช้"}
                     </span>
                     <span className="block truncate text-xs opacity-80">
-                      {c.lastMessage ?? "เริ่มบทสนทนากันเลย 👋"}
+                      {c.lastMessage ?? "เริ่มบทสนทนากันเลย"}
                     </span>
                   </span>
-                  {c.unread && !isActive && <span aria-label="ข้อความใหม่">🟢</span>}
+                  {c.unread && !isActive && (
+                    <span
+                      aria-label="ข้อความใหม่"
+                      title="ข้อความใหม่"
+                      className="size-2 shrink-0 rounded-full bg-primary"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -207,7 +223,10 @@ function MessagesPage() {
           <section className="flex min-h-[26rem] flex-col rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] animate-fade-in">
             {!activeId ? (
               <div className="grid flex-1 place-items-center p-10 text-center text-muted-foreground">
-                💌 เลือกบทสนทนาทางซ้าย หรือค้นหาผู้ใช้เพื่อเริ่มแชท
+                <span className="flex flex-col items-center gap-2">
+                  <MessageCircle className="size-6" aria-hidden />
+                  เลือกบทสนทนาทางซ้าย หรือค้นหาผู้ใช้เพื่อเริ่มแชท
+                </span>
               </div>
             ) : (
               <>
@@ -218,8 +237,9 @@ function MessagesPage() {
 
                 <div className="flex-1 space-y-2 overflow-y-auto p-4" style={{ maxHeight: "24rem" }}>
                   {messages.length === 0 && (
-                    <p className="text-center text-sm text-muted-foreground">
-                      ยังไม่มีข้อความ ทักทายกันก่อนเลย 👋
+                    <p className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
+                      <Hand className="size-4" aria-hidden />
+                      ยังไม่มีข้อความ ทักทายกันก่อนเลย
                     </p>
                   )}
                   {messages.map((m) => {
@@ -234,8 +254,9 @@ function MessagesPage() {
                           }`}
                         >
                           <p className="whitespace-pre-wrap break-words">{m.content}</p>
-                          <span className="mt-1 block text-[0.65rem] opacity-70">
-                            🕒 {new Date(m.created_at).toLocaleTimeString("th-TH", {
+                          <span className="mt-1 flex items-center gap-1 text-[0.65rem] opacity-70">
+                            <Clock className="size-3" aria-hidden />
+                            {new Date(m.created_at).toLocaleTimeString("th-TH", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
@@ -251,7 +272,7 @@ function MessagesPage() {
                   <Input
                     value={text}
                     maxLength={2000}
-                    placeholder="💬 พิมพ์ข้อความ..."
+                    placeholder="พิมพ์ข้อความ..."
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
@@ -260,7 +281,10 @@ function MessagesPage() {
                       }
                     }}
                   />
-                  <Button onClick={() => void send()}>ส่ง 📨</Button>
+                  <Button className="gap-1.5" onClick={() => void send()}>
+                    <Send className="size-4" aria-hidden />
+                    ส่ง
+                  </Button>
                 </div>
               </>
             )}

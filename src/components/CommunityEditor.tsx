@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { Pencil, Save, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ export function CommunityEditor({
         description: d.trim().slice(0, 500) || null,
         ...(table === "pages" ? { category: c.trim().slice(0, 60) || null } : {}),
       });
-      toast.success("บันทึกแล้ว ✅");
+      toast.success("บันทึกแล้ว");
       setOpen(false);
       onSaved();
     } catch (e) {
@@ -57,7 +58,7 @@ export function CommunityEditor({
     setBusy(true);
     try {
       await deleteCommunity(table, id);
-      toast.success(`ลบ${label}แล้ว 🗑️`);
+      toast.success(`ลบ${label}แล้ว`);
       onSaved();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "ลบไม่สำเร็จ");
@@ -70,10 +71,11 @@ export function CommunityEditor({
     <div className="mt-2">
       <div className="flex gap-1">
         <Button size="sm" variant="ghost" onClick={() => setOpen((v) => !v)}>
-          {open ? "✖️ ปิดการแก้ไข" : "✏️ แก้ไข"}
+          {open ? <X className="size-4" /> : <Pencil className="size-4" />}
+          {open ? "ปิดการแก้ไข" : "แก้ไข"}
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void remove()}>
-          🗑️ ลบ
+          <Trash2 className="size-4" /> ลบ
         </Button>
       </div>
 
@@ -85,18 +87,18 @@ export function CommunityEditor({
               value={c}
               maxLength={60}
               onChange={(e) => setC(e.target.value)}
-              placeholder="🏷️ หมวดหมู่"
+              placeholder="หมวดหมู่"
             />
           )}
           <Textarea
             value={d}
             maxLength={500}
             onChange={(e) => setD(e.target.value)}
-            placeholder="📝 คำอธิบาย"
+            placeholder="คำอธิบาย"
           />
           <div className="flex justify-end">
             <Button size="sm" disabled={busy} onClick={() => void save()}>
-              💾 บันทึก
+              <Save className="size-4" /> บันทึก
             </Button>
           </div>
         </div>

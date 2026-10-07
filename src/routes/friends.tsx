@@ -1,250 +1,123 @@
 import { useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { LogIn, Search, UserCheck, UserPlus, Users } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  fetchFriendships,
-  getOrCreateConversation,
-  lineLinkFrom,
-  removeFriendship,
-  respondFriendRequest,
-  searchProfiles,
-  sendFriendRequest,
-  type MiniProfile,
-} from "@/lib/queries";
+import { fetchFollows, followProfile, searchProfiles, unfollowProfile, type MiniProfile } from "@/lib/queries";
 
 export const Route = createFileRoute("/friends")({
   head: () => ({
     meta: [
-      { title: "เพื่อน — Fā Taek Social" },
-      {
-        name: "description",
-        content: "ค้นหาผู้ใช้ ส่งคำขอเป็นเพื่อน ตอบรับคำขอ และเริ่มแชทกับเพื่อนในชุมชน Fā Taek Social",
-      },
-      { property: "og:title", content: "เพื่อน — Fā Taek Social" },
-      { property: "og:description", content: "ระบบเพื่อนและแชทของชุมชน Fā Taek" },
+      { title: "การติดตาม — Fā Taek Social" },
+      { name: "description", content: "ค้นหาบัญชี ดูผู้ติดตามและบัญชีที่คุณกำลังติดตามบน Fā Taek Social" },
+      { property: "og:title", content: "การติดตาม — Fā Taek Social" },
+      { property: "og:description", content: "ผู้ติดตามและกำลังติดตามในชุมชน Fā Taek" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: FriendsPage,
+  component: FollowPage,
 });
 
-function FriendsPage() {
+function FollowPage() {
   const { profile } = useAuth();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const [term, setTerm] = useState("");
   const [found, setFound] = useState<MiniProfile[]>([]);
 
   const { data: rows = [] } = useQuery({
-    queryKey: ["friendships", profile?.id],
-    queryFn: () => fetchFriendships(profile!.id),
+    queryKey: ["follows", profile?.id],
+    queryFn: () => fetchFollows(profile!.id),
     enabled: !!profile,
   });
-
-  const refresh = () => void qc.invalidateQueries({ queryKey: ["friendships"] });
-
-  const friends = rows.filter((r) => r.status === "accepted");
-  const incoming = rows.filter((r) => r.status === "pending" && r.addressee_id === profile?.id);
-  const outgoing = rows.filter((r) => r.status === "pending" && r.requester_id === profile?.id);
-
-  const other = (r: (typeof rows)[number]) =>
-    r.requester_id === profile?.id ? r.addressee : r.requester;
-
-  const doSearch = async (value: string) => {
-    setTerm(value);
-    if (!profile) return;
-    setFound(await searchProfiles(value, profile.id));
-  };
-
-  const invite = async (id: string) => {
-    if (!profile) return;
-    try {
-      await sendFriendRequest(profile.id, id);
-      toast.success("ส่งคำขอเป็นเพื่อนแล้ว 🤝");
-      refresh();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "ส่งคำขอไม่สำเร็จ");
-    }
-  };
-
-  const openChat = async (otherId: string, socialLinks?: unknown) => {
-    if (!profile) return;
-    if (socialLinks !== undefined) {
-      const line = lineLinkFrom(socialLinks);
-      if (line) {
-        window.location.href = line;
-        return;
-      }
-      toast.info("เพื่อนคนนี้ยังไม่ได้ใส่ LINE — เปิดแชทในระบบแทน 💬");
-    }
-    try {
-      const id = await getOrCreateConversation(profile.id, otherId);
-      void navigate({ to: "/messages", search: { c: id } });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "เปิดห้องแชทไม่สำเร็จ");
-    }
-  };
 
   if (!profile) {
     return (
       <AppShell>
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          🔑 เข้าสู่ระบบเพื่อใช้ระบบเพื่อน
+        <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <LogIn className="mx-auto mb-2 size-6" />
+          <Link to="/auth" className="font-semibold text-primary-deep hover:underline">เข้าสู่ระบบ</Link>
         </div>
       </AppShell>
     );
   }
 
-  const relatedIds = new Set(rows.map((r) => (r.requester_id === profile.id ? r.addressee_id : r.requester_id)));
+  const following = rows.filter((r) => r.follower_id === profile.id);
+  const followers = rows.filter((r) => r.followee_id === profile.id);
+  const followingIds = new Set(following.map((r) => r.followee_id));
+
+  const toggle = async (id: string) => {
+    try {
+      if (followingIds.has(id)) await unfollowProfile(profile.id, id);
+      else await followProfile(profile.id, id);
+      await qc.invalidateQueries({ queryKey: ["follows"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "ไม่สำเร็จ");
+    }
+  };
+
+  const Row = ({ p }: { p: MiniProfile | null }) => {
+    if (!p) return null;
+    const on = followingIds.has(p.id);
+    return (
+      <div className="flex items-center gap-3 border-b border-border px-1 py-2.5 last:border-0">
+        <UserAvatar value={p.avatar_url} size={40} />
+        <Link to="/profile/$username" params={{ username: p.username }} className="min-w-0 flex-1 truncate font-medium hover:underline">
+          {p.username}
+        </Link>
+        <Button size="sm" variant={on ? "secondary" : "default"} onClick={() => void toggle(p.id)}>
+          {on ? <UserCheck className="size-4" /> : <UserPlus className="size-4" />}
+          {on ? "กำลังติดตาม" : "ติดตาม"}
+        </Button>
+      </div>
+    );
+  };
+
+  const Empty = () => (
+    <div className="p-10 text-center text-muted-foreground"><Users className="mx-auto size-6" /></div>
+  );
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <div className="flex items-center gap-3">
-          <h1 className="brush text-3xl text-primary-deep">🤝 เพื่อน</h1>
-          <Link to="/messages" search={{ c: undefined }} className="ml-auto">
-            <Button size="sm" variant="secondary">💬 ข้อความ</Button>
-          </Link>
-        </div>
-
-        <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">🔍 ค้นหาผู้ใช้</h2>
+      <div className="space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={term}
-            placeholder="พิมพ์ชื่อผู้ใช้..."
-            onChange={(e) => void doSearch(e.target.value)}
+            placeholder="ค้นหาบัญชี"
+            aria-label="ค้นหาบัญชี"
+            className="rounded-xl pl-9"
+            onChange={async (e) => {
+              setTerm(e.target.value);
+              setFound(await searchProfiles(e.target.value, profile.id));
+            }}
           />
-          <div className="space-y-2">
-            {found.map((p) => (
-              <div key={p.id} className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
-                <UserAvatar value={p.avatar_url} size={32} />
-                <Link to="/profile/$username" params={{ username: p.username }} className="font-medium hover:underline">
-                  {p.username}
-                </Link>
-                {relatedIds.has(p.id) ? (
-                  <span className="ml-auto text-xs text-muted-foreground">✅ เชื่อมต่อแล้ว</span>
-                ) : (
-                  <Button className="ml-auto" size="sm" onClick={() => void invite(p.id)}>
-                    ➕ เพิ่มเพื่อน
-                  </Button>
-                )}
-              </div>
-            ))}
-          </div>
         </div>
-
-        {incoming.length > 0 && (
-          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-            <h2 className="font-semibold">📥 คำขอเป็นเพื่อน ({incoming.length})</h2>
-            {incoming.map((r) => (
-              <div key={r.id} className="flex items-center gap-2 rounded-2xl bg-secondary px-3 py-2">
-                <UserAvatar value={r.requester?.avatar_url} size={32} />
-                <span className="font-medium">{r.requester?.username ?? "ผู้ใช้"}</span>
-                <div className="ml-auto flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={async () => {
-                      await respondFriendRequest(r.id, "accepted");
-                      toast.success("เป็นเพื่อนกันแล้ว 🎉");
-                      refresh();
-                    }}
-                  >
-                    ✅ ตอบรับ
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={async () => {
-                      await removeFriendship(r.id);
-                      refresh();
-                    }}
-                  >
-                    ❌ ปฏิเสธ
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {outgoing.length > 0 && (
-          <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-            <h2 className="font-semibold">📤 คำขอที่ส่งไป ({outgoing.length})</h2>
-            {outgoing.map((r) => (
-              <div key={r.id} className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2">
-                <UserAvatar value={r.addressee?.avatar_url} size={32} />
-                <span className="font-medium">{r.addressee?.username ?? "ผู้ใช้"}</span>
-                <Button
-                  className="ml-auto"
-                  size="sm"
-                  variant="ghost"
-                  onClick={async () => {
-                    await removeFriendship(r.id);
-                    refresh();
-                  }}
-                >
-                  🗑️ ยกเลิก
-                </Button>
-              </div>
-            ))}
-          </section>
-        )}
-
-        <section className="space-y-2">
-          <h2 className="brush text-2xl text-primary-deep">👫 เพื่อนของฉัน ({friends.length})</h2>
-          {friends.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-              🌱 ยังไม่มีเพื่อน ลองค้นหาผู้ใช้ด้านบนดูสิ
-            </div>
-          )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {friends.map((r) => {
-              const o = other(r);
-              return (
-                <div
-                  key={r.id}
-                  className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] card-motion"
-                >
-                  <UserAvatar value={o?.avatar_url} size={44} />
-                  <Link
-                    to="/profile/$username"
-                    params={{ username: o?.username ?? "" }}
-                    className="font-semibold hover:underline"
-                  >
-                    {o?.username ?? "ผู้ใช้"}
-                  </Link>
-                  <div className="ml-auto flex gap-2">
-                    <Button size="sm" onClick={() => void openChat(o!.id, o?.social_links)}>
-                      📲 ไลน์
-                    </Button>
-                    <Button size="sm" variant="secondary" onClick={() => void openChat(o!.id)}>
-                      💬 แชท
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={async () => {
-                        await removeFriendship(r.id);
-                        toast.success("ยกเลิกการเป็นเพื่อนแล้ว");
-                        refresh();
-                      }}
-                    >
-                      🗑️
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
+        {term.trim() ? (
+          <div className="rounded-2xl border border-border bg-card px-3">
+            {found.length === 0 ? <Empty /> : found.map((p) => <Row key={p.id} p={p} />)}
           </div>
-        </section>
+        ) : (
+          <Tabs defaultValue="following">
+            <TabsList className="w-full">
+              <TabsTrigger value="following" className="flex-1">กำลังติดตาม {following.length}</TabsTrigger>
+              <TabsTrigger value="followers" className="flex-1">ผู้ติดตาม {followers.length}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="following" className="rounded-2xl border border-border bg-card px-3">
+              {following.length === 0 ? <Empty /> : following.map((r) => <Row key={r.id} p={r.followee} />)}
+            </TabsContent>
+            <TabsContent value="followers" className="rounded-2xl border border-border bg-card px-3">
+              {followers.length === 0 ? <Empty /> : followers.map((r) => <Row key={r.id} p={r.follower} />)}
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
     </AppShell>
   );
