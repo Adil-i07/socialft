@@ -36,6 +36,27 @@ export async function fetchPosts(kind: "post" | "encyclopedia" = "post") {
   return (data ?? []) as unknown as PostRow[];
 }
 
+/** โพสต์จากบัญชีที่ผู้ใช้ติดตามเท่านั้น */
+export async function fetchFollowingPosts(userId: string, kind: "post" | "encyclopedia" = "post") {
+  const { data: followRows, error: followError } = await supabase
+    .from("follows")
+    .select("followee_id")
+    .eq("follower_id", userId);
+  if (followError) throw followError;
+  const ids = (followRows ?? []).map((r) => r.followee_id);
+  if (!ids.length) return [] as PostRow[];
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("kind", kind)
+    .eq("visibility", "public")
+    .in("author_id", ids)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
 export async function fetchArticleBySlug(slug: string) {
   const { data, error } = await supabase
     .from("posts")
