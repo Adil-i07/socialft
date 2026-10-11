@@ -19,6 +19,10 @@ export function useRealtime(userId: string | null | undefined) {
       .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
         void qc.invalidateQueries({ queryKey: ["posts"] });
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, () => {
+        void qc.invalidateQueries({ queryKey: ["posts"] });
+        void qc.invalidateQueries({ queryKey: ["follows"] });
+      })
       .subscribe();
 
     return () => {
