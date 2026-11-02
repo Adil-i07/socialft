@@ -40,7 +40,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
     initial?.platform?.length ? initial.platform : [{ title: "", detail: "" }],
   );
   const [candidates, setCandidates] = useState<EctCandidate[]>(
-    initial?.candidates?.length ? initial.candidates : [{ name: "", contest: "mp" }],
+    initial?.candidates?.length ? initial.candidates : [{ name: "", contest: "governor" }],
   );
   const [images, setImages] = useState<string[]>(initial?.campaign_images ?? []);
   const [uploading, setUploading] = useState(false);
@@ -151,7 +151,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
               value={c.contest}
               onChange={(e) => setCandidate(i, { contest: e.target.value as EctCandidate["contest"] })}
             >
-              <option value="mp">สมัคร {ECT_CONTEST_LABEL.mp} {ECT_PROVINCE}</option>
+              <option value="governor">สมัคร {ECT_CONTEST_LABEL.governor} {ECT_PROVINCE}</option>
               <option value="pao">สมัคร {ECT_CONTEST_LABEL.pao} {ECT_PROVINCE}</option>
             </select>
             <Input
@@ -178,7 +178,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
             variant="outline"
             size="sm"
             className="gap-1.5"
-            onClick={() => setCandidates((l) => [...l, { name: "", contest: "mp" }])}
+            onClick={() => setCandidates((l) => [...l, { name: "", contest: "governor" }])}
           >
             <Plus className="size-4" aria-hidden />
             เพิ่มผู้สมัคร
