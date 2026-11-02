@@ -22,12 +22,12 @@ import { fetchEctParties } from "@/lib/queries";
 export const Route = createFileRoute("/pages/ect/")({
   head: () => ({
     meta: [
-      { title: "เลือกตั้ง สส./สก. นครราชสีมา — Fā Taek Social" },
+      { title: "เลือกตั้ง สส./สก. นครราชธานี — Fā Taek Social" },
       {
         name: "description",
-        content: "กำหนดการรับสมัคร (2–4 พ.ย. 2026) และวันเลือกตั้ง (5 พ.ย. 2026) สส./สก. นครราชสีมา พร้อมเพจหาเสียงของพรรค",
+        content: "กำหนดการรับสมัคร (2–4 พ.ย. 2026) และวันเลือกตั้ง (5 พ.ย. 2026) สส./สก. นครราชธานี พร้อมเพจหาเสียงของพรรค",
       },
-      { property: "og:title", content: "เลือกตั้ง สส./สก. นครราชสีมา — Fā Taek Social" },
+      { property: "og:title", content: "เลือกตั้ง สส./สก. นครราชธานี — Fā Taek Social" },
       { property: "og:type", content: "website" },
     ],
   }),
