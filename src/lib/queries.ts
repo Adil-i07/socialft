@@ -157,7 +157,7 @@ export function slugify(input: string) {
     input
       .trim()
       .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 80) || `entry-${Date.now()}`
   );
@@ -490,7 +490,7 @@ export async function globalSearch(term: string): Promise<SearchResults> {
 export async function updateCommunity(
   table: "groups" | "pages",
   id: string,
-  patch: { name?: string; description?: string | null; category?: string | null },
+  patch: { name?: string; slug?: string; description?: string | null; category?: string | null },
 ) {
   const { error } = await supabase.from(table).update(patch as never).eq("id", id);
   if (error) throw error;
@@ -635,4 +635,217 @@ export async function fetchReelById(id: string) {
   const row = data as unknown as ReelRow;
   const saves = await fetchMySaves([row.id]);
   return { ...row, saves: saves.get(row.id) ?? [] };
+}
+
+/* ═════════════ เพจ: slug ที่เจ้าของตั้งเอง + โพสต์ที่ mention ═════════════ */
+
+/** slug ที่ห้ามใช้ เพราะชนกับ route ตายตัว เช่น /pages/ect */
+export const RESERVED_PAGE_SLUGS = ["ect", "new", "edit", "create"] as const;
+
+/** แปลงข้อความให้เป็น slug (รองรับภาษาไทยรวมสระ/วรรณยุกต์) */
+export function normalizeSlug(input: string, max = 60) {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, max);
+}
+
+/** คืนข้อความ error ถ้า slug ใช้ไม่ได้ ไม่งั้นคืน null */
+export function validatePageSlug(slug: string): string | null {
+  if (slug.length < 2) return "slug ต้องมีอย่างน้อย 2 ตัวอักษร";
+  if ((RESERVED_PAGE_SLUGS as readonly string[]).includes(slug)) {
+    return `slug "${slug}" ถูกสงวนไว้ กรุณาใช้คำอื่น`;
+  }
+  return null;
+}
+
+export function errorMessage(e: unknown, fallback = "เกิดข้อผิดพลาด") {
+  if (e && typeof e === "object" && "message" in e) return String((e as { message: unknown }).message);
+  return fallback;
+}
+
+export function isUniqueViolation(e: unknown) {
+  return !!e && typeof e === "object" && (e as { code?: string }).code === "23505";
+}
+
+export type PageRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  category: string | null;
+  description: string | null;
+  avatar_url: string | null;
+  cover_url: string | null;
+  created_at: string;
+};
+
+export async function fetchPageBySlug(slug: string) {
+  const { data, error } = await supabase
+    .from("pages")
+    .select("*")
+    .eq("slug", slug.trim().toLowerCase())
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as PageRow | null;
+}
+
+/**
+ * ตารางใหม่ (page_mentions, ect_parties) ยังไม่อยู่ใน generated types
+ * หลังรัน migration แล้วให้ `supabase gen types` แล้วลบ cast นี้ออกได้
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as unknown as { from: (table: string) => any };
+
+/** โพสต์สาธารณะที่ mention เพจนี้ (พิมพ์ @slug ในเนื้อหาโพสต์) */
+export async function fetchPostsMentioningPage(pageId: string) {
+  const { data: mentions, error: mErr } = await db
+    .from("page_mentions")
+    .select("post_id")
+    .eq("page_id", pageId)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (mErr) throw mErr;
+  const ids = ((mentions ?? []) as { post_id: string }[]).map((m) => m.post_id);
+  if (!ids.length) return [] as PostRow[];
+
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .in("id", ids)
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
+/** ตัด HTML เป็นข้อความสั้น ๆ สำหรับแสดงตัวอย่างโพสต์ */
+export function htmlToExcerpt(html: string, max = 240) {
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+/* ═════════════ เพจหาเสียงพรรค (ECT) สส./สก. นครราชสีมา ═════════════ */
+
+export type EctContest = "mp" | "pao";
+export type EctCandidate = { name: string; contest: EctContest };
+export type EctPolicy = { title: string; detail: string };
+
+export type EctPartyRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  slogan: string | null;
+  platform: EctPolicy[];
+  candidates: EctCandidate[];
+  campaign_images: string[];
+  province: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EctPartyInput = {
+  name: string;
+  slug: string;
+  slogan: string;
+  platform: EctPolicy[];
+  candidates: EctCandidate[];
+  campaign_images: string[];
+};
+
+export const ECT_LIMITS = { policies: 10, candidates: 10, images: 8, imageBytes: 5 * 1024 * 1024 } as const;
+
+function cleanEctInput(input: EctPartyInput) {
+  return {
+    name: input.name.trim().slice(0, 100),
+    slug: normalizeSlug(input.slug || input.name),
+    slogan: input.slogan.trim().slice(0, 160) || null,
+    platform: input.platform
+      .map((p) => ({ title: p.title.trim().slice(0, 120), detail: p.detail.trim().slice(0, 1000) }))
+      .filter((p) => p.title)
+      .slice(0, ECT_LIMITS.policies),
+    candidates: input.candidates
+      .map((c) => ({
+        name: c.name.trim().slice(0, 100),
+        contest: c.contest === "pao" ? ("pao" as const) : ("mp" as const),
+      }))
+      .filter((c) => c.name)
+      .slice(0, ECT_LIMITS.candidates),
+    campaign_images: input.campaign_images.slice(0, ECT_LIMITS.images),
+  };
+}
+
+export function validateEctInput(input: EctPartyInput): string | null {
+  const c = cleanEctInput(input);
+  if (c.name.length < 2) return "ตั้งชื่อพรรคอย่างน้อย 2 ตัวอักษร";
+  const slugErr = validatePageSlug(c.slug);
+  if (slugErr) return slugErr;
+  if (!c.candidates.length) return "ระบุผู้สมัครอย่างน้อย 1 คน";
+  return null;
+}
+
+export async function fetchEctParties() {
+  const { data, error } = await db
+    .from("ect_parties")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []) as EctPartyRow[];
+}
+
+export async function fetchEctPartyBySlug(slug: string) {
+  const { data, error } = await db
+    .from("ect_parties")
+    .select("*")
+    .eq("slug", slug.trim().toLowerCase())
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as EctPartyRow | null;
+}
+
+export async function createEctParty(userId: string, input: EctPartyInput) {
+  const { data, error } = await db
+    .from("ect_parties")
+    .insert({ owner_id: userId, ...cleanEctInput(input) })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as EctPartyRow;
+}
+
+export async function updateEctParty(id: string, input: EctPartyInput) {
+  const { data, error } = await db
+    .from("ect_parties")
+    .update({ ...cleanEctInput(input), updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as EctPartyRow;
+}
+
+export async function deleteEctParty(id: string) {
+  const { error } = await db.from("ect_parties").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** อัปโหลดรูปหาเสียงไปที่ bucket `ect-campaign` (โฟลเดอร์ = user id) แล้วคืน public URL */
+export async function uploadCampaignImage(userId: string, file: File) {
+  if (!file.type.startsWith("image/")) throw new Error("อัปโหลดได้เฉพาะไฟล์รูปภาพ");
+  if (file.size > ECT_LIMITS.imageBytes) throw new Error("รูปต้องมีขนาดไม่เกิน 5 MB");
+  const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from("ect-campaign")
+    .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) throw error;
+  return supabase.storage.from("ect-campaign").getPublicUrl(path).data.publicUrl;
 }
