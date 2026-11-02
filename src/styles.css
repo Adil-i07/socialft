@@ -72,7 +72,7 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.5rem;
   /* cream paper + lime green */
   --background: oklch(0.985 0.016 118);
   --foreground: oklch(0.24 0.026 128);
