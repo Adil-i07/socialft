@@ -731,7 +731,7 @@ export function htmlToExcerpt(html: string, max = 240) {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/* ═════════════ เพจหาเสียงพรรค (ECT) สส./สก.  ═════════════ */
+/* ═════════════ เพจหาเสียงพรรค (ECT) ผู้ว่าฯ./สก.  ═════════════ */
 
 export type EctContest = "mp" | "pao";
 export type EctCandidate = { name: string; contest: EctContest };
