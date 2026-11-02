@@ -1,6 +1,6 @@
 import type { EctContest } from "@/lib/queries";
 
-export const ECT_PROVINCE = "นครราชสีมา";
+export const ECT_PROVINCE = "นครราชธานี";
 export const ECT_LINE_OPENCHAT_NAME = "รัฐสภา";
 export const ECT_LINE_OPENCHAT_URL =
   "https://line.me/ti/g2/BVwZBxk6LEETqxqJI9b9dul1m-K9ul4hUNbXiQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default";
