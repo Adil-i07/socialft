@@ -109,7 +109,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
     <div className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
       <h2 className="flex items-center gap-1.5 text-lg font-semibold">
         <Vote className="size-5" aria-hidden />
-        {initial ? "แก้ไขเพจพรรค" : "สร้างเพจพรรค"} · สส./สก. {ECT_PROVINCE}
+        {initial ? "แก้ไขเพจพรรค" : "สร้างเพจพรรค"} · ผู้ว่าฯ/สก. {ECT_PROVINCE}
       </h2>
 
       <div className="grid gap-2 sm:grid-cols-2">
