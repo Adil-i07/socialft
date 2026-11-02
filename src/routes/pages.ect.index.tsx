@@ -22,12 +22,12 @@ import { fetchEctParties } from "@/lib/queries";
 export const Route = createFileRoute("/pages/ect/")({
   head: () => ({
     meta: [
-      { title: "เลือกตั้ง สส./สก. นครราชธานี — Fā Taek Social" },
+      { title: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี — Fā Taek Social" },
       {
         name: "description",
-        content: "กำหนดการรับสมัคร (2–4 พ.ย. 2026) และวันเลือกตั้ง (5 พ.ย. 2026) สส./สก. นครราชธานี พร้อมเพจหาเสียงของพรรค",
+        content: "กำหนดการรับสมัคร (2–4 พ.ย. 2026) และวันเลือกตั้ง (5 พ.ย. 2026) ผู้ว่าฯ/สก. นครราชธานี พร้อมเพจหาเสียงของพรรค",
       },
-      { property: "og:title", content: "เลือกตั้ง สส./สก. นครราชธานี — Fā Taek Social" },
+      { property: "og:title", content: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี — Fā Taek Social" },
       { property: "og:type", content: "website" },
     ],
   }),
@@ -60,7 +60,7 @@ function EctPage() {
 
         <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
           <Vote className="size-7" aria-hidden />
-          เลือกตั้ง สส./สก. {ECT_PROVINCE}
+          เลือกตั้ง ผู้ว่าฯ/สก. {ECT_PROVINCE}
         </h1>
 
         {/* ประกาศกำหนดการ */}
