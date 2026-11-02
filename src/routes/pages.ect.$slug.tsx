@@ -15,7 +15,7 @@ export const Route = createFileRoute("/pages/ect/$slug")({
   head: () => ({
     meta: [
       { title: "เพจหาเสียงพรรค — Fā Taek Social" },
-      { name: "description", content: "นโยบาย รูปหาเสียง และรายชื่อผู้สมัคร สส./สก. นครราชธานี" },
+      { name: "description", content: "นโยบาย รูปหาเสียง และรายชื่อผู้สมัคร ผู้ว่าฯ/สก. นครราชธานี" },
     ],
   }),
   component: EctPartyPage,
@@ -98,7 +98,7 @@ function EctPartyPage() {
       <div className="space-y-5">
         <Link to="/pages/ect" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
           <ArrowLeft className="size-4" aria-hidden />
-          เลือกตั้ง สส./สก. {ECT_PROVINCE}
+          เลือกตั้ง ผู้ว่าฯ/สก. {ECT_PROVINCE}
         </Link>
 
         <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
