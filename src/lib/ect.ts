@@ -6,7 +6,7 @@ export const ECT_LINE_OPENCHAT_URL =
   "https://line.me/ti/g2/BVwZBxk6LEETqxqJI9b9dul1m-K9ul4hUNbXiQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default";
 
 export const ECT_CONTEST_LABEL: Record<EctContest, string> = {
-  mp: "สส.",
+  mp: "ผู้ว่าฯ",
   pao: "สก.",
 };
 
@@ -19,7 +19,7 @@ export const ECT_ELECTION_END = new Date("2026-11-05T23:59:59+07:00");
 export const ECT_SCHEDULE = [
   {
     key: "register",
-    label: "รับสมัครผู้สมัคร สส./สก.",
+    label: "รับสมัครผู้สมัคร ผู้ว่าฯ/สก.",
     dateText: "2–4 พฤศจิกายน 2026 (พ.ศ. 2569)",
   },
   {
