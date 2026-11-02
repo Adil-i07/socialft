@@ -90,7 +90,7 @@ function EctPage() {
           </ol>
 
           <p className="text-xs text-muted-foreground">
-            เป็นประกาศของชุมชน Fā Taek Social สำหรับกิจกรรมเลือกตั้ง {ECT_CONTEST_LABEL.mp}/{ECT_CONTEST_LABEL.pao}{" "}
+            เป็นประกาศของชุมชน Fā Taek Social สำหรับกิจกรรมเลือกตั้ง {ECT_CONTEST_LABEL.governor}/{ECT_CONTEST_LABEL.pao}{" "}
             {ECT_PROVINCE} ไม่ใช่ประกาศทางการของคณะกรรมการการเลือกตั้ง
           </p>
 

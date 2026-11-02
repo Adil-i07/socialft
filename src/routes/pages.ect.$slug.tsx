@@ -69,7 +69,7 @@ function EctPartyPage() {
     );
   }
 
-  const mp = party.candidates.filter((c) => c.contest === "mp");
+  const governor = party.candidates.filter((c) => c.contest === "governor");
   const pao = party.candidates.filter((c) => c.contest === "pao");
   const [hero, ...gallery] = party.campaign_images;
 
@@ -141,7 +141,7 @@ function EctPartyPage() {
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {([
-              ["mp", mp],
+              ["governor", governor],
               ["pao", pao],
             ] as const).map(([contest, list]) => (
               <div key={contest} className="rounded-2xl border border-border p-3">
