@@ -731,9 +731,9 @@ export function htmlToExcerpt(html: string, max = 240) {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/* ═════════════ เพจหาเสียงพรรค (ECT) ผู้ว่าฯ./สก.  ═════════════ */
+/* ═════════════ เพจหาเสียงพรรค (ECT) ผู้ว่าฯ/สก. นครราชธานี ═════════════ */
 
-export type EctContest = "mp" | "pao";
+export type EctContest = "governor" | "pao";
 export type EctCandidate = { name: string; contest: EctContest };
 export type EctPolicy = { title: string; detail: string };
 
@@ -774,7 +774,7 @@ function cleanEctInput(input: EctPartyInput) {
     candidates: input.candidates
       .map((c) => ({
         name: c.name.trim().slice(0, 100),
-        contest: c.contest === "pao" ? ("pao" as const) : ("mp" as const),
+        contest: c.contest === "pao" ? ("pao" as const) : ("governor" as const),
       }))
       .filter((c) => c.name)
       .slice(0, ECT_LIMITS.candidates),

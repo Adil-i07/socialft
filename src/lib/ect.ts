@@ -6,7 +6,7 @@ export const ECT_LINE_OPENCHAT_URL =
   "https://line.me/ti/g2/BVwZBxk6LEETqxqJI9b9dul1m-K9ul4hUNbXiQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default";
 
 export const ECT_CONTEST_LABEL: Record<EctContest, string> = {
-  mp: "ผู้ว่าฯ",
+  governor: "ผู้ว่าฯ",
   pao: "สก.",
 };
 
