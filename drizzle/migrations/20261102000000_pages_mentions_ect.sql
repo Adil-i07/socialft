@@ -2,7 +2,12 @@
 -- 1) slug ของเพจต้องไม่ซ้ำ (ไม่สนตัวพิมพ์เล็ก/ใหญ่)
 --    ถ้า migration นี้ error เพราะมี slug ซ้ำอยู่แล้ว ให้แก้ข้อมูลซ้ำก่อนแล้วค่อยรันใหม่
 -- ═══════════════════════════════════════════════════════════════
-create unique index if not exists pages_slug_unique on public.pages (lower(slug));
+do $$
+begin
+  create unique index if not exists pages_slug_unique on public.pages (lower(slug));
+exception when unique_violation then
+  raise notice 'pages มี slug ซ้ำอยู่ จึงข้ามการสร้าง unique index ไว้ก่อน ให้แก้ข้อมูลซ้ำแล้วรันบรรทัดนี้ใหม่';
+end $$;
 
 -- ═══════════════════════════════════════════════════════════════
 -- 2) โพสต์ที่ mention เพจ (พิมพ์ @slug ในเนื้อหาโพสต์)
@@ -78,7 +83,7 @@ create trigger trg_sync_page_mentions
   for each row execute function public.sync_page_mentions();
 
 -- ═══════════════════════════════════════════════════════════════
--- 4) เพจหาเสียงพรรค สส./สก. นครราชสีมา
+-- 4) เพจหาเสียงพรรค ผู้ว่าฯ/สก. นครราชธานี
 -- ═══════════════════════════════════════════════════════════════
 create table if not exists public.ect_parties (
   id              uuid primary key default gen_random_uuid(),
@@ -88,10 +93,10 @@ create table if not exists public.ect_parties (
   slogan          text check (slogan is null or char_length(slogan) <= 160),
   -- [{ "title": "...", "detail": "..." }]
   platform        jsonb not null default '[]'::jsonb check (jsonb_typeof(platform) = 'array'),
-  -- [{ "name": "...", "contest": "mp" | "pao" }]  mp = สส., pao = สก.
+  -- [{ "name": "...", "contest": "governor" | "pao" }]  governor = ผู้ว่าฯ, pao = สก.
   candidates      jsonb not null default '[]'::jsonb check (jsonb_typeof(candidates) = 'array'),
   campaign_images text[] not null default '{}' check (cardinality(campaign_images) <= 8),
-  province        text not null default 'นครราชสีมา',
+  province        text not null default 'นครราชธานี',
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
@@ -135,3 +140,6 @@ drop policy if exists "ect-campaign delete own folder" on storage.objects;
 create policy "ect-campaign delete own folder" on storage.objects
   for delete to authenticated
   using (bucket_id = 'ect-campaign' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ให้ PostgREST รู้จักตารางใหม่ทันที (แก้ error: Could not find the table ... in the schema cache)
+notify pgrst, 'reload schema';
