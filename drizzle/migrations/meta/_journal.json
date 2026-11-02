@@ -15,6 +15,13 @@
       "when": 1791279770415,
       "tag": "0001_add_asymmetric_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793601897880,
+      "tag": "0002_page_slugs_and_election_pages",
+      "breakpoints": true
     }
   ]
 }

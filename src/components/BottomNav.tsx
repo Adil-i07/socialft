@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
-import { BookOpen, Clapperboard, FolderKanban, Home, Megaphone, Plus, Settings, Sparkles, SquarePen, UserRoundCheck, Users, X } from "lucide-react";
+import { BookOpen, Clapperboard, FolderKanban, Home, Megaphone, Plus, Settings, SquarePen, UserRoundCheck, Users, X } from "lucide-react";
 
 /** แถบนำทางด้านล่างสำหรับมือถือ */
 export function BottomNav() {
@@ -92,13 +92,6 @@ export function BottomNav() {
               className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
             >
               <Clapperboard className="mr-2 inline size-4" /> รีลสั้น
-            </Link>
-            <Link
-              to="/ai"
-              onClick={() => setPlusOpen(false)}
-              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
-            >
-              <Sparkles className="mr-2 inline size-4" /> ผู้ช่วย AI
             </Link>
           </div>
         )}

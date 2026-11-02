@@ -131,6 +131,53 @@ export type Database = {
           },
         ]
       }
+      ect_pages: {
+        Row: {
+          candidate_name: string
+          created_at: string
+          id: string
+          images: Json
+          name: string
+          owner_id: string
+          policies_html: string
+          position: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          candidate_name: string
+          created_at?: string
+          id?: string
+          images?: Json
+          name: string
+          owner_id: string
+          policies_html?: string
+          position?: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_name?: string
+          created_at?: string
+          id?: string
+          images?: Json
+          name?: string
+          owner_id?: string
+          policies_html?: string
+          position?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ect_pages_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
