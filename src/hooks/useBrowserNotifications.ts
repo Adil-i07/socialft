@@ -61,11 +61,12 @@ export function useBrowserNotifications(userId: string | null | undefined) {
         (payload) => {
           const row = payload.new as { id?: string; message?: string };
           try {
-            const n = new Notification("Fā Taek Social", {
+            const options: NotificationOptions = {
               body: row.message ?? "มีการแจ้งเตือนใหม่",
               icon: "/favicon.png",
-              tag: row.id ?? undefined,
-            });
+            };
+            if (row.id) options.tag = row.id;
+            const n = new Notification("Fā Taek Social", options);
             n.onclick = () => {
               window.focus();
               n.close();
