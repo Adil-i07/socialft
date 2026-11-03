@@ -59,6 +59,51 @@ export async function fetchFollowingPosts(userId: string, kind: "post" | "encycl
   return (data ?? []) as unknown as PostRow[];
 }
 
+/** จำนวนโพสต์ที่โหลดต่อครั้งในฟีด */
+export const FEED_PAGE_SIZE = 5;
+
+/** โหลดโพสต์ทีละหน้า ใช้ created_at ของโพสต์สุดท้ายเป็น cursor (before) กันโพสต์ซ้ำเวลามีโพสต์ใหม่เข้ามา */
+export async function fetchPostsPage(before?: string, kind: "post" | "encyclopedia" = "post") {
+  let q = supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("kind", kind)
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false })
+    .limit(FEED_PAGE_SIZE);
+  if (before) q = q.lt("created_at", before);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
+/** โพสต์จากบัญชีที่ติดตาม ทีละหน้า */
+export async function fetchFollowingPostsPage(
+  userId: string,
+  before?: string,
+  kind: "post" | "encyclopedia" = "post",
+) {
+  const { data: followRows, error: followError } = await supabase
+    .from("follows")
+    .select("followee_id")
+    .eq("follower_id", userId);
+  if (followError) throw followError;
+  const ids = (followRows ?? []).map((r) => r.followee_id);
+  if (!ids.length) return [] as PostRow[];
+  let q = supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("kind", kind)
+    .eq("visibility", "public")
+    .in("author_id", ids)
+    .order("created_at", { ascending: false })
+    .limit(FEED_PAGE_SIZE);
+  if (before) q = q.lt("created_at", before);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
 export async function fetchArticleBySlug(slug: string) {
   const { data, error } = await supabase
     .from("posts")
