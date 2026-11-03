@@ -44,8 +44,8 @@ const COMMUNITY_NAV = [
   {
     to: "/pages/ect",
     icon: Vote,
-    label: "เลือกตั้ง ผู้ว่าฯ/สก.",
-    short: "เลือกตั้ง ผู้ว่าฯ/สก.",
+    label: "เลือกตั้ง",
+    short: "เลือกตั้ง",
   },
 ] as const;
 
