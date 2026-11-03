@@ -102,8 +102,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* ปรับแก้ให้ขอบบนโค้งสุดด้วย rounded-full */}
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-6xl border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
+        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
             communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
           }`}>
           {searchOpen ? (
@@ -121,33 +122,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             </>
           ) : (
             <>
-              <button
-                type="button"
-                aria-label="ค้นหา"
-                title="ค้นหา"
-                onClick={() => setSearchOpen(true)}
-                className="press shrink-0 rounded-lg border border-border bg-secondary/60 px-3 py-2 hover:bg-secondary"
-              >
-                <Search className="size-5" />
-              </button>
+              {/* ย้ายปุ่ม "กลับ ซ่อนกลุ่มและเพจ" มาแทนที่ตำแหน่งปุ่มค้นหาเดิม เมื่ออยู่ใน communityOpen */}
+              {communityOpen ? (
+                <button
+                  type="button"
+                  aria-label="กลับ ซ่อนกลุ่มและเพจ"
+                  title="กลับ"
+                  onClick={() => setCommunityOpen(false)}
+                  className="press flex shrink-0 animate-scale-in items-center justify-center rounded-lg bg-secondary px-3 py-2 hover:bg-secondary/70"
+                >
+                  <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label="ค้นหา"
+                  title="ค้นหา"
+                  onClick={() => setSearchOpen(true)}
+                  className="press shrink-0 rounded-lg border border-border bg-secondary/60 px-3 py-2 hover:bg-secondary"
+                >
+                  <Search className="size-5" />
+                </button>
+              )}
 
               <nav
                 aria-label="เมนูหลัก"
                 className={`flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                  communityOpen ? "items-center justify-start gap-1" : "justify-evenly gap-0.5"
+                  communityOpen ? "items-center justify-around gap-2 px-2" : "justify-evenly gap-0.5"
                 }`}
               >
                 {communityOpen ? (
                   <>
-                    <button
-                      type="button"
-                      aria-label="กลับ ซ่อนกลุ่มและเพจ"
-                      title="กลับ"
-                      onClick={() => setCommunityOpen(false)}
-                      className="press flex shrink-0 animate-scale-in items-center justify-center rounded-lg bg-secondary px-4 py-2.5 hover:bg-secondary/70"
-                    >
-                      <ChevronLeft className="size-7" strokeWidth={2.5} aria-hidden />
-                    </button>
                     {COMMUNITY_NAV.map((item) => {
                       const active =
                         item.to === "/pages"
@@ -230,7 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 rounded-full border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
+              <PopoverContent align="end" className="w-80 rounded-xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-border px-3 py-2">
                   <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
                   <button
@@ -299,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
-          <nav className="stagger-children sticky top-24 space-y-1 rounded-full border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
+          <nav className="stagger-children sticky top-24 space-y-1 rounded-xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
             {SIDEBAR_NAV.map((item) => {
               const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
               return (
