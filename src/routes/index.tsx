@@ -78,7 +78,7 @@ function FeedPage() {
           <div
             role="tablist"
             aria-label="ตัวเลือกฟีด"
-            className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1"
+            className="flex gap-1 rounded-xl border border-border bg-secondary/50 p-1"
           >
             <button
               type="button"
@@ -86,7 +86,7 @@ function FeedPage() {
               aria-selected={tab === "all"}
               onClick={() => setTab("all")}
               className={cn(
-                "press flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors",
+                "press flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors",
                 tab === "all"
                   ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
                   : "text-muted-foreground hover:bg-secondary",
@@ -101,7 +101,7 @@ function FeedPage() {
               aria-selected={tab === "following"}
               onClick={() => setTab("following")}
               className={cn(
-                "press flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors",
+                "press flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors",
                 tab === "following"
                   ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
                   : "text-muted-foreground hover:bg-secondary",
@@ -129,20 +129,20 @@ function FeedPage() {
         {isError && (
           <div
             role="alert"
-            className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-destructive/40 p-10 text-center text-destructive"
+            className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-destructive/40 p-10 text-center text-destructive"
           >
             โหลดโพสต์ไม่สำเร็จ
             <button
               type="button"
               onClick={() => refetch()}
-              className="press rounded-full border border-border px-4 py-1.5 text-sm text-foreground hover:bg-secondary"
+              className="press rounded-lg border border-border px-4 py-1.5 text-sm text-foreground hover:bg-secondary"
             >
               ลองอีกครั้ง
             </button>
           </div>
         )}
         {!isLoading && !isError && posts.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             {tab === "following" ? (
               <>
