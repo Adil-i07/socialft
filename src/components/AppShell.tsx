@@ -12,8 +12,8 @@ import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import {
-  Bell, BookOpen, FolderKanban, Home, LogIn, Search, Settings, User,
-  UserRoundCheck, X, Heart, MessageCircle,
+  Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
+  Settings, User, UserRoundCheck, Users, X, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
@@ -21,6 +21,19 @@ const NAV = [
   { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี" },
   { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน (กลุ่ม เพจ)" },
   { to: "/friends", icon: UserRoundCheck, label: "การติดตาม" },
+] as const;
+
+// เมนูแถบข้างบนเดสก์ท็อป (ครบทุกหน้า)
+const SIDEBAR_NAV = [
+  { to: "/", icon: Home, label: "หน้าฟีดหลัก" },
+  { to: "/reels", icon: Clapperboard, label: "รีลสั้น" },
+  { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี" },
+  { to: "/groups", icon: Users, label: "กลุ่ม" },
+  { to: "/pages", icon: Megaphone, label: "เพจ" },
+  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน" },
+  { to: "/friends", icon: UserRoundCheck, label: "การติดตาม" },
+  { to: "/notifications", icon: Bell, label: "การแจ้งเตือน" },
+  { to: "/settings", icon: Settings, label: "ตั้งค่าบัญชี" },
 ] as const;
 
 const tabClass = (active: boolean) =>
@@ -69,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className="mx-auto flex h-12 md:h-14 max-w-4xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl">
+        <div className="mx-auto flex h-12 md:h-14 max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl">
           {searchOpen ? (
             <>
               <SearchBox className="min-w-0 w-full flex-1 animate-scale-in" autoFocus />
@@ -209,9 +222,47 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main key={pathname} className="mx-auto min-w-0 max-w-4xl px-4 py-6 animate-slide-up">
-        {children}
-      </main>
+      <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
+        <aside className="hidden w-56 shrink-0 md:block">
+          <nav className="stagger-children sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
+            {SIDEBAR_NAV.map((item) => {
+              const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                      : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
+                  }`}
+                >
+                  <item.icon className="size-5 transition-transform duration-200 group-hover:scale-110" aria-hidden />
+                  {item.label}
+                </Link>
+              );
+            })}
+            {profile?.username && (
+              <Link
+                to="/profile/$username"
+                params={{ username: profile.username }}
+                className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
+                  pathname.startsWith("/profile")
+                    ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                    : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
+                }`}
+              >
+                <User className="size-5 transition-transform duration-200 group-hover:scale-110" aria-hidden />
+                โปรไฟล์ของฉัน
+              </Link>
+            )}
+          </nav>
+        </aside>
+
+        <main key={pathname} className="min-w-0 flex-1 animate-slide-up">
+          {children}
+        </main>
+      </div>
 
       <FloatingPostButton />
     </div>

@@ -64,6 +64,15 @@ function MyCommunitiesPage() {
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          <Link to="/groups">
+            <Button size="sm" variant="secondary" className="press">👥 ดูกลุ่มทั้งหมด</Button>
+          </Link>
+          <Link to="/pages">
+            <Button size="sm" variant="secondary" className="press">📣 ดูเพจทั้งหมด</Button>
+          </Link>
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-3 stagger-children">
           <StatCard emoji="👥" label="กลุ่ม" value={communities.filter((c) => c.kind === "group").length} />
           <StatCard emoji="📣" label="เพจ" value={communities.filter((c) => c.kind === "page").length} />

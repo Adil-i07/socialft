@@ -47,18 +47,24 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
 /** แถบรีลสั้นแนวนอนในหน้าฟีด */
 export function FeedReelStrip() {
   const { data: reels = [] } = useQuery({ queryKey: ["reels"], queryFn: fetchReels });
-  if (reels.length === 0) return null;
-
   return (
     <section aria-label="รีลสั้น" className="space-y-2">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-semibold">
           <Clapperboard className="size-4" aria-hidden /> รีลสั้น
         </h2>
-        <Link to="/reels" className="text-sm text-primary-deep hover:underline">
-          ดูทั้งหมด
+        <Link
+          to="/reels"
+          className="press inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-[var(--shadow-card)]"
+        >
+          <Play className="size-3.5" aria-hidden /> ไปหน้ารีล
         </Link>
       </div>
+      {reels.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+          ยังไม่มีรีล กดปุ่ม + เพื่ออัปโหลดรีลแรก
+        </p>
+      )}
       <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
         {reels.slice(0, 12).map((r) => (
           <ReelThumb key={r.id} id={r.id} mediaUrl={r.media_url} author={r.author?.username ?? "ผู้ใช้"} />

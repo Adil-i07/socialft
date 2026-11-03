@@ -9,7 +9,7 @@ export function FloatingPostButton() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="md:hidden">
+    <div>
       {open && (
         <button
           type="button"
@@ -18,7 +18,7 @@ export function FloatingPostButton() {
           onClick={() => setOpen(false)}
         />
       )}
-      <div className="fixed bottom-5 right-4 z-50 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed bottom-5 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)]">
         {open && (
           <div className="w-44 space-y-1 rounded-3xl border border-white/60 bg-white/85 p-2 shadow-xl backdrop-blur-xl animate-scale-in origin-bottom-right">
             <ComposerDialog
