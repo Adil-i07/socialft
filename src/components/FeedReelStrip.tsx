@@ -24,7 +24,7 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
     <Link
       to="/reels"
       search={{ r: id }}
-      className="press relative block h-52 w-32 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-secondary"
+  className="press relative block h-52 w-32 shrink-0 snap-start overflow-hidden rounded-md border border-border bg-secondary"
     >
       {src && (
         <video
