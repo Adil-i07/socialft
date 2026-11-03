@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { showBrowserNotification } from "@/lib/browserNotify";
 
 /** ฟังการเปลี่ยนแปลงแบบเรียลไทม์ของ likes / comments / notifications */
 export function useRealtime(userId: string | null | undefined) {
@@ -37,8 +38,12 @@ export function useRealtime(userId: string | null | undefined) {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        () => {
+        (payload) => {
           void qc.invalidateQueries({ queryKey: ["notifications"] });
+          if (payload.eventType === "INSERT") {
+            const msg = (payload.new as { message?: string }).message;
+            if (msg) showBrowserNotification(msg);
+          }
         },
       )
       .subscribe();

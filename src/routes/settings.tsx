@@ -10,6 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  browserNotifyEnabled,
+  browserNotifySupported,
+  disableBrowserNotify,
+  enableBrowserNotify,
+} from "@/lib/browserNotify";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -39,6 +45,30 @@ function SettingsPage() {
   const [location, setLocation] = useState("");
   const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notifOn, setNotifOn] = useState(false);
+  const notifSupported = browserNotifySupported();
+
+  useEffect(() => {
+    setNotifOn(browserNotifyEnabled());
+  }, []);
+
+  const toggleNotif = async () => {
+    if (notifOn) {
+      disableBrowserNotify();
+      setNotifOn(false);
+      toast.success("ปิดการแจ้งเตือนบนเบราว์เซอร์แล้ว");
+      return;
+    }
+    const perm = await enableBrowserNotify();
+    if (perm === "granted") {
+      setNotifOn(true);
+      toast.success("เปิดการแจ้งเตือนบนเบราว์เซอร์แล้ว");
+    } else if (perm === "denied") {
+      toast.error("เบราว์เซอร์บล็อกการแจ้งเตือนไว้ ไปเปิดอนุญาตที่การตั้งค่าเว็บไซต์ของเบราว์เซอร์");
+    } else {
+      toast.error("เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน");
+    }
+  };
 
   useEffect(() => {
     if (!profile) return;
@@ -154,6 +184,23 @@ function SettingsPage() {
               {busy ? "⏳ กำลังบันทึก..." : "💾 บันทึก"}
             </Button>
           </div>
+        </section>
+
+        <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
+          <h2 className="font-semibold">🔔 การแจ้งเตือนบนเบราว์เซอร์</h2>
+          <p className="text-sm text-muted-foreground">
+            แสดงป๊อปอัปเมื่อมีคนกดถูกใจ คอมเมนต์ หรือติดตามคุณ ขณะที่เปิดแอปไว้ในเบราว์เซอร์
+          </p>
+          {notifSupported ? (
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="text-sm">{notifOn ? "เปิดอยู่" : "ปิดอยู่"}</span>
+              <Button variant={notifOn ? "secondary" : "default"} onClick={() => void toggleNotif()}>
+                {notifOn ? "ปิดการแจ้งเตือน" : "เปิดการแจ้งเตือน"}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน</p>
+          )}
         </section>
 
         <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">

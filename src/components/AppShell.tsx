@@ -9,7 +9,7 @@ import { fetchNotifications, fetchPostById, fetchArticleBySlug } from "@/lib/que
 import { resolveMediaUrl } from "@/lib/media";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchBox } from "@/components/SearchBox";
-import { BottomNav } from "@/components/BottomNav";
+import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-x[...]">
+        <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center gap-2 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl">
           {!searchOpen && (
             <Link to="/" className="press flex shrink-0 items-center gap-2 animate-fade-in">
               {headerImageUrl ? (
@@ -253,6 +253,44 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
+
+        <nav aria-label="เมนูหลัก" className="mx-auto mt-2 max-w-6xl md:hidden">
+          <div className="flex gap-1 overflow-x-auto rounded-full border border-white/60 bg-white/40 p-1 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {NAV.filter((i) => i.to !== "/notifications").map((item) => {
+              const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-label={item.label}
+                  title={item.label}
+                  className={`press flex min-w-12 flex-1 items-center justify-center rounded-full px-3 py-2 transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                      : "text-muted-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <item.icon className="size-5" aria-hidden />
+                </Link>
+              );
+            })}
+            {profile?.username && (
+              <Link
+                to="/profile/$username"
+                params={{ username: profile.username }}
+                aria-label="โปรไฟล์ของฉัน"
+                title="โปรไฟล์ของฉัน"
+                className={`press flex min-w-12 flex-1 items-center justify-center rounded-full px-3 py-2 transition-colors ${
+                  pathname.startsWith("/profile")
+                    ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+                    : "text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                <User className="size-5" aria-hidden />
+              </Link>
+            )}
+          </div>
+        </nav>
       </header>
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
@@ -298,7 +336,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <BottomNav />
+      <FloatingPostButton />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
+import { FeedReelStrip } from "@/components/FeedReelStrip";
 import { fetchPosts, fetchFollowingPosts } from "@/lib/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -101,6 +102,8 @@ function FeedPage() {
           <ComposerDialog />
           <ReelUploader />
         </div>
+
+        {tab === "all" && <FeedReelStrip />}
 
         {isLoading && (
           <p className="flex items-center gap-1.5 text-muted-foreground">
