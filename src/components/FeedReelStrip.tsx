@@ -61,8 +61,7 @@ export function FeedReelStrip() {
         </Link>
       </div>
       {reels.length === 0 && (
-        <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-          ยังไม่มีรีล กดปุ่ม + เพื่ออัปโหลดรีลแรก
+<p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">          ยังไม่มีรีล กดปุ่ม + เพื่ออัปโหลดรีลแรก
         </p>
       )}
       <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
