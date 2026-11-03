@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Leaf, Loader2, Sprout, UserRoundCheck, Users } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -8,7 +8,7 @@ import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
 import { FeedReelStrip } from "@/components/FeedReelStrip";
-import { fetchPosts, fetchFollowingPosts } from "@/lib/queries";
+import { FEED_PAGE_SIZE, fetchPostsPage, fetchFollowingPostsPage } from "@/lib/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
@@ -44,27 +44,55 @@ function FeedPage() {
   const tab: FeedTab = userId ? selectedTab : "all";
 
   const {
-    data: posts = [],
+    data,
     isLoading,
     isError,
     refetch,
-  } = useQuery({
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteQuery({
     // ใส่ userId ในคีย์ทั้งสองแท็บ เพราะ RLS ทำให้ผลลัพธ์ต่างกันตามผู้ใช้
     // (ไม่งั้นแคชของคนที่ยังไม่ล็อกอินจะค้างอยู่หลังล็อกอิน)
     queryKey:
       tab === "following"
         ? ["posts", "following", userId]
         : ["posts", "post", userId ?? "anon"],
-    queryFn: async () => {
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
       if (tab === "following") {
         if (!userId) return [];
-        return fetchFollowingPosts(userId);
+        return fetchFollowingPostsPage(userId, pageParam);
       }
-      return fetchPosts("post");
+      return fetchPostsPage(pageParam);
     },
+    // โหลดต่อด้วย created_at ของโพสต์สุดท้าย; ถ้าหน้าล่าสุดได้ไม่ครบ 5 = หมดแล้ว
+    getNextPageParam: (lastPage) =>
+      lastPage.length === FEED_PAGE_SIZE ? lastPage[lastPage.length - 1].created_at : undefined,
     enabled: tab === "all" || !!userId,
     retry: 1,
   });
+
+  const posts = useMemo(() => {
+    const seen = new Set<string>();
+    return (data?.pages.flat() ?? []).filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+  }, [data]);
+
+  // เลื่อนใกล้ท้ายรายการ (ล่วงหน้า ~400px) แล้วโหลดโพสต์ชุดถัดไปอีก 5
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) void fetchNextPage();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, posts.length]);
 
   return (
     <AppShell>
@@ -126,7 +154,7 @@ function FeedPage() {
             กำลังโหลดโพสต์...
           </p>
         )}
-        {isError && (
+        {isError && !data && (
           <div
             role="alert"
             className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-destructive/40 p-10 text-center text-destructive"
@@ -161,6 +189,29 @@ function FeedPage() {
             <PostCard key={p.id} post={p} />
           ))}
         </div>
+
+        {/* ตัวจับการเลื่อน + สถานะโหลดเพิ่ม */}
+        <div ref={sentinelRef} aria-hidden className="h-px" />
+        {isFetchingNextPage && (
+          <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            กำลังโหลดโพสต์เพิ่ม...
+          </p>
+        )}
+        {isFetchNextPageError && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => void fetchNextPage()}
+              className="press rounded-lg border border-border px-4 py-1.5 text-sm hover:bg-secondary"
+            >
+              โหลดเพิ่มไม่สำเร็จ ลองอีกครั้ง
+            </button>
+          </div>
+        )}
+        {!hasNextPage && !isLoading && posts.length > 0 && (
+          <p className="text-center text-xs text-muted-foreground">ดูครบทุกโพสต์แล้ว</p>
+        )}
       </div>
     </AppShell>
   );
