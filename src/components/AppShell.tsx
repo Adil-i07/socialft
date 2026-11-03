@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -67,6 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, profile } = useAuth();
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
 
@@ -88,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const isActive = (to: string) => {
-    if (to === "/") return pathname === "/";
+    if (to === "/") return pathname === "/" || pathname.startsWith("/reels");
     // กลุ่มและเพจรวมอยู่ใน "ชุมชนของฉัน"
     if (to === "/my-communities") {
       return (
@@ -100,13 +101,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     return pathname.startsWith(to);
   };
 
+  const isReelsPage = pathname.startsWith("/reels");
+
+  // ฟังก์ชันสลับระหว่างหน้าฟีดหลักและหน้ารีลสั้น
+  const handleFeedToggle = () => {
+    if (isReelsPage) {
+      void navigate({ to: "/" });
+    } else {
+      void navigate({ to: "/" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      {/* ปรับแก้ให้ขอบบนโค้งสุดด้วย rounded-full */}
+      {/* ขอบบนโค้งสุดด้วย rounded-full */}
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
+        <div
+          className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
             communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
-          }`}>
+          }`}
+        >
           {searchOpen ? (
             <>
               <button
@@ -122,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </>
           ) : (
             <>
-              {/* ย้ายปุ่ม "กลับ ซ่อนกลุ่มและเพจ" มาแทนที่ตำแหน่งปุ่มค้นหาเดิม เมื่ออยู่ใน communityOpen */}
+              {/* ปุ่มสลับกลับจากหน้าชุมชน */}
               {communityOpen ? (
                 <button
                   type="button"
@@ -176,20 +190,43 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </>
                 ) : (
                   <>
-                    {NAV.map((item) =>
-                      item.to === "/my-communities" ? (
-                        <button
-                          key={item.to}
-                          type="button"
-                          aria-label={item.label}
-                          aria-expanded={false}
-                          title={item.label}
-                          onClick={() => setCommunityOpen(true)}
-                          className={tabClass(isActive(item.to))}
-                        >
-                          <item.icon className="size-5" aria-hidden />
-                        </button>
-                      ) : (
+                    {NAV.map((item) => {
+                      if (item.to === "/") {
+                        // สลับไอคอนระหว่าง Home และ Clapperboard เมื่ออยู่ในหน้ารีลสั้น
+                        const IconComponent = isReelsPage ? Clapperboard : Home;
+                        const labelText = isReelsPage ? "รีลสั้น (กดเพื่อกลับหน้าฟีดหลัก)" : "หน้าฟีดหลัก";
+
+                        return (
+                          <button
+                            key={item.to}
+                            type="button"
+                            aria-label={labelText}
+                            title={labelText}
+                            onClick={handleFeedToggle}
+                            className={tabClass(isActive(item.to))}
+                          >
+                            <IconComponent className="size-5" aria-hidden />
+                          </button>
+                        );
+                      }
+
+                      if (item.to === "/my-communities") {
+                        return (
+                          <button
+                            key={item.to}
+                            type="button"
+                            aria-label={item.label}
+                            aria-expanded={false}
+                            title={item.label}
+                            onClick={() => setCommunityOpen(true)}
+                            className={tabClass(isActive(item.to))}
+                          >
+                            <item.icon className="size-5" aria-hidden />
+                          </button>
+                        );
+                      }
+
+                      return (
                         <Link
                           key={item.to}
                           to={item.to}
@@ -199,8 +236,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                         >
                           <item.icon className="size-5" aria-hidden />
                         </Link>
-                      ),
-                    )}
+                      );
+                    })}
                     {profile?.username && (
                       <Link
                         to="/profile/$username"
@@ -217,68 +254,68 @@ export function AppShell({ children }: { children: ReactNode }) {
               </nav>
 
               <div className="flex shrink-0 items-center gap-0.5">
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="การแจ้งเตือน"
-                  className="press relative rounded-lg px-3 py-2 text-muted-foreground hover:bg-secondary/80"
-                >
-                  <Bell className="size-5" />
-                  {unread > 0 && (
-                    <span
-                      key={unread}
-                      className="animate-pop absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground"
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="การแจ้งเตือน"
+                      className="press relative rounded-lg px-3 py-2 text-muted-foreground hover:bg-secondary/80"
                     >
-                      {unread}
-                    </span>
-                  )}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 rounded-xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
-                <div className="flex items-center justify-between border-b border-border px-3 py-2">
-                  <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
-                  <button
-                    type="button"
-                    onClick={() => void markAllRead()}
-                    className="text-xs text-primary-deep hover:underline"
-                  >
-                    อ่านทั้งหมด
-                  </button>
-                </div>
-                <div className="stagger-children max-h-80 overflow-y-auto">
-                  {!session && (
-                    <p className="p-4 text-sm text-muted-foreground">
-                      เข้าสู่ระบบเพื่อดูการแจ้งเตือน
-                    </p>
-                  )}
-                  {session && notifications.length === 0 && (
-                    <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน</p>
-                  )}
-                  {notifications.slice(0, 12).map((n) => (
-                    <div
-                      key={n.id}
-                      className={`border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
-                        n.is_read ? "" : "bg-secondary/60"
-                      }`}
-                    >
-                      <span className="mr-1" aria-hidden>
-                        {n.type === "like" ? <Heart className="size-4" /> : n.type === "comment" ? <MessageCircle className="size-4" /> : <Bell className="size-4" />}
-                      </span>
-                      {n.message}
-                      <div className="text-xs text-muted-foreground">
-                        {new Date(n.created_at).toLocaleString("th-TH")}
-                      </div>
+                      <Bell className="size-5" />
+                      {unread > 0 && (
+                        <span
+                          key={unread}
+                          className="animate-pop absolute -right-0.5 -top-0.5 rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground"
+                        >
+                          {unread}
+                        </span>
+                      )}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-80 rounded-xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
+                    <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                      <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
+                      <button
+                        type="button"
+                        onClick={() => void markAllRead()}
+                        className="text-xs text-primary-deep hover:underline"
+                      >
+                        อ่านทั้งหมด
+                      </button>
                     </div>
-                  ))}
-                </div>
-                <div className="border-t border-border p-2">
-                  <Link to="/notifications" className="block text-center text-sm text-primary-deep hover:underline">
-                    ดูทั้งหมด →
-                  </Link>
-                </div>
-              </PopoverContent>
-            </Popover>
+                    <div className="stagger-children max-h-80 overflow-y-auto">
+                      {!session && (
+                        <p className="p-4 text-sm text-muted-foreground">
+                          เข้าสู่ระบบเพื่อดูการแจ้งเตือน
+                        </p>
+                      )}
+                      {session && notifications.length === 0 && (
+                        <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน</p>
+                      )}
+                      {notifications.slice(0, 12).map((n) => (
+                        <div
+                          key={n.id}
+                          className={`border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
+                            n.is_read ? "" : "bg-secondary/60"
+                          }`}
+                        >
+                          <span className="mr-1" aria-hidden>
+                            {n.type === "like" ? <Heart className="size-4" /> : n.type === "comment" ? <MessageCircle className="size-4" /> : <Bell className="size-4" />}
+                          </span>
+                          {n.message}
+                          <div className="text-xs text-muted-foreground">
+                            {new Date(n.created_at).toLocaleString("th-TH")}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-t border-border p-2">
+                      <Link to="/notifications" className="block text-center text-sm text-primary-deep hover:underline">
+                        ดูทั้งหมด →
+                      </Link>
+                    </div>
+                  </PopoverContent>
+                </Popover>
 
                 {session ? (
                   <Link
