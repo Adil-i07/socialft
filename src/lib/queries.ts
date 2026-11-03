@@ -11,18 +11,20 @@ export type PostRow = {
   media_type: string | null;
   embed_html: string | null;
   page_id: string | null;
+  ect_party_id: string | null;
   group_id: string | null;
   visibility: string;
   created_at: string;
   author: { id: string; username: string; avatar_url: string | null } | null;
   page: { id: string; name: string; slug: string } | null;
+  ect_party: { id: string; name: string; slug: string } | null;
   group: { id: string; name: string; slug: string } | null;
   likes: { user_id: string }[];
   comments: { id: string }[];
 };
 
 const POST_SELECT =
-  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url), page:pages!posts_page_id_fkey(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
+  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url), page:pages!posts_page_id_fkey(id,name,slug), ect_party:ect_parties(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
 
 export async function fetchPosts(kind: "post" | "encyclopedia" = "post") {
   const { data, error } = await supabase
@@ -731,9 +733,9 @@ export function htmlToExcerpt(html: string, max = 240) {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/* ═════════════ เพจหาเสียงพรรค (ECT) ผู้ว่าฯ/สก. นครราชธานี ═════════════ */
+/* ═════════════ เพจหาเสียงพรรค (ECT) ระดับประเทศ ประเทศฝาแตก ═════════════ */
 
-export type EctContest = "governor" | "pao";
+export type EctContest = "governor" | "pao" | "mp" | "pm";
 export type EctCandidate = { name: string; contest: EctContest };
 export type EctPolicy = { title: string; detail: string };
 
@@ -774,7 +776,7 @@ function cleanEctInput(input: EctPartyInput) {
     candidates: input.candidates
       .map((c) => ({
         name: c.name.trim().slice(0, 100),
-        contest: c.contest === "pao" ? ("pao" as const) : ("governor" as const),
+        contest: (["governor", "pao", "mp", "pm"] as const).includes(c.contest) ? c.contest : ("governor" as const),
       }))
       .filter((c) => c.name)
       .slice(0, ECT_LIMITS.candidates),
@@ -814,7 +816,7 @@ export async function fetchEctPartyBySlug(slug: string) {
 export async function createEctParty(userId: string, input: EctPartyInput) {
   const { data, error } = await db
     .from("ect_parties")
-    .insert({ owner_id: userId, ...cleanEctInput(input) })
+    .insert({ owner_id: userId, province: "ประเทศฝาแตก", ...cleanEctInput(input) })
     .select("*")
     .single();
   if (error) throw error;
@@ -848,4 +850,28 @@ export async function uploadCampaignImage(userId: string, file: File) {
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) throw error;
   return supabase.storage.from("ect-campaign").getPublicUrl(path).data.publicUrl;
+}
+
+/** เพจพรรคของฉัน ใช้เป็นตัวเลือก "โพสต์ในนามเพจพรรค" ตอนเขียนโพสต์ */
+export async function fetchMyEctParties(userId: string) {
+  const { data, error } = await db
+    .from("ect_parties")
+    .select("id,name,slug")
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as { id: string; name: string; slug: string }[];
+}
+
+/** โพสต์สาธารณะที่โพสต์ในนามเพจพรรคนี้ */
+export async function fetchPostsByEctParty(partyId: string) {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("ect_party_id", partyId)
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
 }
