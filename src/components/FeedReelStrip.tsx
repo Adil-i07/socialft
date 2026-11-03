@@ -24,7 +24,7 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
     <Link
       to="/reels"
       search={{ r: id }}
-      className="press relative block h-52 w-32 shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-secondary"
+      className="press relative block h-52 w-32 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-secondary"
     >
       {src && (
         <video
@@ -55,13 +55,13 @@ export function FeedReelStrip() {
         </h2>
         <Link
           to="/reels"
-          className="press inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-[var(--shadow-card)]"
+          className="press inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-[var(--shadow-card)]"
         >
           <Play className="size-3.5" aria-hidden /> ไปหน้ารีล
         </Link>
       </div>
       {reels.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
           ยังไม่มีรีล กดปุ่ม + เพื่ออัปโหลดรีลแรก
         </p>
       )}

@@ -23,7 +23,7 @@ export function ComposerDialog({ trigger }: { trigger?: ReactNode }) {
       description="เขียนข้อความ แนบภาพ/วิดีโอ ใส่ HTML embed หรือบันทึกเข้าสารานุกรมเสรี"
       trigger={
         trigger ?? (
-          <Button className="press w-full justify-start gap-2 rounded-2xl py-6 text-base shadow-[var(--shadow-card)]">
+          <Button className="press w-full justify-start gap-2 rounded-xl py-6 text-base shadow-[var(--shadow-card)]">
             <Pencil className="size-4" /> วันนี้อยากเล่าอะไร?
           </Button>
         )
