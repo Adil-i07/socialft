@@ -98,9 +98,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ย้อนกลับ"
                 title="ย้อนกลับ"
                 onClick={() => setSearchOpen(false)}
-                className="press shrink-0 animate-scale-in rounded-full px-2 py-2 hover:bg-secondary"
+                className="press flex shrink-0 animate-scale-in items-center justify-center rounded-full bg-secondary px-4 py-2.5 hover:bg-secondary/70"
               >
-                <ChevronLeft className="size-5" />
+                <ChevronLeft className="size-7" strokeWidth={2.5} />
               </button>
               <SearchBox className="min-w-0 w-full max-w-sm animate-scale-in" autoFocus />
             </>
@@ -118,10 +118,21 @@ export function AppShell({ children }: { children: ReactNode }) {
 
               <nav
                 aria-label="เมนูหลัก"
-                className="flex min-w-0 flex-1 justify-evenly gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className={`flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                  communityOpen ? "items-center justify-start gap-1" : "justify-evenly gap-0.5"
+                }`}
               >
                 {communityOpen ? (
                   <>
+                    <button
+                      type="button"
+                      aria-label="กลับ ซ่อนกลุ่มและเพจ"
+                      title="กลับ"
+                      onClick={() => setCommunityOpen(false)}
+                      className="press flex shrink-0 animate-scale-in items-center justify-center rounded-full bg-secondary px-4 py-2.5 hover:bg-secondary/70"
+                    >
+                      <ChevronLeft className="size-7" strokeWidth={2.5} aria-hidden />
+                    </button>
                     {COMMUNITY_NAV.map((item) => (
                       <Link
                         key={item.to}
@@ -133,15 +144,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <item.icon className="size-5" aria-hidden />
                       </Link>
                     ))}
-                    <button
-                      type="button"
-                      aria-label="ซ่อนกลุ่มและเพจ"
-                      title="ซ่อนกลุ่มและเพจ"
-                      onClick={() => setCommunityOpen(false)}
-                      className={`${tabClass(false)} animate-scale-in`}
-                    >
-                      <X className="size-5" aria-hidden />
-                    </button>
                   </>
                 ) : (
                   <>
