@@ -8,14 +8,14 @@ import { AppShell } from "@/components/AppShell";
 import { EctPartyForm } from "@/components/EctPartyForm";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { ECT_CONTEST_LABEL, ECT_PROVINCE } from "@/lib/ect";
+import { ECT_BALLOT_COLOR, ECT_CONTESTS, ECT_CONTEST_LABEL, ECT_COUNTRY } from "@/lib/ect";
 import { deleteEctParty, errorMessage, fetchEctPartyBySlug } from "@/lib/queries";
 
 export const Route = createFileRoute("/pages/ect/$slug")({
   head: () => ({
     meta: [
       { title: "เพจหาเสียงพรรค — Fā Taek Social" },
-      { name: "description", content: "นโยบาย รูปหาเสียง และรายชื่อผู้สมัคร ผู้ว่าฯ/สก. นครราชธานี" },
+      { name: "description", content: "นโยบาย รูปหาเสียง และรายชื่อผู้สมัคร ระดับประเทศ ประเทศฝาแตก" },
     ],
   }),
   component: EctPartyPage,
@@ -69,8 +69,6 @@ function EctPartyPage() {
     );
   }
 
-  const governor = party.candidates.filter((c) => c.contest === "governor");
-  const pao = party.candidates.filter((c) => c.contest === "pao");
   const [hero, ...gallery] = party.campaign_images;
 
   if (editing && profile) {
@@ -98,7 +96,7 @@ function EctPartyPage() {
       <div className="space-y-5">
         <Link to="/pages/ect" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
           <ArrowLeft className="size-4" aria-hidden />
-          เลือกตั้ง ผู้ว่าฯ/สก. {ECT_PROVINCE}
+          เลือกตั้ง {ECT_COUNTRY}
         </Link>
 
         <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
@@ -116,7 +114,7 @@ function EctPartyPage() {
             </h1>
             {party.slogan && <p className="text-lg font-medium">{party.slogan}</p>}
             <p className="text-xs text-muted-foreground">
-              ลงสมัครเลือกตั้ง {ECT_PROVINCE} · /pages/ect/{party.slug}
+              ลงสมัครเลือกตั้ง {ECT_COUNTRY} · /pages/ect/{party.slug}
             </p>
             {isOwner && (
               <div className="flex gap-2 pt-2">
@@ -140,25 +138,27 @@ function EctPartyPage() {
             ผู้สมัครของพรรค
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {([
-              ["governor", governor],
-              ["pao", pao],
-            ] as const).map(([contest, list]) => (
-              <div key={contest} className="rounded-2xl border border-border p-3">
-                <p className="text-sm font-semibold">
-                  สมัคร {ECT_CONTEST_LABEL[contest]} {ECT_PROVINCE}
-                </p>
-                {list.length ? (
-                  <ul className="mt-1 list-inside list-disc text-sm">
-                    {list.map((c, i) => (
-                      <li key={i}>{c.name}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-sm text-muted-foreground">—</p>
-                )}
-              </div>
-            ))}
+            {ECT_CONTESTS.map((contest) => {
+              const list = party.candidates.filter((c) => c.contest === contest);
+              return (
+                <div key={contest} className={`rounded-2xl border-2 p-3 ${ECT_BALLOT_COLOR[contest].border}`}>
+                  <p className="flex items-center gap-2 text-sm font-semibold">
+                    <span className={`inline-block size-3 rounded-full ${ECT_BALLOT_COLOR[contest].dot}`} aria-hidden />
+                    สมัคร {ECT_CONTEST_LABEL[contest]}
+                    <span className="text-xs font-normal text-muted-foreground">บัตร{ECT_BALLOT_COLOR[contest].name}</span>
+                  </p>
+                  {list.length ? (
+                    <ul className="mt-1 list-inside list-disc text-sm">
+                      {list.map((c, i) => (
+                        <li key={i}>{c.name}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted-foreground">—</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 

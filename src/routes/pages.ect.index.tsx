@@ -12,7 +12,9 @@ import {
   ECT_LINE_OPENCHAT_NAME,
   ECT_LINE_OPENCHAT_URL,
   ECT_PHASE_LABEL,
-  ECT_PROVINCE,
+  ECT_COUNTRY,
+  ECT_BALLOT_COLOR,
+  ECT_CONTESTS,
   ECT_SCHEDULE,
   ECT_CONTEST_LABEL,
   getEctPhase,
@@ -22,12 +24,12 @@ import { fetchEctParties } from "@/lib/queries";
 export const Route = createFileRoute("/pages/ect/")({
   head: () => ({
     meta: [
-      { title: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี — Fā Taek Social" },
+      { title: "เลือกตั้งทั่วไป ประเทศฝาแตก — Fā Taek Social" },
       {
         name: "description",
-        content: "กำหนดการรับสมัคร (2–4 พ.ย. 2026) และวันเลือกตั้ง (5 พ.ย. 2026) ผู้ว่าฯ/สก. นครราชธานี พร้อมเพจหาเสียงของพรรค",
+        content: "วันเลือกตั้งทั่วไประดับประเทศ 6 พ.ย. 2026 (วันเดียว) ผู้ว่าฯ สก. สส. นายก ประเทศฝาแตก พร้อมเพจหาเสียงของพรรค",
       },
-      { property: "og:title", content: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี — Fā Taek Social" },
+      { property: "og:title", content: "เลือกตั้งทั่วไป ประเทศฝาแตก — Fā Taek Social" },
       { property: "og:type", content: "website" },
     ],
   }),
@@ -60,7 +62,7 @@ function EctPage() {
 
         <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
           <Vote className="size-7" aria-hidden />
-          เลือกตั้ง ผู้ว่าฯ/สก. {ECT_PROVINCE}
+          เลือกตั้งทั่วไป {ECT_COUNTRY}
         </h1>
 
         {/* ประกาศกำหนดการ */}
@@ -90,9 +92,23 @@ function EctPage() {
           </ol>
 
           <p className="text-xs text-muted-foreground">
-            เป็นประกาศของชุมชน Fā Taek Social สำหรับกิจกรรมเลือกตั้ง {ECT_CONTEST_LABEL.governor}/{ECT_CONTEST_LABEL.pao}{" "}
-            {ECT_PROVINCE} ไม่ใช่ประกาศทางการของคณะกรรมการการเลือกตั้ง
+            เป็นประกาศของชุมชน Fā Taek Social สำหรับกิจกรรมเลือกตั้ง {ECT_COUNTRY} ไม่ใช่ประกาศทางการของคณะกรรมการการเลือกตั้ง
           </p>
+
+          {/* สีบัตรเลือกตั้ง */}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">สีบัตรเลือกตั้ง</p>
+            <div className="flex flex-wrap gap-2">
+              {ECT_CONTESTS.map((k) => (
+                <span
+                  key={k}
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${ECT_BALLOT_COLOR[k].chip}`}
+                >
+                  {ECT_CONTEST_LABEL[k]} · บัตร{ECT_BALLOT_COLOR[k].name}
+                </span>
+              ))}
+            </div>
+          </div>
 
           {/* LINE OpenChat */}
           <div className="space-y-2 rounded-2xl bg-accent/60 p-4">
@@ -157,7 +173,7 @@ function EctPage() {
                   {p.slogan && <p className="text-sm text-muted-foreground">{p.slogan}</p>}
                   <div className="flex flex-wrap gap-1 pt-1">
                     {p.candidates.slice(0, 3).map((c, i) => (
-                      <span key={i} className="rounded-full bg-accent px-2.5 py-0.5 text-xs text-accent-foreground">
+                      <span key={i} className={`rounded-full px-2.5 py-0.5 text-xs ${ECT_BALLOT_COLOR[c.contest]?.chip ?? "bg-accent text-accent-foreground"}`}>
                         {ECT_CONTEST_LABEL[c.contest]} · {c.name}
                       </span>
                     ))}
