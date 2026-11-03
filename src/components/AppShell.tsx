@@ -50,14 +50,14 @@ const COMMUNITY_NAV = [
 ] as const;
 
 const labelTabClass = (active: boolean) =>
-  `press flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 py-1 transition-colors ${
+  `press flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 transition-colors ${
     active
       ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
       : "text-muted-foreground hover:bg-secondary"
   }`;
 
 const tabClass = (active: boolean) =>
-  `press flex shrink-0 items-center justify-center rounded-full px-3 py-2 transition-colors ${
+  `press flex shrink-0 items-center justify-center rounded-lg px-3 py-2 transition-colors ${
     active
       ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
       : "text-muted-foreground hover:bg-secondary"
@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
+        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-xl border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
             communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
           }`}>
           {searchOpen ? (
@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ย้อนกลับ"
                 title="ย้อนกลับ"
                 onClick={() => setSearchOpen(false)}
-                className="press flex shrink-0 animate-scale-in items-center justify-center rounded-full bg-secondary px-4 py-2.5 hover:bg-secondary/70"
+                className="press flex shrink-0 animate-scale-in items-center justify-center rounded-lg bg-secondary px-4 py-2.5 hover:bg-secondary/70"
               >
                 <ChevronLeft className="size-7" strokeWidth={2.5} />
               </button>
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="ค้นหา"
                 title="ค้นหา"
                 onClick={() => setSearchOpen(true)}
-                className="press shrink-0 rounded-full border border-border bg-secondary/60 px-3 py-2 hover:bg-secondary"
+                className="press shrink-0 rounded-lg border border-border bg-secondary/60 px-3 py-2 hover:bg-secondary"
               >
                 <Search className="size-5" />
               </button>
@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       aria-label="กลับ ซ่อนกลุ่มและเพจ"
                       title="กลับ"
                       onClick={() => setCommunityOpen(false)}
-                      className="press flex shrink-0 animate-scale-in items-center justify-center rounded-full bg-secondary px-4 py-2.5 hover:bg-secondary/70"
+                      className="press flex shrink-0 animate-scale-in items-center justify-center rounded-lg bg-secondary px-4 py-2.5 hover:bg-secondary/70"
                     >
                       <ChevronLeft className="size-7" strokeWidth={2.5} aria-hidden />
                     </button>
@@ -217,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="การแจ้งเตือน"
-                  className="press relative rounded-full px-3 py-2 text-muted-foreground hover:bg-secondary/80"
+                  className="press relative rounded-lg px-3 py-2 text-muted-foreground hover:bg-secondary/80"
                 >
                   <Bell className="size-5" />
                   {unread > 0 && (
@@ -230,7 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 rounded-3xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
+              <PopoverContent align="end" className="w-80 rounded-xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-border px-3 py-2">
                   <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
                   <button
@@ -286,7 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 ) : (
                   <Link to="/auth" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
-                    <Button size="sm" className="rounded-full">
+                    <Button size="sm" className="rounded-lg">
                       <LogIn className="size-4" /><span className="sr-only">เข้าสู่ระบบ</span>
                     </Button>
                   </Link>
@@ -299,14 +299,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
-          <nav className="stagger-children sticky top-24 space-y-1 rounded-2xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
+          <nav className="stagger-children sticky top-24 space-y-1 rounded-xl border border-sidebar-border bg-sidebar p-2 shadow-[var(--shadow-card)]">
             {SIDEBAR_NAV.map((item) => {
               const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
+                  className={`press group flex items-center gap-3 rounded-lg px-3 py-2 text-[1.05rem] ${
                     active
                       ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
                       : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
@@ -321,7 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/profile/$username"
                 params={{ username: profile.username }}
-                className={`press group flex items-center gap-3 rounded-xl px-3 py-2 text-[1.05rem] ${
+                className={`press group flex items-center gap-3 rounded-lg px-3 py-2 text-[1.05rem] ${
                   pathname.startsWith("/profile")
                     ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
                     : "hover:bg-sidebar-accent hover:translate-x-0.5 text-sidebar-foreground"
