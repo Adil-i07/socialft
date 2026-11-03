@@ -22,7 +22,7 @@ export type PostRow = {
 };
 
 const POST_SELECT =
-  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url), page:pages(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
+  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url), page:pages!posts_page_id_fkey(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
 
 export async function fetchPosts(kind: "post" | "encyclopedia" = "post") {
   const { data, error } = await supabase
