@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import {
   Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
-  Settings, User, UserRoundCheck, Users, X, ChevronLeft, Heart, MessageCircle,
+  Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
@@ -38,10 +38,23 @@ const SIDEBAR_NAV = [
 
 // ไอคอนย่อยที่กางออกจากปุ่ม "ชุมชนของฉัน" บนแถบบน
 const COMMUNITY_NAV = [
-  { to: "/groups", icon: Users, label: "กลุ่ม" },
-  { to: "/pages", icon: Megaphone, label: "เพจ" },
-  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน" },
+  { to: "/groups", icon: Users, label: "กลุ่ม", short: "กลุ่ม" },
+  { to: "/pages", icon: Megaphone, label: "เพจ", short: "เพจ" },
+  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน", short: "ชุมชนของฉัน" },
+  {
+    to: "/pages/ect",
+    icon: Vote,
+    label: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี",
+    short: "เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี",
+  },
 ] as const;
+
+const labelTabClass = (active: boolean) =>
+  `press flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 py-1 transition-colors ${
+    active
+      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+      : "text-muted-foreground hover:bg-secondary"
+  }`;
 
 const tabClass = (active: boolean) =>
   `press flex shrink-0 items-center justify-center rounded-full px-3 py-2 transition-colors ${
@@ -90,7 +103,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
-        <div className="mx-auto flex h-12 md:h-14 max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl">
+        <div className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
+            communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
+          }`}>
           {searchOpen ? (
             <>
               <button
@@ -133,17 +148,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                     >
                       <ChevronLeft className="size-7" strokeWidth={2.5} aria-hidden />
                     </button>
-                    {COMMUNITY_NAV.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        aria-label={item.label}
-                        title={item.label}
-                        className={`${tabClass(pathname.startsWith(item.to))} animate-scale-in`}
-                      >
-                        <item.icon className="size-5" aria-hidden />
-                      </Link>
-                    ))}
+                    {COMMUNITY_NAV.map((item) => {
+                      const active =
+                        item.to === "/pages"
+                          ? pathname.startsWith("/pages") && !pathname.startsWith("/pages/ect")
+                          : pathname.startsWith(item.to);
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          aria-label={item.label}
+                          title={item.label}
+                          className={`${labelTabClass(active)} animate-scale-in`}
+                        >
+                          <item.icon className="size-5" aria-hidden />
+                          <span className="max-w-[6.5rem] text-center text-[0.6rem] leading-[1.15]">
+                            {item.short}
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </>
                 ) : (
                   <>
