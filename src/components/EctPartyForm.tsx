@@ -5,7 +5,7 @@ import { ImagePlus, Plus, Trash2, Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ECT_CONTEST_LABEL, ECT_PROVINCE } from "@/lib/ect";
+import { ECT_BALLOT_COLOR, ECT_CONTESTS, ECT_CONTEST_LABEL, ECT_COUNTRY } from "@/lib/ect";
 import {
   ECT_LIMITS,
   createEctParty,
@@ -109,7 +109,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
     <div className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
       <h2 className="flex items-center gap-1.5 text-lg font-semibold">
         <Vote className="size-5" aria-hidden />
-        {initial ? "แก้ไขเพจพรรค" : "สร้างเพจพรรค"} · ผู้ว่าฯ/สก. {ECT_PROVINCE}
+        {initial ? "แก้ไขเพจพรรค" : "สร้างเพจพรรค"} · เลือกตั้ง {ECT_COUNTRY}
       </h2>
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -151,8 +151,11 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
               value={c.contest}
               onChange={(e) => setCandidate(i, { contest: e.target.value as EctCandidate["contest"] })}
             >
-              <option value="governor">สมัคร {ECT_CONTEST_LABEL.governor} {ECT_PROVINCE}</option>
-              <option value="pao">สมัคร {ECT_CONTEST_LABEL.pao} {ECT_PROVINCE}</option>
+              {ECT_CONTESTS.map((k) => (
+                <option key={k} value={k}>
+                  สมัคร {ECT_CONTEST_LABEL[k]} (บัตร{ECT_BALLOT_COLOR[k].name})
+                </option>
+              ))}
             </select>
             <Input
               placeholder="ชื่อ-นามสกุลผู้สมัคร"
