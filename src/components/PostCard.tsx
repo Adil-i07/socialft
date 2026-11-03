@@ -43,7 +43,7 @@ export function PostCard({ post }: { post: PostRow }) {
   });
 
   return (
-    <article className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
+    <article className="rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
       <header className="flex flex-wrap items-center gap-2">
         <UserAvatar value={post.author?.avatar_url} />
         <div className="min-w-0">
@@ -67,17 +67,17 @@ export function PostCard({ post }: { post: PostRow }) {
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {post.group && (
-            <span className="rounded-full bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
+            <span className="rounded-md bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
               <Users className="mr-1 inline size-3" /> กลุ่ม · {post.group.name}
             </span>
           )}
           {post.page && (
-            <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+            <span className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
               <Megaphone className="mr-1 inline size-3" /> เพจ · {post.page.name}
             </span>
           )}
           {post.kind === "encyclopedia" && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+            <span className="rounded-md bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
               <BookOpen className="mr-1 inline size-3" /> สารานุกรมเสรี
             </span>
           )}

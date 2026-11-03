@@ -107,7 +107,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
         trigger ?? (
           <Button
             variant="secondary"
-            className="press w-full justify-start gap-2 rounded-2xl py-6 text-base shadow-[var(--shadow-card)]"
+            className="press w-full justify-start gap-2 rounded-xl py-6 text-base shadow-[var(--shadow-card)]"
           >
             <Clapperboard className="size-4" /> อัปโหลดรีล
           </Button>
@@ -135,7 +135,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
           />
 
           {previewUrl ? (
-            <div className="relative mx-auto w-full max-w-[16rem] overflow-hidden rounded-2xl border border-border bg-foreground/90 animate-scale-in">
+            <div className="relative mx-auto w-full max-w-[16rem] overflow-hidden rounded-xl border border-border bg-foreground/90 animate-scale-in">
               <video
                 src={previewUrl}
                 className="max-h-[45vh] w-full object-contain"
@@ -152,7 +152,7 @@ export function ReelUploader({ trigger }: { trigger?: ReactNode }) {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="press flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border text-muted-foreground hover:bg-secondary/60"
+              className="press flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border text-muted-foreground hover:bg-secondary/60"
             >
               <FileVideo className="size-8" />
               แตะเพื่อเลือกวิดีโอจากเครื่อง
