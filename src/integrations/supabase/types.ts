@@ -178,6 +178,56 @@ export type Database = {
           },
         ]
       }
+      ect_parties: {
+        Row: {
+          campaign_images: string[]
+          candidates: Json
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          platform: Json
+          province: string
+          slogan: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          campaign_images?: string[]
+          candidates?: Json
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          platform?: Json
+          province?: string
+          slogan?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          campaign_images?: string[]
+          candidates?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          platform?: Json
+          province?: string
+          slogan?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ect_parties_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -465,6 +515,39 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_mentions: {
+        Row: {
+          created_at: string
+          page_id: string
+          post_id: string
+        }
+        Insert: {
+          created_at?: string
+          page_id: string
+          post_id: string
+        }
+        Update: {
+          created_at?: string
+          page_id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_mentions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_mentions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
             referencedColumns: ["id"]
           },
         ]
