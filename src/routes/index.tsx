@@ -37,18 +37,33 @@ type FeedTab = "all" | "following";
 
 function FeedPage() {
   const { session } = useAuth();
-  const [tab, setTab] = useState<FeedTab>("all");
+  const [selectedTab, setTab] = useState<FeedTab>("all");
+  const userId = session?.user.id;
+  // ถ้าไม่ได้ล็อกอิน (หรือเพิ่งออกจากระบบ) บังคับกลับไปแท็บ "ทั้งหมด"
+  // กันค้างที่แท็บ "กำลังติดตาม" ทั้งที่ปุ่มสลับแท็บถูกซ่อนไปแล้ว
+  const tab: FeedTab = userId ? selectedTab : "all";
 
-  const { data: posts = [], isLoading } = useQuery({
+  const {
+    data: posts = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    // ใส่ userId ในคีย์ทั้งสองแท็บ เพราะ RLS ทำให้ผลลัพธ์ต่างกันตามผู้ใช้
+    // (ไม่งั้นแคชของคนที่ยังไม่ล็อกอินจะค้างอยู่หลังล็อกอิน)
     queryKey:
       tab === "following"
-        ? ["posts", "following", session?.user.id]
-        : ["posts", "post"],
-    queryFn: () =>
-      tab === "following"
-        ? fetchFollowingPosts(session!.user.id)
-        : fetchPosts("post"),
-    enabled: tab === "all" || !!session,
+        ? ["posts", "following", userId]
+        : ["posts", "post", userId ?? "anon"],
+    queryFn: async () => {
+      if (tab === "following") {
+        if (!userId) return [];
+        return fetchFollowingPosts(userId);
+      }
+      return fetchPosts("post");
+    },
+    enabled: tab === "all" || !!userId,
+    retry: 1,
   });
 
   return (
@@ -111,7 +126,22 @@ function FeedPage() {
             กำลังโหลดโพสต์...
           </p>
         )}
-        {!isLoading && posts.length === 0 && (
+        {isError && (
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-destructive/40 p-10 text-center text-destructive"
+          >
+            โหลดโพสต์ไม่สำเร็จ
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="press rounded-full border border-border px-4 py-1.5 text-sm text-foreground hover:bg-secondary"
+            >
+              ลองอีกครั้ง
+            </button>
+          </div>
+        )}
+        {!isLoading && !isError && posts.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             {tab === "following" ? (
