@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import {
   Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
-  Settings, User, UserRoundCheck, Users, X, Heart, MessageCircle,
+  Settings, User, UserRoundCheck, Users, X, ChevronLeft, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
@@ -36,6 +36,13 @@ const SIDEBAR_NAV = [
   { to: "/settings", icon: Settings, label: "ตั้งค่าบัญชี" },
 ] as const;
 
+// ไอคอนย่อยที่กางออกจากปุ่ม "ชุมชนของฉัน" บนแถบบน
+const COMMUNITY_NAV = [
+  { to: "/groups", icon: Users, label: "กลุ่ม" },
+  { to: "/pages", icon: Megaphone, label: "เพจ" },
+  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน" },
+] as const;
+
 const tabClass = (active: boolean) =>
   `press flex shrink-0 items-center justify-center rounded-full px-3 py-2 transition-colors ${
     active
@@ -48,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
 
   useRealtime(profile?.id);
   useSwipeNav();
@@ -85,16 +93,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-12 md:h-14 max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-2 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl">
           {searchOpen ? (
             <>
-              <SearchBox className="min-w-0 w-full flex-1 animate-scale-in" autoFocus />
               <button
                 type="button"
-                aria-label="ปิดการค้นหา"
-                title="ปิดการค้นหา"
+                aria-label="ย้อนกลับ"
+                title="ย้อนกลับ"
                 onClick={() => setSearchOpen(false)}
                 className="press shrink-0 animate-scale-in rounded-full px-2 py-2 hover:bg-secondary"
               >
-                <X className="size-5" />
+                <ChevronLeft className="size-5" />
               </button>
+              <SearchBox className="min-w-0 w-full max-w-sm animate-scale-in" autoFocus />
             </>
           ) : (
             <>
@@ -112,27 +120,68 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="เมนูหลัก"
                 className="flex min-w-0 flex-1 justify-evenly gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                {NAV.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    aria-label={item.label}
-                    title={item.label}
-                    className={tabClass(isActive(item.to))}
-                  >
-                    <item.icon className="size-5" aria-hidden />
-                  </Link>
-                ))}
-                {profile?.username && (
-                  <Link
-                    to="/profile/$username"
-                    params={{ username: profile.username }}
-                    aria-label="โปรไฟล์ของฉัน"
-                    title="โปรไฟล์ของฉัน"
-                    className={tabClass(pathname.startsWith("/profile"))}
-                  >
-                    <User className="size-5" aria-hidden />
-                  </Link>
+                {communityOpen ? (
+                  <>
+                    {COMMUNITY_NAV.map((item) => (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        aria-label={item.label}
+                        title={item.label}
+                        className={`${tabClass(pathname.startsWith(item.to))} animate-scale-in`}
+                      >
+                        <item.icon className="size-5" aria-hidden />
+                      </Link>
+                    ))}
+                    <button
+                      type="button"
+                      aria-label="ซ่อนกลุ่มและเพจ"
+                      title="ซ่อนกลุ่มและเพจ"
+                      onClick={() => setCommunityOpen(false)}
+                      className={`${tabClass(false)} animate-scale-in`}
+                    >
+                      <X className="size-5" aria-hidden />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {NAV.map((item) =>
+                      item.to === "/my-communities" ? (
+                        <button
+                          key={item.to}
+                          type="button"
+                          aria-label={item.label}
+                          aria-expanded={false}
+                          title={item.label}
+                          onClick={() => setCommunityOpen(true)}
+                          className={tabClass(isActive(item.to))}
+                        >
+                          <item.icon className="size-5" aria-hidden />
+                        </button>
+                      ) : (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          aria-label={item.label}
+                          title={item.label}
+                          className={tabClass(isActive(item.to))}
+                        >
+                          <item.icon className="size-5" aria-hidden />
+                        </Link>
+                      ),
+                    )}
+                    {profile?.username && (
+                      <Link
+                        to="/profile/$username"
+                        params={{ username: profile.username }}
+                        aria-label="โปรไฟล์ของฉัน"
+                        title="โปรไฟล์ของฉัน"
+                        className={tabClass(pathname.startsWith("/profile"))}
+                      >
+                        <User className="size-5" aria-hidden />
+                      </Link>
+                    )}
+                  </>
                 )}
               </nav>
 
