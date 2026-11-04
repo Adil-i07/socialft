@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, AtSign, Megaphone, Sprout, Tag } from "lucide-react";
+import { ArrowLeft, Megaphone, Newspaper, Sprout, Tag } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   errorMessage,
   fetchPageBySlug,
-  fetchPostsMentioningPage,
+  fetchPostsByPageId,
   htmlToExcerpt,
   isUniqueViolation,
   normalizeSlug,
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/pages/$slug")({
   head: () => ({
     meta: [
       { title: "เพจ — Fā Taek Social" },
-      { name: "description", content: "หน้าเพจบน Fā Taek Social และโพสต์ที่กล่าวถึงเพจนี้" },
+      { name: "description", content: "หน้าเพจบน Fā Taek Social และโพสต์ของเพจนี้" },
     ],
   }),
   component: PageDetail,
@@ -42,12 +42,12 @@ function PageDetail() {
   const page = pageQ.data;
   const isOwner = !!profile && !!page && profile.id === page.owner_id;
 
-  const mentionsQ = useQuery({
-    queryKey: ["page-mentions", page?.id],
-    queryFn: () => fetchPostsMentioningPage(page!.id),
+  const postsQ = useQuery({
+    queryKey: ["page-posts", page?.id],
+    queryFn: () => fetchPostsByPageId(page!.id),
     enabled: !!page,
   });
-  const posts = mentionsQ.data ?? [];
+  const posts = postsQ.data ?? [];
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["page", slug] });
@@ -65,7 +65,7 @@ function PageDetail() {
       toast.success("เปลี่ยน slug แล้ว");
       setNewSlug("");
       void qc.invalidateQueries({ queryKey: ["pages"] });
-      void qc.invalidateQueries({ queryKey: ["page-mentions"] });
+      void qc.invalidateQueries({ queryKey: ["page-posts"] });
       void navigate({ to: "/pages/$slug", params: { slug: next }, replace: true });
     } catch (e) {
       toast.error(isUniqueViolation(e) ? "slug นี้ถูกใช้แล้ว กรุณาเปลี่ยน" : errorMessage(e));
@@ -150,7 +150,7 @@ function PageDetail() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  เมื่อเปลี่ยน slug ลิงก์เดิมจะใช้ไม่ได้อีก แต่โพสต์ที่เคยกล่าวถึงเพจนี้ยังคงอยู่ (ระบบผูกกับ page_id)
+                  เมื่อเปลี่ยน slug ลิงก์เดิมจะใช้ไม่ได้อีก แต่โพสต์ของเพจยังอยู่ครบ (ผูกกับ page_id)
                 </p>
               </div>
             </div>
@@ -159,14 +159,11 @@ function PageDetail() {
 
         <section className="space-y-3">
           <h2 className="flex items-center gap-1.5 font-semibold">
-            <AtSign className="size-4" aria-hidden />
-            โพสต์ที่กล่าวถึงเพจนี้
+            <Newspaper className="size-4" aria-hidden />
+            โพสต์ของเพจนี้
           </h2>
-          <p className="text-xs text-muted-foreground">
-            พิมพ์ @{page.slug} ในเนื้อหาโพสต์เพื่อ mention เพจนี้ เจ้าของเพจจะได้รับการแจ้งเตือน
-          </p>
 
-          {mentionsQ.isLoading && <p className="text-sm text-muted-foreground">กำลังโหลดโพสต์…</p>}
+          {postsQ.isLoading && <p className="text-sm text-muted-foreground">กำลังโหลดโพสต์…</p>}
 
           {posts.map((post) => (
             <article
@@ -185,9 +182,9 @@ function PageDetail() {
             </article>
           ))}
 
-          {!mentionsQ.isLoading && posts.length === 0 && (
+          {!postsQ.isLoading && posts.length === 0 && (
             <div className="rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              ยังไม่มีโพสต์ที่กล่าวถึงเพจนี้
+              ยังไม่มีโพสต์ในเพจนี้
             </div>
           )}
         </section>
