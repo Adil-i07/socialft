@@ -418,6 +418,15 @@ export async function fetchFollows(userId: string) {
   return (data ?? []) as unknown as FollowRow[];
 }
 
+/** จำนวนผู้ติดตาม/กำลังติดตามของโปรไฟล์ใดๆ (ผ่าน RPC เพื่อไม่ต้องอ่านตาราง follows ของคนอื่น) */
+export async function fetchFollowCounts(userId: string) {
+  const { data, error } = await supabase
+    .rpc("follow_counts", { _profile_id: userId })
+    .single();
+  if (error) throw error;
+  return data as unknown as { followers: number; following: number };
+}
+
 export async function fetchFollowStatus(followerId: string, followeeId: string) {
   const { data, error } = await supabase
     .from("follows")
