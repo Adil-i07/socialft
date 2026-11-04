@@ -68,8 +68,10 @@ function FeedPage() {
       return fetchPostsPage(pageParam);
     },
     // โหลดต่อด้วย created_at ของโพสต์สุดท้าย; ถ้าหน้าล่าสุดได้ไม่ครบ 5 = หมดแล้ว
-    getNextPageParam: (lastPage) =>
-      lastPage.length === FEED_PAGE_SIZE ? lastPage[lastPage.length - 1].created_at : undefined,
+    getNextPageParam: (lastPage) => {
+      const last = lastPage[lastPage.length - 1];
+      return lastPage.length === FEED_PAGE_SIZE && last ? last.created_at : undefined;
+    },
     enabled: tab === "all" || !!userId,
     retry: 1,
   });
@@ -86,7 +88,7 @@ function FeedPage() {
     if (!el || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) void fetchNextPage();
+        if (entries[0]?.isIntersecting) void fetchNextPage();
       },
       { rootMargin: "400px 0px" },
     );
