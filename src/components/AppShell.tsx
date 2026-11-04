@@ -282,9 +282,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                           to={item.to}
                           aria-label={item.label}
                           title={item.label}
-                          className={tabClass(isActive(item.to))}
+                          data-active={isActive(item.to) ? "true" : undefined}
+                          className={tabClass(isActive(item.to), compact)}
                         >
-                          <item.icon className="size-5" aria-hidden />
+                          <item.icon className={iconClass(compact)} aria-hidden />
                         </Link>
                       );
                     })}
@@ -294,9 +295,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                         params={{ username: profile.username }}
                         aria-label="โปรไฟล์ของฉัน"
                         title="โปรไฟล์ของฉัน"
-                        className={tabClass(pathname.startsWith("/profile"))}
+                        data-active={pathname.startsWith("/profile") ? "true" : undefined}
+                        className={tabClass(pathname.startsWith("/profile"), compact)}
                       >
-                        <User className="size-5" aria-hidden />
+                        <User className={iconClass(compact)} aria-hidden />
                       </Link>
                     )}
                   </>
