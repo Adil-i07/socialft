@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import {
   Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
-  Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, Heart, MessageCircle,
+  Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, ChevronRight, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
@@ -56,12 +56,16 @@ const labelTabClass = (active: boolean) =>
       : "text-muted-foreground hover:bg-secondary"
   }`;
 
-const tabClass = (active: boolean) =>
-  `press flex shrink-0 items-center justify-center rounded-lg px-3 py-2 transition-colors ${
+const tabClass = (active: boolean, compact = false) =>
+  `press flex shrink-0 items-center justify-center rounded-lg transition-colors ${
+    compact ? "px-2 py-1.5" : "px-3 py-2"
+  } ${
     active
-      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)] animate-scale-in"
       : "text-muted-foreground hover:bg-secondary"
   }`;
+
+const iconClass = (compact: boolean) => (compact ? "size-4" : "size-5");
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, profile } = useAuth();
@@ -70,6 +74,43 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
+
+  // แถบบน: เลื่อนดูได้เมื่อปุ่มไม่พอ (ไอคอนเล็กลง) พร้อมขอบจาง + ลูกศรบอกทิศทาง
+  const navRef = useRef<HTMLElement>(null);
+  const [navOverflow, setNavOverflow] = useState(false);
+  const [navEdge, setNavEdge] = useState({ left: false, right: false });
+  const updateNav = () => {
+    const el = navRef.current;
+    if (!el) return;
+    const overflow = el.scrollWidth > el.clientWidth + 4;
+    setNavOverflow(overflow);
+    setNavEdge({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  };
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    updateNav();
+    const ro = new ResizeObserver(updateNav);
+    ro.observe(el);
+    window.addEventListener("resize", updateNav);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateNav);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [communityOpen, pathname]);
+
+  // เลื่อนแท็บที่กำลังใช้อยู่ให้เข้ามากลางแถบเมื่อแถบเลื่อนได้
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el || !navOverflow || communityOpen) return;
+    el.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [pathname, navOverflow, communityOpen]);
 
   useRealtime(profile?.id);
   useSwipeNav();
@@ -103,6 +144,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isReelsPage = pathname.startsWith("/reels");
 
+  // เมื่อปุ่มในแถบบนไม่พอ ให้ไอคอนเล็กลงและเลื่อนดูได้
+  const compact = navOverflow && !communityOpen;
+
   // ฟังก์ชันสลับระหว่างหน้าฟีดหลักและหน้ารีลสั้น
   const handleFeedToggle = () => {
     if (isReelsPage) {
@@ -114,8 +158,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* ขอบบนโค้งสุดด้วย rounded-full */}
-      <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
+      {/* ขอบบนโค้งสุดด้วย rounded-full · data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
+      <header data-no-swipe className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
         <div
           className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
             communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
@@ -159,12 +203,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               )}
 
-              <nav
-                aria-label="เมนูหลัก"
-                className={`flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                  communityOpen ? "items-center justify-around gap-2 px-2" : "justify-evenly gap-0.5"
-                }`}
-              >
+              <div className="relative min-w-0 flex-1">
+                <nav
+                  ref={navRef}
+                  onScroll={updateNav}
+                  aria-label="เมนูหลัก"
+                  className={`flex min-w-0 w-full overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                    communityOpen
+                      ? "items-center justify-around gap-2 px-2"
+                      : navOverflow
+                        ? "items-center justify-start gap-0.5"
+                        : "items-center justify-evenly gap-0.5"
+                  }`}
+                >
                 {communityOpen ? (
                   <>
                     {COMMUNITY_NAV.map((item) => {
@@ -203,9 +254,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                             aria-label={labelText}
                             title={labelText}
                             onClick={handleFeedToggle}
-                            className={tabClass(isActive(item.to))}
+                            data-active={isActive(item.to) ? "true" : undefined}
+                            className={tabClass(isActive(item.to), compact)}
                           >
-                            <IconComponent className="size-5" aria-hidden />
+                            <IconComponent className={iconClass(compact)} aria-hidden />
                           </button>
                         );
                       }
@@ -219,9 +271,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                             aria-expanded={false}
                             title={item.label}
                             onClick={() => setCommunityOpen(true)}
-                            className={tabClass(isActive(item.to))}
+                            data-active={isActive(item.to) ? "true" : undefined}
+                            className={tabClass(isActive(item.to), compact)}
                           >
-                            <item.icon className="size-5" aria-hidden />
+                            <item.icon className={iconClass(compact)} aria-hidden />
                           </button>
                         );
                       }
@@ -232,9 +285,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                           to={item.to}
                           aria-label={item.label}
                           title={item.label}
-                          className={tabClass(isActive(item.to))}
+                          data-active={isActive(item.to) ? "true" : undefined}
+                          className={tabClass(isActive(item.to), compact)}
                         >
-                          <item.icon className="size-5" aria-hidden />
+                          <item.icon className={iconClass(compact)} aria-hidden />
                         </Link>
                       );
                     })}
@@ -244,14 +298,38 @@ export function AppShell({ children }: { children: ReactNode }) {
                         params={{ username: profile.username }}
                         aria-label="โปรไฟล์ของฉัน"
                         title="โปรไฟล์ของฉัน"
-                        className={tabClass(pathname.startsWith("/profile"))}
+                        data-active={pathname.startsWith("/profile") ? "true" : undefined}
+                        className={tabClass(pathname.startsWith("/profile"), compact)}
                       >
-                        <User className="size-5" aria-hidden />
+                        <User className={iconClass(compact)} aria-hidden />
                       </Link>
                     )}
                   </>
                 )}
-              </nav>
+                </nav>
+
+                {/* ขอบจาง + ลูกศรบอกว่าปัดซ้าย/ขวาเพื่อดูปุ่มต่อได้ */}
+                {navOverflow && !communityOpen && (
+                  <>
+                    <div
+                      aria-hidden
+                      className={`pointer-events-none absolute inset-y-0 left-0 flex w-7 items-center justify-start rounded-l-full bg-gradient-to-r from-white/80 to-transparent pl-0.5 transition-opacity duration-200 ${
+                        navEdge.left ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      <ChevronLeft className="size-3.5 text-muted-foreground" />
+                    </div>
+                    <div
+                      aria-hidden
+                      className={`pointer-events-none absolute inset-y-0 right-0 flex w-7 items-center justify-end rounded-r-full bg-gradient-to-l from-white/80 to-transparent pr-0.5 transition-opacity duration-200 ${
+                        navEdge.right ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      <ChevronRight className="size-3.5 text-muted-foreground" />
+                    </div>
+                  </>
+                )}
+              </div>
 
               <div className="flex shrink-0 items-center gap-0.5">
                 <Popover>
