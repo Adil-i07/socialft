@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!el) return;
     // กันกระพริบ: คำนวณจากขนาดไอคอนใหญ่ (โหมดปกติ) เสมอ
     // ไม่งั้นพอย่อไอคอนแล้วเนื้อหาพอดี มันจะขยายกลับแล้วย่อซ้ำไปมา
-    const isCompact = el.dataset.compact === "1";
+    const isCompact = el.dataset["compact"] === "1";
     const natural = el.scrollWidth + (isCompact ? 12 * el.children.length : 0);
     setNavOverflow(natural > el.clientWidth + 4);
     setNavEdge({
