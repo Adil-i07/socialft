@@ -777,15 +777,23 @@ export async function fetchPostsMentioningPage(pageId: string) {
   return (data ?? []) as unknown as PostRow[];
 }
 
-/** โพสต์สาธารณะที่มี page_id ตรงกับเพจนี้ (ไม่ผูกกับ @slug) */
-export async function fetchPostsByPageId(pageId: string) {
+/** จำนวนโพสต์ต่อหนึ่งครั้งที่โหลดในหน้าเพจ */
+export const PAGE_POSTS_PAGE_SIZE = 5;
+
+/** โพสต์สาธารณะที่มี page_id ตรงกับเพจนี้ โหลดทีละชุดด้วย offset */
+export async function fetchPostsByPageId(
+  pageId: string,
+  offset = 0,
+  limit = PAGE_POSTS_PAGE_SIZE,
+) {
   const { data, error } = await supabase
     .from("posts")
     .select(POST_SELECT)
     .eq("page_id", pageId)
     .eq("visibility", "public")
     .order("created_at", { ascending: false })
-    .limit(60);
+    .order("id", { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
   return (data ?? []) as unknown as PostRow[];
 }
