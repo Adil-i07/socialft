@@ -251,9 +251,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                             aria-label={labelText}
                             title={labelText}
                             onClick={handleFeedToggle}
-                            className={tabClass(isActive(item.to))}
+                            data-active={isActive(item.to) ? "true" : undefined}
+                            className={tabClass(isActive(item.to), compact)}
                           >
-                            <IconComponent className="size-5" aria-hidden />
+                            <IconComponent className={iconClass(compact)} aria-hidden />
                           </button>
                         );
                       }
@@ -267,9 +268,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                             aria-expanded={false}
                             title={item.label}
                             onClick={() => setCommunityOpen(true)}
-                            className={tabClass(isActive(item.to))}
+                            data-active={isActive(item.to) ? "true" : undefined}
+                            className={tabClass(isActive(item.to), compact)}
                           >
-                            <item.icon className="size-5" aria-hidden />
+                            <item.icon className={iconClass(compact)} aria-hidden />
                           </button>
                         );
                       }
