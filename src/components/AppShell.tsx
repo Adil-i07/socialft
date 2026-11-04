@@ -38,14 +38,14 @@ const SIDEBAR_NAV = [
 
 // ไอคอนย่อยที่กางออกจากปุ่ม "ชุมชนของฉัน" บนแถบบน
 const COMMUNITY_NAV = [
-  { to: "/groups", icon: Users, label: "กลุ่ม", short: "กลุ่ม" },
-  { to: "/pages", icon: Megaphone, label: "เพจ", short: "เพจ" },
-  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน", short: "ชุมชนของฉัน" },
+  { to: "/groups", icon: Users, label: "กลุ่ม", short: "" },
+  { to: "/pages", icon: Megaphone, label: "เพจ", short: "" },
+  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน", short: "" },
   {
     to: "/pages/ect",
     icon: Vote,
     label: "เลือกตั้ง",
-    short: "เลือกตั้ง",
+    short: "",
   },
 ] as const;
 
