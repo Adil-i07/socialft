@@ -95,7 +95,7 @@ function PagesPage() {
           className="flex items-center gap-2 rounded-3xl border border-border bg-accent p-4 text-accent-foreground card-motion"
         >
           <Vote className="size-5" aria-hidden />
-          <span className="font-semibold">เลือกตั้ง ผู้ว่าฯ/สก. นครราชธานี</span>
+          <span className="font-semibold">เลือกตั้งทั่วไป ประเทศฝาแตก</span>
           <span className="text-sm">ดูกำหนดการและเพจหาเสียงของพรรค →</span>
         </Link>
 
