@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Megaphone, Newspaper, Sprout, Tag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Megaphone, Newspaper, Sprout, Tag } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
@@ -17,6 +17,7 @@ import {
   htmlToExcerpt,
   isUniqueViolation,
   normalizeSlug,
+  PAGE_POSTS_PAGE_SIZE,
   updateCommunity,
   validatePageSlug,
 } from "@/lib/queries";
@@ -42,12 +43,31 @@ function PageDetail() {
   const page = pageQ.data;
   const isOwner = !!profile && !!page && profile.id === page.owner_id;
 
-  const postsQ = useQuery({
+  // โหลดทีละ 5 โพสต์ แล้วโหลดชุดถัดไปเมื่อเลื่อนลงมาถึงท้ายรายการ
+  const postsQ = useInfiniteQuery({
     queryKey: ["page-posts", page?.id],
-    queryFn: () => fetchPostsByPageId(page!.id),
+    queryFn: ({ pageParam }) => fetchPostsByPageId(page!.id, pageParam, PAGE_POSTS_PAGE_SIZE),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length === PAGE_POSTS_PAGE_SIZE ? allPages.length * PAGE_POSTS_PAGE_SIZE : undefined,
     enabled: !!page,
   });
-  const posts = postsQ.data ?? [];
+  const posts = postsQ.data?.pages.flat() ?? [];
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = postsQ;
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasNextPage) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage();
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, posts.length]);
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["page", slug] });
@@ -179,8 +199,24 @@ function PageDetail() {
               {post.title && <h3 className="mt-1 font-bold">{post.title}</h3>}
               {/* แสดงเป็นข้อความล้วนเพื่อความปลอดภัย; ถ้ามีคอมโพเนนต์ PostCard อยู่แล้วให้แทนที่ตรงนี้ */}
               <p className="mt-1 whitespace-pre-line text-sm">{htmlToExcerpt(post.content_html, 400)}</p>
+              {post.slug && (
+                <Button asChild variant="outline" size="sm" className="mt-3">
+                  <Link to="/post/$slug" params={{ slug: post.slug }}>
+                    ดูโพสต์
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </Button>
+              )}
             </article>
           ))}
+
+          {hasNextPage && (
+            <div ref={sentinelRef} className="flex justify-center py-2">
+              <Button variant="ghost" size="sm" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+                {isFetchingNextPage ? "กำลังโหลด…" : "โหลดโพสต์เพิ่ม"}
+              </Button>
+            </div>
+          )}
 
           {!postsQ.isLoading && posts.length === 0 && (
             <div className="rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
