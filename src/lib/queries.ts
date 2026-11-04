@@ -777,6 +777,19 @@ export async function fetchPostsMentioningPage(pageId: string) {
   return (data ?? []) as unknown as PostRow[];
 }
 
+/** โพสต์สาธารณะที่มี page_id ตรงกับเพจนี้ (ไม่ผูกกับ @slug) */
+export async function fetchPostsByPageId(pageId: string) {
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("page_id", pageId)
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  return (data ?? []) as unknown as PostRow[];
+}
+
 /** ตัด HTML เป็นข้อความสั้น ๆ สำหรับแสดงตัวอย่างโพสต์ */
 export function htmlToExcerpt(html: string, max = 240) {
   const text = html
