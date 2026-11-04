@@ -843,6 +843,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      follow_counts: {
+        Args: { _profile_id: string }
+        Returns: {
+          followers: number
+          following: number
+        }[]
+      }
       is_conversation_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean

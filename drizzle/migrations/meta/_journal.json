@@ -22,6 +22,13 @@
       "when": 1793601897880,
       "tag": "0002_page_slugs_and_election_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793752143092,
+      "tag": "0003_fix_security_findings_3",
+      "breakpoints": true
     }
   ]
 }
