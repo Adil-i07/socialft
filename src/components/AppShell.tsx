@@ -56,12 +56,16 @@ const labelTabClass = (active: boolean) =>
       : "text-muted-foreground hover:bg-secondary"
   }`;
 
-const tabClass = (active: boolean) =>
-  `press flex shrink-0 items-center justify-center rounded-lg px-3 py-2 transition-colors ${
+const tabClass = (active: boolean, compact = false) =>
+  `press flex shrink-0 items-center justify-center rounded-lg transition-colors ${
+    compact ? "px-2 py-1.5" : "px-3 py-2"
+  } ${
     active
-      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)]"
+      ? "bg-primary text-primary-foreground shadow-[var(--shadow-card)] animate-scale-in"
       : "text-muted-foreground hover:bg-secondary"
   }`;
+
+const iconClass = (compact: boolean) => (compact ? "size-4" : "size-5");
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, profile } = useAuth();
