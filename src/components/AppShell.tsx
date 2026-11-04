@@ -144,6 +144,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isReelsPage = pathname.startsWith("/reels");
 
+  // เมื่อปุ่มในแถบบนไม่พอ ให้ไอคอนเล็กลงและเลื่อนดูได้
+  const compact = navOverflow && !communityOpen;
+
   // ฟังก์ชันสลับระหว่างหน้าฟีดหลักและหน้ารีลสั้น
   const handleFeedToggle = () => {
     if (isReelsPage) {
@@ -303,7 +306,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   </>
                 )}
-              </nav>
+                </nav>
+
+                {/* ขอบจาง + ลูกศรบอกว่าปัดซ้าย/ขวาเพื่อดูปุ่มต่อได้ */}
+                {navOverflow && !communityOpen && (
+                  <>
+                    <div
+                      aria-hidden
+                      className={`pointer-events-none absolute inset-y-0 left-0 flex w-7 items-center justify-start rounded-l-full bg-gradient-to-r from-white/80 to-transparent pl-0.5 transition-opacity duration-200 ${
+                        navEdge.left ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      <ChevronLeft className="size-3.5 text-muted-foreground" />
+                    </div>
+                    <div
+                      aria-hidden
+                      className={`pointer-events-none absolute inset-y-0 right-0 flex w-7 items-center justify-end rounded-r-full bg-gradient-to-l from-white/80 to-transparent pr-0.5 transition-opacity duration-200 ${
+                        navEdge.right ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      <ChevronRight className="size-3.5 text-muted-foreground" />
+                    </div>
+                  </>
+                )}
+              </div>
 
               <div className="flex shrink-0 items-center gap-0.5">
                 <Popover>
