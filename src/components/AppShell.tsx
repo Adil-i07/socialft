@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import {
   Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
-  Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, Heart, MessageCircle,
+  Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, ChevronRight, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
