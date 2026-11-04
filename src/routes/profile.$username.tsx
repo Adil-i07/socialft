@@ -56,9 +56,9 @@ function ProfilePage() {
     queryFn: () => fetchPostsByAuthor(user!.id),
     enabled: !!user?.id,
   });
-  const { data: follows = [] } = useQuery({
-    queryKey: ["follows", user?.id],
-    queryFn: () => fetchFollows(user!.id),
+  const { data: followCounts } = useQuery({
+    queryKey: ["follow-counts", user?.id],
+    queryFn: () => fetchFollowCounts(user!.id),
     enabled: !!user?.id,
   });
   const { data: followId } = useQuery({
@@ -112,8 +112,8 @@ function ProfilePage() {
   }
 
   const isMe = me?.id === user.id;
-  const followers = follows.filter((f) => f.followee_id === user.id).length;
-  const following = follows.filter((f) => f.follower_id === user.id).length;
+  const followers = followCounts?.followers ?? 0;
+  const following = followCounts?.following ?? 0;
   const postsOnly = posts.filter((p) => p.kind !== "reel");
   const reelsOnly = posts.filter((p) => p.kind === "reel");
 
