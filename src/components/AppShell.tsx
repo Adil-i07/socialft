@@ -75,6 +75,43 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
 
+  // แถบบน: เลื่อนดูได้เมื่อปุ่มไม่พอ (ไอคอนเล็กลง) พร้อมขอบจาง + ลูกศรบอกทิศทาง
+  const navRef = useRef<HTMLElement>(null);
+  const [navOverflow, setNavOverflow] = useState(false);
+  const [navEdge, setNavEdge] = useState({ left: false, right: false });
+  const updateNav = () => {
+    const el = navRef.current;
+    if (!el) return;
+    const overflow = el.scrollWidth > el.clientWidth + 4;
+    setNavOverflow(overflow);
+    setNavEdge({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  };
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    updateNav();
+    const ro = new ResizeObserver(updateNav);
+    ro.observe(el);
+    window.addEventListener("resize", updateNav);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateNav);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [communityOpen, pathname]);
+
+  // เลื่อนแท็บที่กำลังใช้อยู่ให้เข้ามากลางแถบเมื่อแถบเลื่อนได้
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el || !navOverflow || communityOpen) return;
+    el.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [pathname, navOverflow, communityOpen]);
+
   useRealtime(profile?.id);
   useSwipeNav();
 
