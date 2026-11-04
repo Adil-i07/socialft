@@ -82,8 +82,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const updateNav = () => {
     const el = navRef.current;
     if (!el) return;
-    const overflow = el.scrollWidth > el.clientWidth + 4;
-    setNavOverflow(overflow);
+    // กันกระพริบ: คำนวณจากขนาดไอคอนใหญ่ (โหมดปกติ) เสมอ
+    // ไม่งั้นพอย่อไอคอนแล้วเนื้อหาพอดี มันจะขยายกลับแล้วย่อซ้ำไปมา
+    const isCompact = el.dataset.compact === "1";
+    const natural = el.scrollWidth + (isCompact ? 12 * el.children.length : 0);
+    setNavOverflow(natural > el.clientWidth + 4);
     setNavEdge({
       left: el.scrollLeft > 4,
       right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
@@ -207,6 +210,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <nav
                   ref={navRef}
                   onScroll={updateNav}
+                  data-compact={compact ? "1" : undefined}
                   aria-label="เมนูหลัก"
                   className={`flex min-w-0 w-full overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                     communityOpen
