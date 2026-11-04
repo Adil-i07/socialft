@@ -10,7 +10,7 @@ import { CoverBanner, UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  fetchFollows,
+  fetchFollowCounts,
   fetchFollowStatus,
   fetchPostsByAuthor,
   fetchProfileByUsername,
