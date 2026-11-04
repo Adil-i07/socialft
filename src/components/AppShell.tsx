@@ -155,8 +155,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* ขอบบนโค้งสุดด้วย rounded-full */}
-      <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
+      {/* ขอบบนโค้งสุดด้วย rounded-full · data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
+      <header data-no-swipe className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
         <div
           className={`mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-white/60 bg-white/40 px-3 shadow-[0_8px_32px_oklch(0.35_0.06_130_/_0.08)] backdrop-blur-xl ${
             communityOpen && !searchOpen ? "min-h-16 py-1" : "h-12 md:h-14"
@@ -200,12 +200,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               )}
 
-              <nav
-                aria-label="เมนูหลัก"
-                className={`flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                  communityOpen ? "items-center justify-around gap-2 px-2" : "justify-evenly gap-0.5"
-                }`}
-              >
+              <div className="relative min-w-0 flex-1">
+                <nav
+                  ref={navRef}
+                  onScroll={updateNav}
+                  aria-label="เมนูหลัก"
+                  className={`flex min-w-0 w-full overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                    communityOpen
+                      ? "items-center justify-around gap-2 px-2"
+                      : navOverflow
+                        ? "items-center justify-start gap-0.5"
+                        : "items-center justify-evenly gap-0.5"
+                  }`}
+                >
                 {communityOpen ? (
                   <>
                     {COMMUNITY_NAV.map((item) => {
