@@ -65,6 +65,7 @@ function PageDetail() {
       toast.success("เปลี่ยน slug แล้ว");
       setNewSlug("");
       void qc.invalidateQueries({ queryKey: ["pages"] });
+      void qc.invalidateQueries({ queryKey: ["page-mentions"] });
       void navigate({ to: "/pages/$slug", params: { slug: next }, replace: true });
     } catch (e) {
       toast.error(isUniqueViolation(e) ? "slug นี้ถูกใช้แล้ว กรุณาเปลี่ยน" : errorMessage(e));
@@ -149,7 +150,7 @@ function PageDetail() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  เมื่อเปลี่ยน slug ลิงก์เดิมและ @mention เดิมจะใช้ไม่ได้อีก
+                  เมื่อเปลี่ยน slug ลิงก์เดิมจะใช้ไม่ได้อีก แต่โพสต์ที่เคยกล่าวถึงเพจนี้ยังคงอยู่ (ระบบผูกกับ page_id)
                 </p>
               </div>
             </div>
