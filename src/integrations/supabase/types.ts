@@ -641,6 +641,7 @@ export type Database = {
           comments_locked: boolean
           content_html: string
           created_at: string
+          ect_party_id: string | null
           embed_html: string | null
           group_id: string | null
           id: string
@@ -658,6 +659,7 @@ export type Database = {
           comments_locked?: boolean
           content_html?: string
           created_at?: string
+          ect_party_id?: string | null
           embed_html?: string | null
           group_id?: string | null
           id?: string
@@ -675,6 +677,7 @@ export type Database = {
           comments_locked?: boolean
           content_html?: string
           created_at?: string
+          ect_party_id?: string | null
           embed_html?: string | null
           group_id?: string | null
           id?: string
@@ -693,6 +696,13 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_ect_party_id_fkey"
+            columns: ["ect_party_id"]
+            isOneToOne: false
+            referencedRelation: "ect_parties"
             referencedColumns: ["id"]
           },
           {
@@ -838,6 +848,7 @@ export type Database = {
         Returns: boolean
       }
       is_public_media: { Args: { _path: string }; Returns: boolean }
+      is_visible_media: { Args: { _path: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
