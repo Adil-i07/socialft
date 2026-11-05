@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 
-import { AppShell } from "@/components/AppShell";
 import { handleCalendarNotes, type NotesRequest } from "@/lib/calendarft-notes";
 
 export const Route = createFileRoute("/calendarft")({
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/calendarft")({
 });
 
 /**
+ * แสดงเต็มหน้าจอ (ไม่ครอบด้วย AppShell) มีแถบบางด้านบนพร้อมปุ่ม < ย้อนกลับ
  * ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe เพื่อไม่ให้ CSS/สคริปต์ของมันชนกับแอป
  * - ข้อมูลบันทึกอยู่ที่ตาราง Supabase `calendarft_notes`: iframe ส่งคำขอมาทาง postMessage
  *   แล้วฝั่งนี้ใช้ supabase client (session ล็อกอินเดียวกับแอป) อ่าน/เขียนให้
@@ -27,6 +28,15 @@ export const Route = createFileRoute("/calendarft")({
  */
 function CalendarFtPage() {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const router = useRouter();
+  const navigate = useNavigate();
+
+  // ย้อนกลับหน้าก่อนหน้า ถ้าเปิดลิงก์ตรงมาแล้วไม่มีประวัติ ให้ไปหน้าฟีดหลัก
+  // (การเปลี่ยน #hash ในปฏิทินใช้ replaceState จึงไม่เพิ่มประวัติ กดครั้งเดียวก็ออกได้)
+  const goBack = () => {
+    if (window.history.length > 1) router.history.back();
+    else void navigate({ to: "/" });
+  };
   const [src, setSrc] = useState<string | null>(null);
 
   // อ่าน #hash จาก URL ตอนเปิดหน้า (ลิงก์ที่แชร์มา) แล้วส่งต่อให้ iframe
@@ -57,15 +67,27 @@ function CalendarFtPage() {
   }, []);
 
   return (
-    <AppShell>
+    <div className="flex h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)]">
+      <header className="flex shrink-0 items-center gap-2 border-b border-border bg-background px-2 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)]">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="ย้อนกลับ"
+          title="ย้อนกลับ"
+          className="press flex size-9 items-center justify-center rounded-lg border border-border bg-secondary/60 text-foreground hover:bg-secondary"
+        >
+          <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
+        </button>
+        <span className="brush text-xl text-primary-deep">ปฏิทิน ฝ.ต.</span>
+      </header>
       {src && (
         <iframe
           ref={frameRef}
           src={src}
           title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
-          className="h-[calc(100dvh-8rem)] min-h-[480px] w-full rounded-xl border border-border bg-background shadow-[var(--shadow-card)]"
+          className="min-h-0 w-full flex-1 border-0 bg-background"
         />
       )}
-    </AppShell>
+    </div>
   );
 }
