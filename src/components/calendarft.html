@@ -1007,8 +1007,10 @@ img{
   /* ---------- ชื่อเว็บ (title) = ปฏิทิน{วัน}{เลขวัน}/{เลขเดือน} ฝ.ต.{เลขปี ฝ.ต.} ----------
      เช่น "ปฏิทินวันพฤหัสบดี 5/11 ฝ.ต.40" — อัปเดตเองทุกวัน (ข้ามเที่ยงคืน / กลับมาเปิดแท็บ) */
   function buildPageTitle(d) {
+function buildPageTitle(d) {
     return `ปฏิทิน${dayNamesFull[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} ฝ.ต.${computeCurrentFT(d)}`;
   }
+  
   function updatePageTitle(d) {
     const t = buildPageTitle(d);
     document.title = t;
@@ -1119,12 +1121,10 @@ img{
     const firstDay = new Date(adYear, monthIdx, 1);
     const startDayOffset = firstDay.getDay();
     const totalDays = new Date(adYear, monthIdx + 1, 0).getDate();
-
     const monthNumStr = (monthIdx + 1).toString().padStart(2, '0');
 
     return { adYear, beYear, monthIdx, enMonth: monthNamesEN[monthIdx], thMonth: monthNamesTH[monthIdx], monthNumStr, startDayOffset, totalDays };
   }
-
   function updateFtLabel() {
     const info = getGregorianInfo(currentFTIndex);
     document.getElementById('ftMain').textContent = `ฝ.ต. ${currentFTIndex}`;
