@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useRealtime } from "@/hooks/useRealtime";
 import { fetchNotifications } from "@/lib/queries";
+import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
@@ -12,13 +13,14 @@ import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import {
-  Bell, BookOpen, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
+  Bell, BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, LogIn, Megaphone, Search,
   Settings, User, UserRoundCheck, Users, Vote, X, ChevronLeft, ChevronRight, Heart, MessageCircle,
 } from "lucide-react";
 
 const NAV = [
   { to: "/", icon: Home, label: "หน้าฟีดหลัก" },
   { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี" },
+  { to: "/calendarft", icon: CalendarDays, label: "ปฏิทิน ฝ.ต." },
   { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน (กลุ่ม เพจ)" },
   { to: "/friends", icon: UserRoundCheck, label: "การติดตาม" },
 ] as const;
@@ -28,6 +30,7 @@ const SIDEBAR_NAV = [
   { to: "/", icon: Home, label: "หน้าฟีดหลัก" },
   { to: "/reels", icon: Clapperboard, label: "รีลสั้น" },
   { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี" },
+  { to: "/calendarft", icon: CalendarDays, label: "ปฏิทิน ฝ.ต." },
   { to: "/groups", icon: Users, label: "กลุ่ม" },
   { to: "/pages", icon: Megaphone, label: "เพจ" },
   { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน" },
@@ -386,7 +389,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           </span>
                           {n.message}
                           <div className="text-xs text-muted-foreground">
-                            {new Date(n.created_at).toLocaleString("th-TH")}
+                            {formatDateTimeFT(n.created_at)}
                           </div>
                         </div>
                       ))}
