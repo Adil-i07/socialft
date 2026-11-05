@@ -29,6 +29,13 @@
       "when": 1793752143092,
       "tag": "0003_fix_security_findings_3",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793875714987,
+      "tag": "0004_create_calendarft_notes",
+      "breakpoints": true
     }
   ]
 }

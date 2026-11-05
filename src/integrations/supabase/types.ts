@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendarft_notes: {
+        Row: {
+          byline: string
+          content: string
+          created_at: string
+          day_key: string
+          entry_type: string
+          id: string
+          legacy_ts: number
+          owner_id: string | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          byline?: string
+          content: string
+          created_at?: string
+          day_key: string
+          entry_type?: string
+          id: string
+          legacy_ts?: number
+          owner_id?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Update: {
+          byline?: string
+          content?: string
+          created_at?: string
+          day_key?: string
+          entry_type?: string
+          id?: string
+          legacy_ts?: number
+          owner_id?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendarft_notes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           author_id: string
