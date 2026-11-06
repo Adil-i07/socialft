@@ -1,4 +1,4 @@
-import type { EctContest } from "@/lib/queries";
+import type { EctContest, EctPartyRow } from "@/lib/queries";
 
 export const ECT_COUNTRY = "ประเทศฝาแตก";
 export const ECT_LINE_OPENCHAT_NAME = "รัฐสภา";
@@ -22,6 +22,57 @@ export const ECT_BALLOT_COLOR: Record<EctContest, { name: string; chip: string; 
   mp: { name: "เทา", chip: "bg-gray-500 text-white", dot: "bg-gray-500", border: "border-gray-500" },
   pm: { name: "ดำ", chip: "bg-neutral-900 text-white", dot: "bg-neutral-900", border: "border-neutral-900" },
 };
+
+export type EctPromptCandidate = {
+  name: string;
+  party: string;
+  slogan: string | null;
+  policies: string[];
+};
+
+export function getEctPromptCandidates(contest: EctContest, parties: EctPartyRow[]): EctPromptCandidate[] {
+  return parties
+    .flatMap((party) =>
+      party.candidates
+        .filter((candidate) => candidate.contest === contest)
+        .map((candidate) => ({
+          name: candidate.name,
+          party: party.name,
+          slogan: party.slogan,
+          policies: party.platform.map((policy) =>
+            policy.detail ? `${policy.title}: ${policy.detail}` : policy.title,
+          ),
+        })),
+    )
+    .slice(0, 3);
+}
+
+export function buildEctVotingPrompt(contest: EctContest, parties: EctPartyRow[]): string {
+  const candidates = getEctPromptCandidates(contest, parties);
+  const ballot = ECT_BALLOT_COLOR[contest].name;
+  const candidateOptions = candidates.length
+    ? candidates
+        .map((candidate, index) => {
+          const details = [
+            `พรรค: ${candidate.party}`,
+            candidate.slogan ? `สโลแกน: ${candidate.slogan}` : null,
+            candidate.policies.length ? `นโยบาย: ${candidate.policies.join("; ")}` : null,
+          ]
+            .filter((detail): detail is string => detail !== null)
+            .join("\n   ");
+          return `${index + 1}. ${candidate.name}\n   ${details}`;
+        })
+        .join("\n")
+    : "ยังไม่มีข้อมูลผู้สมัครในตำแหน่งนี้";
+
+  return [
+    `จำลองการลงคะแนนตำแหน่ง${ECT_CONTEST_LABEL[contest]} (บัตร${ballot}) ของ${ECT_COUNTRY}`,
+    "โปรดเลือกหนึ่งตัวเลือกจากข้อมูลด้านล่างเท่านั้น ห้ามสร้างข้อมูลผู้สมัคร พรรค สโลแกน หรือนโยบายเพิ่มเติม หากข้อมูลไม่เพียงพอให้เลือกงดออกเสียง แล้วตอบหมายเลขพร้อมเหตุผลสั้น ๆ",
+    "",
+    candidateOptions,
+    `${candidates.length + 1}. งดออกเสียง`,
+  ].join("\n");
+}
 
 // เวลาทั้งหมดเป็นเวลาไทย (UTC+7) — เลือกตั้งวันเดียว 6 พ.ย. 2026
 export const ECT_ELECTION_START = new Date("2026-11-06T00:00:00+07:00");

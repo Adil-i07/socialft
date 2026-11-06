@@ -1,13 +1,18 @@
 import { useMemo, useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, CalendarDays, ExternalLink, MessageCircle, Plus, Sprout, Vote } from "lucide-react";
+import { ArrowLeft, CalendarDays, ClipboardCopy, ExternalLink, MessageCircle, Sprout, Vote } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
-import { EctPartyForm } from "@/components/EctPartyForm";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   ECT_LINE_OPENCHAT_NAME,
   ECT_LINE_OPENCHAT_URL,
@@ -18,6 +23,9 @@ import {
   ECT_SCHEDULE,
   ECT_CONTEST_LABEL,
   getEctPhase,
+  buildEctVotingPrompt,
+  getEctPromptCandidates,
+  type EctContest,
 } from "@/lib/ect";
 import { fetchEctParties } from "@/lib/queries";
 
@@ -37,19 +45,22 @@ export const Route = createFileRoute("/pages/ect/")({
 });
 
 function EctPage() {
-  const { profile } = useAuth();
-  const navigate = useNavigate();
-  const [creating, setCreating] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [selectedContest, setSelectedContest] = useState<EctContest | null>(null);
   const phase = useMemo(() => getEctPhase(), []);
 
   const { data: parties = [], isLoading } = useQuery({ queryKey: ["ect-parties"], queryFn: fetchEctParties });
+  const promptText = selectedContest ? buildEctVotingPrompt(selectedContest, parties) : "";
+  const promptCandidates = selectedContest ? getEctPromptCandidates(selectedContest, parties) : [];
 
-  const startCreate = () => {
-    if (!profile) {
-      toast.error("กรุณาเข้าสู่ระบบก่อนสร้างเพจพรรค");
-      return;
+  const copyPrompt = async () => {
+    if (!promptText) return;
+    try {
+      await navigator.clipboard.writeText(promptText);
+      toast.success("คัดลอก Prompt แล้ว");
+    } catch {
+      toast.error("คัดลอกไม่สำเร็จ กรุณาลองอีกครั้ง");
     }
-    setCreating(true);
   };
 
   return (
@@ -129,24 +140,82 @@ function EctPage() {
           </div>
         </section>
 
-        {/* สร้างเพจพรรค */}
-        {creating && profile ? (
-          <EctPartyForm
-            userId={profile.id}
-            onCancel={() => setCreating(false)}
-            onSaved={(row) => {
-              setCreating(false);
-              void navigate({ to: "/pages/ect/$slug", params: { slug: row.slug } });
-            }}
-          />
-        ) : (
-          <div className="flex justify-end">
-            <Button className="gap-1.5" onClick={startCreate}>
-              <Plus className="size-4" aria-hidden />
-              สร้างเพจพรรค
-            </Button>
-          </div>
-        )}
+        <div className="flex justify-end">
+          <Button className="gap-1.5" onClick={() => { setSelectedContest(null); setPromptOpen(true); }}>
+            <ClipboardCopy className="size-4" aria-hidden />
+            สร้าง Prompt
+          </Button>
+        </div>
+
+        <Dialog
+          open={promptOpen}
+          onOpenChange={(open) => {
+            setPromptOpen(open);
+            if (!open) setSelectedContest(null);
+          }}
+        >
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{selectedContest ? `Prompt · ${ECT_CONTEST_LABEL[selectedContest]}` : "เลือกตำแหน่งและสีบัตร"}</DialogTitle>
+              <DialogDescription>
+                {selectedContest
+                  ? "ตรวจดูตัวเลือกผู้สมัคร แล้วคัดลอก Prompt ไปใช้กับ AI ได้เลย"
+                  : "เลือกตำแหน่งเพื่อสร้าง Prompt จากข้อมูลผู้สมัครและนโยบายที่มี"}
+              </DialogDescription>
+            </DialogHeader>
+
+            {!selectedContest ? (
+              <div className="grid grid-cols-2 gap-3">
+                {ECT_CONTESTS.map((contest) => (
+                  <Button
+                    key={contest}
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSelectedContest(contest)}
+                    className={`flex min-h-24 flex-col items-start justify-center gap-1 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${ECT_BALLOT_COLOR[contest].chip}`}
+                  >
+                    <span className="font-semibold">{ECT_CONTEST_LABEL[contest]}</span>
+                    <span className="text-sm text-muted-foreground">บัตร{ECT_BALLOT_COLOR[contest].name}</span>
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  {promptCandidates.map((candidate, index) => (
+                    <article key={`${candidate.party}-${candidate.name}`} className="space-y-1 rounded-xl border border-border p-3">
+                      <h3 className="font-semibold">{index + 1}. {candidate.name}</h3>
+                      <p className="text-sm">พรรค {candidate.party}</p>
+                      {candidate.slogan && <p className="text-sm text-muted-foreground">สโลแกน: {candidate.slogan}</p>}
+                      {candidate.policies.length > 0 && (
+                        <p className="whitespace-pre-line text-sm text-muted-foreground">นโยบาย: {candidate.policies.join(" · ")}</p>
+                      )}
+                    </article>
+                  ))}
+                  {promptCandidates.length === 0 && (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                      ยังไม่มีผู้สมัครสำหรับตำแหน่งนี้ ข้อมูล Prompt จะแจ้งให้ AI งดสร้างข้อมูลที่ไม่มีอยู่
+                    </p>
+                  )}
+                  <p className="rounded-xl border border-border p-3 text-sm font-medium">
+                    {promptCandidates.length + 1}. งดออกเสียง
+                  </p>
+                </div>
+                <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 text-xs leading-relaxed">{promptText}</pre>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <Button variant="outline" onClick={() => setSelectedContest(null)}>
+                    <ArrowLeft className="size-4" aria-hidden />
+                    เปลี่ยนตำแหน่ง
+                  </Button>
+                  <Button onClick={() => void copyPrompt()}>
+                    <ClipboardCopy className="size-4" aria-hidden />
+                    คัดลอก Prompt
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* รายชื่อเพจพรรค */}
         <section className="space-y-3">
@@ -188,7 +257,7 @@ function EctPage() {
           {!isLoading && parties.length === 0 && (
             <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
               <Sprout className="size-6" aria-hidden />
-              ยังไม่มีเพจพรรค สร้างเพจแรกกันเลย
+              ยังไม่มีข้อมูลเพจพรรค
             </div>
           )}
         </section>
