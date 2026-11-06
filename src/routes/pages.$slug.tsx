@@ -199,9 +199,9 @@ function PageDetail() {
               {post.title && <h3 className="mt-1 font-bold">{post.title}</h3>}
               {/* แสดงเป็นข้อความล้วนเพื่อความปลอดภัย; ถ้ามีคอมโพเนนต์ PostCard อยู่แล้วให้แทนที่ตรงนี้ */}
               <p className="mt-1 whitespace-pre-line text-sm">{htmlToExcerpt(post.content_html, 400)}</p>
-              {post.slug && (
+              {post.id && (
                 <Button asChild variant="outline" size="sm" className="mt-3">
-                  <Link to="/post/$slug" params={{ slug: post.slug }}>
+                  <Link to="/post/$id" params={{ id: post.id }}>
                     ดูโพสต์
                     <ArrowRight className="size-4" aria-hidden />
                   </Link>
