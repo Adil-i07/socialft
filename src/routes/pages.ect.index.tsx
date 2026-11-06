@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, CalendarDays, Check, ClipboardCopy, ExternalLink, MessageCircle, Sprout, Vote } from "lucide-react";
+import { ArrowLeft, CalendarDays, ClipboardCopy, ExternalLink, MessageCircle, Sprout, Vote } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import {
   ECT_CONTEST_LABEL,
   getEctPhase,
   buildEctVotingPrompt,
+  getEctPromptCandidates,
   type EctContest,
 } from "@/lib/ect";
 import { fetchEctParties } from "@/lib/queries";
@@ -50,6 +51,7 @@ function EctPage() {
 
   const { data: parties = [], isLoading } = useQuery({ queryKey: ["ect-parties"], queryFn: fetchEctParties });
   const promptText = selectedContest ? buildEctVotingPrompt(selectedContest, parties) : "";
+  const promptCandidates = selectedContest ? getEctPromptCandidates(selectedContest, parties) : [];
 
   const copyPrompt = async () => {
     if (!promptText) return;
@@ -169,7 +171,7 @@ function EctPage() {
                     key={contest}
                     type="button"
                     onClick={() => setSelectedContest(contest)}
-                    className={`flex min-h-24 flex-col items-start justify-center gap-1 rounded-2xl border-2 p-4 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${ECT_BALLOT_COLOR[contest].border}`}
+                    className={`flex min-h-24 flex-col items-start justify-center gap-1 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${ECT_BALLOT_COLOR[contest].chip}`}
                   >
                     <span className="font-semibold">{ECT_CONTEST_LABEL[contest]}</span>
                     <span className="text-sm text-muted-foreground">บัตร{ECT_BALLOT_COLOR[contest].name}</span>
@@ -179,20 +181,24 @@ function EctPage() {
             ) : (
               <div className="space-y-4">
                 <div className="space-y-3">
-                  {(() => {
-                    const options = buildEctVotingPrompt(selectedContest, parties).split("\n\n").slice(2, -1).join("\n\n");
-                    return options.includes("ยังไม่มีข้อมูลผู้สมัคร") ? (
-                      <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                        ยังไม่มีผู้สมัครสำหรับตำแหน่งนี้ ข้อมูล Prompt จะแจ้งให้ AI งดสร้างข้อมูลที่ไม่มีอยู่
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {options.split("\n").filter(Boolean).map((line) => (
-                          <p key={line} className="whitespace-pre-line rounded-xl border border-border p-3 text-sm">{line}</p>
-                        ))}
-                      </div>
-                    );
-                  })()}
+                  {promptCandidates.map((candidate, index) => (
+                    <article key={`${candidate.party}-${candidate.name}`} className="space-y-1 rounded-xl border border-border p-3">
+                      <h3 className="font-semibold">{index + 1}. {candidate.name}</h3>
+                      <p className="text-sm">พรรค {candidate.party}</p>
+                      {candidate.slogan && <p className="text-sm text-muted-foreground">สโลแกน: {candidate.slogan}</p>}
+                      {candidate.policies.length > 0 && (
+                        <p className="whitespace-pre-line text-sm text-muted-foreground">นโยบาย: {candidate.policies.join(" · ")}</p>
+                      )}
+                    </article>
+                  ))}
+                  {promptCandidates.length === 0 && (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                      ยังไม่มีผู้สมัครสำหรับตำแหน่งนี้ ข้อมูล Prompt จะแจ้งให้ AI งดสร้างข้อมูลที่ไม่มีอยู่
+                    </p>
+                  )}
+                  <p className="rounded-xl border border-border p-3 text-sm font-medium">
+                    {promptCandidates.length + 1}. งดออกเสียง
+                  </p>
                 </div>
                 <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 text-xs leading-relaxed">{promptText}</pre>
                 <div className="flex flex-wrap justify-between gap-2">
