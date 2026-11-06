@@ -167,15 +167,16 @@ function EctPage() {
             {!selectedContest ? (
               <div className="grid grid-cols-2 gap-3">
                 {ECT_CONTESTS.map((contest) => (
-                  <button
+                  <Button
                     key={contest}
                     type="button"
+                    variant="outline"
                     onClick={() => setSelectedContest(contest)}
                     className={`flex min-h-24 flex-col items-start justify-center gap-1 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${ECT_BALLOT_COLOR[contest].chip}`}
                   >
                     <span className="font-semibold">{ECT_CONTEST_LABEL[contest]}</span>
                     <span className="text-sm text-muted-foreground">บัตร{ECT_BALLOT_COLOR[contest].name}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             ) : (
