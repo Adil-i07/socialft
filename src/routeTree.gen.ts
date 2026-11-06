@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CalendarftRouteImport } from './routes/calendarft'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -37,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarftRoute = CalendarftRouteImport.update({
+  id: '/calendarft',
+  path: '/calendarft',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FriendsRoute = FriendsRouteImport.update({
@@ -128,6 +134,7 @@ const PagesEctSlugRoute = PagesEctSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/calendarft'
     | '/friends'
     | '/groups'
     | '/messages'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/calendarft'
     | '/friends'
     | '/groups'
     | '/messages'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/calendarft'
     | '/friends'
     | '/groups'
     | '/messages'
@@ -258,6 +270,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  CalendarftRoute: typeof CalendarftRoute
   FriendsRoute: typeof FriendsRoute
   GroupsRoute: typeof GroupsRoute
   MessagesRoute: typeof MessagesRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendarft': {
+      id: '/calendarft'
+      path: '/calendarft'
+      fullPath: '/calendarft'
+      preLoaderRoute: typeof CalendarftRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/friends': {
@@ -418,6 +438,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  CalendarftRoute: CalendarftRoute,
   FriendsRoute: FriendsRoute,
   GroupsRoute: GroupsRoute,
   MessagesRoute: MessagesRoute,
