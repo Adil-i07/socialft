@@ -107,7 +107,7 @@ export function getEctPhase(now: Date = new Date()): EctPhase {
 }
 
 export const ECT_PHASE_LABEL: Record<EctPhase, string> = {
-  before: "รอวันเลือกตั้ง 6 พ.ย.",
+  before: "รอวันเลือกตั้งใหม่",
   "election-day": "วันนี้คือวันเลือกตั้ง",
-  finished: "การเลือกตั้งสิ้นสุดแล้ว",
+  finished: "ประกาศเลือกตั้งผู้ว่าฯ ใหม่",
 };

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -47,8 +47,6 @@ export const Route = createFileRoute("/pages/ect/")({
 function EctPage() {
   const [promptOpen, setPromptOpen] = useState(false);
   const selectedContest: EctContest = "governor";
-  const phase = useMemo(() => getEctPhase(), []);
-
   const { data: parties = [], isLoading } = useQuery({ queryKey: ["ect-parties"], queryFn: fetchEctParties });
   const promptText = selectedContest ? buildEctVotingPrompt(selectedContest, parties) : "";
 
@@ -83,7 +81,7 @@ function EctPage() {
               ประกาศคณะกรรมการการเลือกตั้ง{ECT_COUNTRY}
             </h2>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-              {ECT_PHASE_LABEL[phase]}
+              เลือกตั้งผู้ว่าฯ ใหม่
             </span>
           </div>
 
