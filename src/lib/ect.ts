@@ -15,6 +15,8 @@ export const ECT_CONTEST_LABEL: Record<EctContest, string> = {
   pm: "นายก",
 };
 
+export const ECT_GOVERNOR_RUNOFF_CANDIDATES = ["โอ้ล เข้าปู", "นายเทพย์ ศิลิวง"] as const;
+
 /** สีบัตรเลือกตั้ง (class เขียนเต็มเพื่อให้ Tailwind สแกนเจอ) */
 export const ECT_BALLOT_COLOR: Record<EctContest, { name: string; chip: string; dot: string; border: string }> = {
   governor: { name: "เขียว", chip: "bg-green-600 text-white", dot: "bg-green-600", border: "border-green-600" },
@@ -48,6 +50,16 @@ export function getEctPromptCandidates(contest: EctContest, parties: EctPartyRow
 }
 
 export function buildEctVotingPrompt(contest: EctContest, parties: EctPartyRow[]): string {
+  if (contest === "governor") {
+    return [
+      `จำลองการลงคะแนนเลือกตั้งผู้ว่าฯ (บัตร${ECT_BALLOT_COLOR.governor.name}) ของ${ECT_COUNTRY}`,
+      "เลือกได้เพียงหนึ่งข้อจากตัวเลือกด้านล่าง ห้ามเพิ่มหรือเปลี่ยนรายชื่อผู้สมัคร แล้วตอบหมายเลขพร้อมเหตุผลสั้น ๆ",
+      `1. ${ECT_GOVERNOR_RUNOFF_CANDIDATES[0]}`,
+      `2. ${ECT_GOVERNOR_RUNOFF_CANDIDATES[1]}`,
+      "3. งดออกเสียง",
+    ].join("\n");
+  }
+
   const candidates = getEctPromptCandidates(contest, parties);
   const ballot = ECT_BALLOT_COLOR[contest].name;
   const candidateOptions = candidates.length
@@ -95,7 +107,7 @@ export function getEctPhase(now: Date = new Date()): EctPhase {
 }
 
 export const ECT_PHASE_LABEL: Record<EctPhase, string> = {
-  before: "รอวันเลือกตั้ง 6 พ.ย.",
+  before: "รอวันเลือกตั้งใหม่",
   "election-day": "วันนี้คือวันเลือกตั้ง",
-  finished: "การเลือกตั้งสิ้นสุดแล้ว",
+  finished: "ประกาศเลือกตั้งผู้ว่าฯ ใหม่",
 };

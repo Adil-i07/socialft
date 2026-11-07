@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -22,9 +22,9 @@ import {
   ECT_CONTESTS,
   ECT_SCHEDULE,
   ECT_CONTEST_LABEL,
+  ECT_GOVERNOR_RUNOFF_CANDIDATES,
   getEctPhase,
   buildEctVotingPrompt,
-  getEctPromptCandidates,
   type EctContest,
 } from "@/lib/ect";
 import { fetchEctParties } from "@/lib/queries";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/pages/ect/")({
       { title: "เลือกตั้งทั่วไป ประเทศฝาแตก — Fā Taek Social" },
       {
         name: "description",
-        content: "วันเลือกตั้งทั่วไประดับประเทศ 6 พ.ย. 2026 (วันเดียว) ผู้ว่าฯ สก. สส. นายก ประเทศฝาแตก พร้อมเพจหาเสียงของพรรค",
+        content: "ประกาศจัดการเลือกตั้งผู้ว่าฯ ใหม่ของประเทศฝาแตก พร้อมสรุปผลคะแนนเบื้องต้นของ สก. สส. และนายกรัฐมนตรี",
       },
       { property: "og:title", content: "เลือกตั้งทั่วไป ประเทศฝาแตก — Fā Taek Social" },
       { property: "og:type", content: "website" },
@@ -46,12 +46,9 @@ export const Route = createFileRoute("/pages/ect/")({
 
 function EctPage() {
   const [promptOpen, setPromptOpen] = useState(false);
-  const [selectedContest, setSelectedContest] = useState<EctContest | null>(null);
-  const phase = useMemo(() => getEctPhase(), []);
-
+  const selectedContest: EctContest = "governor";
   const { data: parties = [], isLoading } = useQuery({ queryKey: ["ect-parties"], queryFn: fetchEctParties });
   const promptText = selectedContest ? buildEctVotingPrompt(selectedContest, parties) : "";
-  const promptCandidates = selectedContest ? getEctPromptCandidates(selectedContest, parties) : [];
 
   const copyPrompt = async () => {
     if (!promptText) return;
@@ -76,31 +73,43 @@ function EctPage() {
           เลือกตั้งทั่วไป {ECT_COUNTRY}
         </h1>
 
-        {/* ประกาศกำหนดการ */}
+        {/* ประกาศผลและการเลือกตั้งใหม่ */}
         <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-1.5 font-semibold">
               <CalendarDays className="size-5" aria-hidden />
-              ประกาศกำหนดการ
+              ประกาศคณะกรรมการการเลือกตั้ง{ECT_COUNTRY}
             </h2>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-              {ECT_PHASE_LABEL[phase]}
+              เลือกตั้งผู้ว่าฯ ใหม่
             </span>
           </div>
 
-          <ol className="space-y-3">
-            {ECT_SCHEDULE.map((s, i) => (
-              <li key={s.key} className="flex gap-3 rounded-2xl border border-border p-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="font-semibold">{s.label}</p>
-                  <p className="text-sm text-muted-foreground">{s.dateText}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="space-y-4 text-sm leading-relaxed">
+            <div>
+              <p className="font-semibold">เรื่อง การจัดการเลือกตั้งผู้ว่าฯ</p>
+              <p className="mt-2">
+                ตามที่มีการลงคะแนนเลือกตั้งผู้ว่าฯ และผลคะแนนปรากฏว่าผู้สมัครหมายเลข 2 และหมายเลข 3 ได้คะแนนเท่ากัน จำนวน 2 คะแนน
+                จึงยังไม่สามารถสรุปผู้ชนะการเลือกตั้งได้
+              </p>
+              <p className="mt-2">คณะกรรมการการเลือกตั้งจึงประกาศให้มีการเลือกตั้งผู้ว่าฯ ใหม่ โดยจะเปิดให้ลงคะแนนเฉพาะผู้สมัคร 2 ราย ดังนี้</p>
+              <ol className="mt-2 list-inside list-decimal space-y-1 font-medium">
+                {ECT_GOVERNOR_RUNOFF_CANDIDATES.map((name) => <li key={name}>{name}</li>)}
+              </ol>
+            </div>
+            <div>
+              <p className="font-semibold">ผลคะแนนประเภทอื่น (เบื้องต้น)</p>
+              <ul className="mt-2 list-inside list-disc space-y-1">
+                <li>สก. ออส เข้าปู ได้ 4 คะแนน</li>
+                <li>สส. เจ๋ง แสงเงินอร่าม ได้ 3 คะแนน</li>
+                <li>นายกรัฐมนตรี สปาเรวาคา อาโวคาดี้ ได้ 4 คะแนน</li>
+              </ul>
+            </div>
+            <p className="border-l-2 border-primary pl-3 text-muted-foreground">
+              ทั้งนี้ ผลคะแนนดังกล่าวเป็นผลการนับคะแนน ณ เวลาที่ประกาศ และยังไม่ถือเป็นผลการเลือกตั้งอย่างเป็นทางการขั้นสุดท้าย
+            </p>
+            <p>จึงประกาศให้ทราบโดยทั่วกัน<br />คณะกรรมการการเลือกตั้ง{ECT_COUNTRY}</p>
+          </div>
 
           <p className="text-xs text-muted-foreground">
             เป็นประกาศของชุมชน Fā Taek Social สำหรับกิจกรรมเลือกตั้ง {ECT_COUNTRY} ไม่ใช่ประกาศทางการของคณะกรรมการการเลือกตั้ง
@@ -141,79 +150,37 @@ function EctPage() {
         </section>
 
         <div className="flex justify-end">
-          <Button className="gap-1.5" onClick={() => { setSelectedContest(null); setPromptOpen(true); }}>
+          <Button className="gap-1.5" onClick={() => setPromptOpen(true)}>
             <ClipboardCopy className="size-4" aria-hidden />
-            สร้าง Prompt
+            Prompt ผู้ว่าฯ
           </Button>
         </div>
 
         <Dialog
           open={promptOpen}
-          onOpenChange={(open) => {
-            setPromptOpen(open);
-            if (!open) setSelectedContest(null);
-          }}
+          onOpenChange={setPromptOpen}
         >
           <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{selectedContest ? `Prompt · ${ECT_CONTEST_LABEL[selectedContest]}` : "เลือกตำแหน่งและสีบัตร"}</DialogTitle>
-              <DialogDescription>
-                {selectedContest
-                  ? "ตรวจดูตัวเลือกผู้สมัคร แล้วคัดลอก Prompt ไปใช้กับ AI ได้เลย"
-                  : "เลือกตำแหน่งเพื่อสร้าง Prompt จากข้อมูลผู้สมัครและนโยบายที่มี"}
-              </DialogDescription>
+              <DialogTitle>Prompt · {ECT_CONTEST_LABEL[selectedContest]}</DialogTitle>
+              <DialogDescription>ตัวเลือกลงคะแนนใหม่มีผู้สมัคร 2 รายและงดออกเสียง</DialogDescription>
             </DialogHeader>
 
-            {!selectedContest ? (
-              <div className="grid grid-cols-2 gap-3">
-                {ECT_CONTESTS.map((contest) => (
-                  <Button
-                    key={contest}
-                    type="button"
-                    variant="outline"
-                    onClick={() => setSelectedContest(contest)}
-                    className={`flex min-h-24 flex-col items-start justify-center gap-1 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${ECT_BALLOT_COLOR[contest].chip}`}
-                  >
-                    <span className="font-semibold">{ECT_CONTEST_LABEL[contest]}</span>
-                    <span className="text-sm text-muted-foreground">บัตร{ECT_BALLOT_COLOR[contest].name}</span>
-                  </Button>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                {ECT_GOVERNOR_RUNOFF_CANDIDATES.map((name, index) => (
+                  <p key={name} className="rounded-xl border border-border p-3 font-medium">{index + 1}. {name}</p>
                 ))}
+                <p className="rounded-xl border border-border p-3 font-medium">3. งดออกเสียง</p>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-3">
-                  {promptCandidates.map((candidate, index) => (
-                    <article key={`${candidate.party}-${candidate.name}`} className="space-y-1 rounded-xl border border-border p-3">
-                      <h3 className="font-semibold">{index + 1}. {candidate.name}</h3>
-                      <p className="text-sm">พรรค {candidate.party}</p>
-                      {candidate.slogan && <p className="text-sm text-muted-foreground">สโลแกน: {candidate.slogan}</p>}
-                      {candidate.policies.length > 0 && (
-                        <p className="whitespace-pre-line text-sm text-muted-foreground">นโยบาย: {candidate.policies.join(" · ")}</p>
-                      )}
-                    </article>
-                  ))}
-                  {promptCandidates.length === 0 && (
-                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                      ยังไม่มีผู้สมัครสำหรับตำแหน่งนี้ ข้อมูล Prompt จะแจ้งให้ AI งดสร้างข้อมูลที่ไม่มีอยู่
-                    </p>
-                  )}
-                  <p className="rounded-xl border border-border p-3 text-sm font-medium">
-                    {promptCandidates.length + 1}. งดออกเสียง
-                  </p>
-                </div>
-                <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 text-xs leading-relaxed">{promptText}</pre>
-                <div className="flex flex-wrap justify-between gap-2">
-                  <Button variant="outline" onClick={() => setSelectedContest(null)}>
-                    <ArrowLeft className="size-4" aria-hidden />
-                    เปลี่ยนตำแหน่ง
-                  </Button>
-                  <Button onClick={() => void copyPrompt()}>
-                    <ClipboardCopy className="size-4" aria-hidden />
-                    คัดลอก Prompt
-                  </Button>
-                </div>
+              <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 text-xs leading-relaxed">{promptText}</pre>
+              <div className="flex justify-end">
+                <Button onClick={() => void copyPrompt()}>
+                  <ClipboardCopy className="size-4" aria-hidden />
+                  คัดลอก Prompt
+                </Button>
               </div>
-            )}
+            </div>
           </DialogContent>
         </Dialog>
 
