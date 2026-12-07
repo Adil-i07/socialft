@@ -43,6 +43,13 @@
       "when": 1796616112492,
       "tag": "0005_restrict_conversation_participant_inserts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796616279915,
+      "tag": "0006_scope_calendarft_note_visibility",
+      "breakpoints": true
     }
   ]
 }
