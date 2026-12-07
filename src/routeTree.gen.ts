@@ -19,6 +19,7 @@ import { Route as MyCommunitiesRouteImport } from './routes/my-communities'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport } from './routes/ไว้อาลัย'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
 import { Route as Flood139RouteImport } from './routes/flood/1-39'
@@ -80,6 +81,14 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route =
+  Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport.update(
+    {
+      id: '/ไว้อาลัย',
+      path: '/ไว้อาลัย',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
 const EncyclopediaIndexRoute = EncyclopediaIndexRouteImport.update({
   id: '/encyclopedia/',
   path: '/encyclopedia/',
@@ -142,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -164,6 +174,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -187,6 +198,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -211,6 +223,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/ไว้อาลัย'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -233,6 +246,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/ไว้อาลัย'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -255,6 +269,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/ไว้อาลัย'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -278,6 +293,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
+  Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
   Flood139Route: typeof Flood139Route
   PagesSlugRoute: typeof PagesSlugRoute
@@ -360,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ไว้อาลัย': {
+      id: '/ไว้อาลัย'
+      path: '/ไว้อาลัย'
+      fullPath: '/ไว้อาลัย'
+      preLoaderRoute: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyclopedia/': {
@@ -446,6 +469,8 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ReelsRoute: ReelsRoute,
   SettingsRoute: SettingsRoute,
+  Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route:
+    Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
   Flood139Route: Flood139Route,
   PagesSlugRoute: PagesSlugRoute,

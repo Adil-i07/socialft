@@ -70,7 +70,13 @@ const tabClass = (active: boolean, compact = false) =>
 
 const iconClass = (compact: boolean) => (compact ? "size-4" : "size-5");
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  showFloatingPostButton = true,
+}: {
+  children: ReactNode;
+  showFloatingPostButton?: boolean;
+}) {
   const { session, profile } = useAuth();
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -466,7 +472,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <FloatingPostButton />
+      {showFloatingPostButton && <FloatingPostButton />}
     </div>
   );
 }
