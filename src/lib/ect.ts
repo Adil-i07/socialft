@@ -1,4 +1,4 @@
-import type { EctContest, EctPartyRow } from "@/lib/queries";
+import type { EctPartyRow } from "@/lib/queries";
 
 export const ECT_COUNTRY = "ประเทศฝาแตก";
 export const ECT_LINE_OPENCHAT_NAME = "รัฐสภา";
@@ -6,7 +6,8 @@ export const ECT_LINE_OPENCHAT_URL =
   "https://line.me/ti/g2/BVwZBxk6LEETqxqJI9b9dul1m-K9ul4hUNbXiQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default";
 
 /** ลำดับตำแหน่งที่ใช้แสดงผลทั้งหมด */
-export const ECT_CONTESTS = ["governor", "pao", "mp", "pm"] as const satisfies readonly EctContest[];
+export const ECT_CONTESTS = ["governor", "pao", "mp", "pm"] as const;
+export type EctContest = (typeof ECT_CONTESTS)[number];
 
 export const ECT_CONTEST_LABEL: Record<EctContest, string> = {
   governor: "ผู้ว่าฯ",

@@ -36,6 +36,13 @@
       "when": 1793875714987,
       "tag": "0004_create_calendarft_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796616112492,
+      "tag": "0005_restrict_conversation_participant_inserts",
+      "breakpoints": true
     }
   ]
 }
