@@ -15,6 +15,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
 import { type ReelRow } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
+import { formatDateFT, formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -334,7 +335,7 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
                   )}
                 </div>
                 <div className="text-[0.7rem] opacity-80">
-                  🕒 {new Date(reel.created_at).toLocaleDateString("th-TH")}
+                  🕒 {formatDateFT(reel.created_at)}
                 </div>
               </div>
             </div>
@@ -410,9 +411,9 @@ export function ReelCard({ reel, active }: { reel: ReelRow; active: boolean }) {
         onOpenChange={setInfoOpen}
         className="sm:max-w-lg"
         title={`ℹ️ ${reel.title ?? "รายละเอียดรีล"}`}
-        description={`โดย ${reel.author?.username ?? "ผู้ใช้"} · อัปโหลดเมื่อ ${new Date(
+        description={`โดย ${reel.author?.username ?? "ผู้ใช้"} · อัปโหลดเมื่อ ${formatDateTimeFT(
           reel.created_at,
-        ).toLocaleString("th-TH")}`}
+        )}`}
       >
         <RichHtml html={reel.content_html} />
       </AdaptiveDialog>
