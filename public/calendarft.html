@@ -1849,7 +1849,7 @@ img{
     return false;
   }
 
-  // ดึงข้อมูลล่าสุดจากตาราง calendarft_notes
+  // ดึงข้อมูลล่าสุดจาก Google Sheet (ผ่านแอปหลัก → Apps Script)
   async function syncNotes(silent) {
     if (!USE_DB) return;
     const j = await bridge('list', {});
@@ -1946,7 +1946,7 @@ img{
           <button class="pill-btn" data-act="import">นำเข้าไฟล์ JSON</button>
           <input type="file" id="edFile" accept="application/json,.json" hidden>
         </div>
-        <div class="ed-hint">${USE_DB ? 'ข้อมูลเก็บในฐานข้อมูล (calendarft_notes) — เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน · ต้องเข้าสู่ระบบจึงจะแก้ไขได้' : 'เปิดไฟล์นี้โดยตรง ไม่ได้เชื่อมฐานข้อมูล — ข้อมูลถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น หากล้างข้อมูลเบราว์เซอร์จะหาย'}</div>
+        <div class="ed-hint">${USE_DB ? 'ข้อมูลซิงก์กับ Google Sheet อัตโนมัติ — เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน · ต้องเข้าสู่ระบบจึงจะแก้ไขได้' : 'เปิดไฟล์นี้โดยตรง ไม่ได้เชื่อมฐานข้อมูล — ข้อมูลถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น หากล้างข้อมูลเบราว์เซอร์จะหาย'}</div>
       </div>
     </div>`;
     applyTypeUI();
