@@ -58,9 +58,15 @@ function CalendarFtPage() {
         document.title = d.title;
       } else if (d.ft === "req" && typeof d.rid === "number") {
         const rid = d.rid;
-        void handleCalendarNotes(d as unknown as NotesRequest).then((res) => {
-          frame.postMessage({ ...res, ft: "res", rid }, window.location.origin);
-        });
+        // ตอบกลับเสมอ แม้ฝั่งฐานข้อมูลจะ error — ไม่งั้นปฏิทินจะรอจนครบ 20 วินาทีแล้วขึ้นว่า "โหลดไม่ได้"
+        handleCalendarNotes(d as unknown as NotesRequest)
+          .catch((err: unknown) => ({
+            ok: false,
+            error: err instanceof Error ? err.message : "unknown_error",
+          }))
+          .then((res) => {
+            frame.postMessage({ ...res, ft: "res", rid }, window.location.origin);
+          });
       }
     };
     window.addEventListener("message", onMessage);
