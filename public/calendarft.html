@@ -1854,7 +1854,8 @@ img{
     if (!USE_DB) return;
     const j = await bridge('list', {});
     if (!j.ok) {
-      if (!silent) showToast('โหลดข้อมูลจากฐานข้อมูลไม่ได้ ใช้ข้อมูลที่แคชไว้');
+      console.warn('[calendarft] list notes failed:', j.error);
+      if (!silent) showToast('โหลดข้อมูลจากฐานข้อมูลไม่ได้ ใช้ข้อมูลที่แคชไว้' + (j.error ? ' (' + String(j.error).slice(0, 80) + ')' : ''));
       return;
     }
     NOTES = j.notes || {};
