@@ -1,119 +1,68 @@
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * ตัวกลางคุยกับตาราง `calendarft_notes` ให้หน้า /calendarft (iframe)
- * คอลัมน์ที่ใช้ (ตามไฟล์ CSV เดิม): id, key, type, text, by, url, ts
- *  - id  = รหัสรายการ (ต้องเป็น primary key / unique)
- *  - key = "<เลขฝ.ต.>-<วันที่>" เช่น "39-13"
- *  - ts  = เวลา (มิลลิวินาที, bigint)
+ * ที่เก็บบันทึกของปฏิทิน ฝ.ต. = Google Sheet ผ่าน Apps Script (ดู apps-script/Code.gs)
+ * - อ่าน (list): ทุกคนอ่านได้ ไม่ต้องล็อกอิน
+ * - เขียน (upsert / delete / import): ต้องล็อกอินในแอปก่อน + ส่ง WRITE_TOKEN ให้ Apps Script ตรวจอีกชั้น
+ * หมายเหตุ: ค่าใน VITE_* / ค่าคงที่ฝั่งเบราว์เซอร์ใครเปิด DevTools ก็เห็น จึงเป็นการกันคนทั่วไปเท่านั้น ไม่ใช่ความลับจริง
  */
-const TABLE = "calendarft_notes";
-const COLUMNS = "id,key,type,text,by,url,ts";
-const TYPES = new Set(["quote", "song", "link", "poem"]);
+const SCRIPT_URL: string =
+  (import.meta.env.VITE_CALENDARFT_SCRIPT_URL as string | undefined) ??
+  "https://script.google.com/macros/s/AKfycbyddyo1voMvA3MO3TOffcLj0wu1APIU88krxWZzeM0xBKbrNAjjKV1_UXGJN9xhPR4/exec"; // ลงท้าย /exec
+const WRITE_TOKEN: string = (import.meta.env.VITE_CALENDARFT_TOKEN as string | undefined) ?? "Panrat15776";
 
-// ถ้า types.ts ที่ generate จาก Supabase ยังไม่มีตารางนี้ จะได้ไม่ error ตอน build
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const table = () => (supabase as any).from(TABLE);
+export type NotesRequest = {
+  op?: string;
+  action?: string;
+  key?: string;
+  id?: string;
+  item?: Record<string, unknown>;
+  items?: Array<Record<string, unknown>>;
+};
 
-export type NoteItem = { id: string; type: string; text: string; by: string; url: string; ts: number };
-export type NotesMap = Record<string, NoteItem[]>;
-export type NotesRequest =
-  | { op: "list" }
-  | { op: "upsert"; key: string; item: NoteItem }
-  | { op: "delete"; key: string; id: string }
-  | { op: "import"; items: Array<NoteItem & { key: string }> };
-export type NotesResponse = { ok: true; notes?: NotesMap } | { ok: false; error: string };
+export type NotesResult = { ok: boolean; error?: string; notes?: Record<string, unknown[]>; added?: number };
 
-type Row = { id: string; key: string; type: string; text: string; by: string | null; url: string | null; ts: number | string | null };
+const TIMEOUT_MS = 15000;
 
-function fail(error: { code?: string; message?: string } | null | undefined): NotesResponse {
-  const msg = error?.message ?? "unknown";
-  if (error?.code === "42501" || /row-level security|permission denied|JWT/i.test(msg)) {
-    return { ok: false, error: "unauthorized" };
-  }
-  return { ok: false, error: msg };
-}
-
-const KEY_RE = /^\d+-\d+$/;
-
-function clean(key: unknown, n: Partial<NoteItem> | undefined): (NoteItem & { key: string }) | null {
-  if (typeof key !== "string" || !KEY_RE.test(key) || !n) return null;
-  if (typeof n.id !== "string" || !n.id || typeof n.text !== "string" || !n.text.trim()) return null;
-  const url = typeof n.url === "string" ? n.url.slice(0, 2048) : "";
-  if (url && !/^https?:\/\//i.test(url)) return null;
-  return {
-    key,
-    id: n.id.slice(0, 64),
-    type: TYPES.has(String(n.type)) ? String(n.type) : "quote",
-    text: n.text.slice(0, 2000),
-    by: String(n.by ?? "").slice(0, 120),
-    url,
-    ts: Number(n.ts) || Date.now(),
-  };
-}
-
-async function list(): Promise<NotesResponse> {
-  const notes: NotesMap = {};
-  const PAGE = 1000; // Supabase ตัดที่ 1,000 แถวต่อคำขอ จึงดึงเป็นหน้า ๆ
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await table()
-      .select(COLUMNS)
-      .order("ts", { ascending: true })
-      .order("id", { ascending: true })
-      .range(from, from + PAGE - 1);
-    if (error) return fail(error);
-    const rows = (data ?? []) as Row[];
-    for (const r of rows) {
-      (notes[r.key] ??= []).push({
-        id: r.id,
-        type: r.type,
-        text: r.text,
-        by: r.by ?? "",
-        url: r.url ?? "",
-        ts: Number(r.ts) || 0,
-      });
-    }
-    if (rows.length < PAGE) break;
-  }
-  return { ok: true, notes };
-}
-
-export async function handleCalendarNotes(req: NotesRequest): Promise<NotesResponse> {
+async function call(url: string, init?: RequestInit): Promise<NotesResult> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    switch (req.op) {
-      case "list":
-        return await list();
-
-      case "upsert": {
-        const row = clean(req.key, req.item);
-        if (!row) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
-        const { error } = await table().upsert(row, { onConflict: "id" });
-        return error ? fail(error) : { ok: true };
-      }
-
-      case "delete": {
-        if (typeof req.id !== "string" || !req.id) return { ok: false, error: "ข้อมูลไม่ถูกต้อง" };
-        const { data, error } = await table().delete().eq("id", req.id).select("id");
-        if (error) return fail(error);
-        // RLS ที่ไม่อนุญาตจะไม่ error แต่ลบ 0 แถว
-        return (data ?? []).length ? { ok: true } : { ok: false, error: "ไม่มีสิทธิ์ลบ หรือไม่พบรายการ" };
-      }
-
-      case "import": {
-        const rows = (Array.isArray(req.items) ? req.items : [])
-          .map((n) => clean(n?.key, n))
-          .filter((r): r is NoteItem & { key: string } => r !== null);
-        for (let i = 0; i < rows.length; i += 100) {
-          const { error } = await table().upsert(rows.slice(i, i + 100), { onConflict: "id", ignoreDuplicates: true });
-          if (error) return fail(error);
-        }
-        return { ok: true };
-      }
-
-      default:
-        return { ok: false, error: "unknown op" };
-    }
+    const res = await fetch(url, { ...init, signal: ctrl.signal, redirect: "follow" });
+    if (!res.ok) return { ok: false, error: `http_${res.status}` };
+    return (await res.json()) as NotesResult;
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "unknown" };
+    return { ok: false, error: e instanceof DOMException && e.name === "AbortError" ? "timeout" : "network_error" };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+export async function handleCalendarNotes(req: NotesRequest): Promise<NotesResult> {
+  if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) return { ok: false, error: "ยังไม่ได้ตั้งค่า URL ของ Apps Script" };
+  const op = req.action ?? req.op;
+
+  if (op === "list" || !op) {
+    return call(`${SCRIPT_URL}?action=list`);
+  }
+
+  if (op === "upsert" || op === "delete" || op === "import") {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return { ok: false, error: "unauthorized" };
+    // text/plain = "simple request" ไม่เกิด CORS preflight (Apps Script ไม่รองรับ OPTIONS)
+    return call(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: op,
+        token: WRITE_TOKEN,
+        key: req.key,
+        id: req.id,
+        item: req.item,
+        items: req.items,
+      }),
+    });
+  }
+
+  return { ok: false, error: "bad_action" };
 }
