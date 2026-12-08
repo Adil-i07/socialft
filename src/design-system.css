@@ -37,7 +37,7 @@
   --paper: #fafff5;
   --card-alt: #f2f9e4;
   --ink: #000000;
-  --muted: #4a5142;
+  --ft-muted: #4a5142;
   --crimson: #7ba83f;
   --crimson-dark: #2f4a12;
   --gold: #c9f98d;
@@ -80,7 +80,7 @@
     --paper: #10160a;
     --card-alt: #1f2915;
     --ink: #eaf5da;
-    --muted: #9db98a;
+    --ft-muted: #9db98a;
     --crimson: #8fce54;
     --crimson-dark: #cdeea3;
     --gold: #c9f98d;
