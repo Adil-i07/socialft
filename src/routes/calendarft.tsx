@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
 
 import { handleCalendarNotes, type NotesRequest } from "@/lib/calendarft-notes";
 
@@ -20,23 +19,16 @@ export const Route = createFileRoute("/calendarft")({
 });
 
 /**
- * แสดงเต็มหน้าจอ (ไม่ครอบด้วย AppShell) มีแถบบางด้านบนพร้อมปุ่ม < ย้อนกลับ
- * ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe เพื่อไม่ให้ CSS/สคริปต์ของมันชนกับแอป
- * - ข้อมูลบันทึกอยู่ที่ตาราง Supabase `calendarft_notes`: iframe ส่งคำขอมาทาง postMessage
- *   แล้วฝั่งนี้ใช้ supabase client (session ล็อกอินเดียวกับแอป) อ่าน/เขียนให้
+ * แสดงเต็มหน้าจอ (ไม่ครอบด้วย AppShell) — ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe
+ * เพื่อไม่ให้ CSS/สคริปต์ของมันชนกับแอป ปุ่ม < ย้อนกลับอยู่ในแถบล่างของปฏิทินเอง
+ * - iframe ส่งข้อความมาทาง postMessage: "back" (กดย้อนกลับ) · "hash" · "title" · "req" (อ่าน/เขียนบันทึก)
+ * - ข้อมูลบันทึกอยู่ที่ตาราง Supabase `calendarft_notes` ฝั่งนี้อ่าน/เขียนให้ด้วย session เดียวกับแอป
  * - #hash ในปฏิทิน (เช่น #/day/40/5) จะถูกสะท้อนมาที่ URL ของหน้านี้ด้วย
  */
 function CalendarFtPage() {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const router = useRouter();
   const navigate = useNavigate();
-
-  // ย้อนกลับหน้าก่อนหน้า ถ้าเปิดลิงก์ตรงมาแล้วไม่มีประวัติ ให้ไปหน้าฟีดหลัก
-  // (การเปลี่ยน #hash ในปฏิทินใช้ replaceState จึงไม่เพิ่มประวัติ กดครั้งเดียวก็ออกได้)
-  const goBack = () => {
-    if (window.history.length > 1) router.history.back();
-    else void navigate({ to: "/" });
-  };
   const [src, setSrc] = useState<string | null>(null);
 
   // อ่าน #hash จาก URL ตอนเปิดหน้า (ลิงก์ที่แชร์มา) แล้วส่งต่อให้ iframe
@@ -45,13 +37,22 @@ function CalendarFtPage() {
   }, []);
 
   useEffect(() => {
+    // ย้อนกลับหน้าก่อนหน้า ถ้าเปิดลิงก์ตรงมาแล้วไม่มีประวัติ ให้ไปหน้าฟีดหลัก
+    // (การเปลี่ยน #hash ในปฏิทินใช้ replaceState จึงไม่เพิ่มประวัติ กดครั้งเดียวก็ออกได้)
+    const goBack = () => {
+      if (window.history.length > 1) router.history.back();
+      else void navigate({ to: "/" });
+    };
+
     const onMessage = (e: MessageEvent) => {
       const frame = frameRef.current?.contentWindow;
       if (!frame || e.source !== frame || e.origin !== window.location.origin) return;
       const d = e.data as { ft?: string; rid?: number; op?: string; hash?: string; title?: string } | null;
       if (!d || typeof d !== "object") return;
 
-      if (d.ft === "hash" && typeof d.hash === "string" && /^(#[\w/-]*)?$/.test(d.hash)) {
+      if (d.ft === "back") {
+        goBack();
+      } else if (d.ft === "hash" && typeof d.hash === "string" && /^(#[\w/-]*)?$/.test(d.hash)) {
         window.history.replaceState(window.history.state, "", `${window.location.pathname}${d.hash}`);
       } else if (d.ft === "title" && typeof d.title === "string") {
         document.title = d.title;
@@ -64,22 +65,10 @@ function CalendarFtPage() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [router, navigate]);
 
   return (
-    <div className="flex h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)]">
-      <header className="flex shrink-0 items-center gap-2 border-b border-border bg-background px-2 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)]">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label="ย้อนกลับ"
-          title="ย้อนกลับ"
-          className="press flex size-9 items-center justify-center rounded-lg border border-border bg-secondary/60 text-foreground hover:bg-secondary"
-        >
-          <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
-        </button>
-        <span className="brush text-xl text-primary-deep">ปฏิทิน ฝ.ต.</span>
-      </header>
+    <div className="flex h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
       {src && (
         <iframe
           ref={frameRef}
