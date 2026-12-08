@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchComments, type CommentRow } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
+import { formatDateTimeFT } from "@/lib/ft-date";
 
 type Props = {
   postId: string;
@@ -97,7 +98,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
           <UserAvatar value={c.author?.avatar_url} size={24} />
           <span className="font-semibold">{c.author?.username ?? "ผู้ใช้"}</span>
           <span className="text-xs text-muted-foreground">
-            {new Date(c.created_at).toLocaleString("th-TH")}
+            {formatDateTimeFT(c.created_at)}
           </span>
         </div>
         <p className="mt-1 whitespace-pre-wrap break-words">{c.content}</p>
