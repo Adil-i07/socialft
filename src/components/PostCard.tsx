@@ -11,6 +11,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { type PostRow } from "@/lib/queries";
+import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, Clock, Heart, Link2, MessageCircle, Megaphone, Search, Share2, Users } from "lucide-react";
 
@@ -61,7 +62,8 @@ export function PostCard({ post }: { post: PostRow }) {
             )}
           </div>
           <div className="text-xs text-muted-foreground">
-            <Clock className="mr-1 inline size-3" />{new Date(post.created_at).toLocaleString("th-TH")}
+            <Clock className="mr-1 inline size-3" />
+            <time dateTime={post.created_at}>{formatDateTimeFT(post.created_at)}</time>
           </div>
         </div>
 
