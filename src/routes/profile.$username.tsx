@@ -20,6 +20,7 @@ import {
 } from "@/lib/queries";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ReelCard } from "@/components/ReelCard";
+import { formatDateFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/profile/$username")({
   head: ({ params }) => ({
@@ -167,7 +168,7 @@ function ProfilePage() {
               </div>
             )}
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CalendarDays className="size-3.5" />{new Date(user.created_at).toLocaleDateString("th-TH")}
+              <CalendarDays className="size-3.5" />{formatDateFT(user.created_at)}
             </p>
           </div>
         </section>
