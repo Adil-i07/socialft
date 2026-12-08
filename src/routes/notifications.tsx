@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { fetchNotifications } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { formatDateTimeFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({
@@ -83,7 +84,7 @@ function NotificationsPage() {
                 {n.message}
                 <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="size-3.5" aria-hidden />
-                  {new Date(n.created_at).toLocaleString("th-TH")}
+                  {formatDateTimeFT(n.created_at)}
                 </div>
               </div>
             );

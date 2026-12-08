@@ -8,6 +8,7 @@ import { MediaView } from "@/components/MediaView";
 import { Button } from "@/components/ui/button";
 import { fetchArticleBySlug } from "@/lib/queries";
 import { htmlToMarkdown, htmlToText } from "@/lib/sanitize";
+import { formatDateTimeFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/encyclopedia/$slug")({
   loader: async ({ params }) => {
@@ -138,7 +139,7 @@ function ArticlePage() {
             {article.author?.username ?? "ผู้ใช้"}
             <span aria-hidden>·</span>
             <Clock className="size-3.5" aria-hidden />
-            {new Date(article.created_at).toLocaleString("th-TH")}
+            {formatDateTimeFT(article.created_at)}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {article.group && (

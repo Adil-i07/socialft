@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchMyCommunities } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
+import { formatDateFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/my-communities")({
   head: () => ({
@@ -149,7 +150,7 @@ function MyCommunitiesPage() {
                       {p.title ?? htmlToText(p.content_html).slice(0, 90) ?? "โพสต์"}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      🗓️ {new Date(p.created_at).toLocaleDateString("th-TH")}
+                      🗓️ {formatDateFT(p.created_at)}
                     </span>
                   </Link>
                 ))}

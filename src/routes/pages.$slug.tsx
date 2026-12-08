@@ -10,6 +10,7 @@ import { CommunityEditor } from "@/components/CommunityEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { formatDateTimeFT } from "@/lib/ft-date";
 import {
   errorMessage,
   fetchPageBySlug,
@@ -193,7 +194,7 @@ function PageDetail() {
               <header className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">{post.author?.username ?? "ไม่ทราบชื่อ"}</span>
                 <time dateTime={post.created_at}>
-                  {new Date(post.created_at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}
+                  {formatDateTimeFT(post.created_at, { dateStyle: "medium", timeStyle: "short" })}
                 </time>
               </header>
               {post.title && <h3 className="mt-1 font-bold">{post.title}</h3>}

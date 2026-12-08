@@ -5,6 +5,7 @@ import { BookOpen, Sprout, Loader2, User } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { fetchPosts } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
+import { formatDateFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/encyclopedia/")({
   head: () => ({
@@ -64,7 +65,7 @@ function EncyclopediaIndex() {
               className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion transition-shadow hover:shadow-[var(--shadow-lift)]"
             >
               <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                {new Date(a.created_at).toLocaleDateString("th-TH")}
+                {formatDateFT(a.created_at)}
                 <span aria-hidden>·</span>
                 <User className="size-3.5" aria-hidden />
                 {a.author?.username ?? "ผู้ใช้"}
