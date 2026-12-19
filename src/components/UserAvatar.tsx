@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { User } from "lucide-react";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
+import { cn } from "@/lib/utils";
 
 export function UserAvatar({
   value,
@@ -35,7 +36,11 @@ export function CoverBanner({
   const url = useMediaUrl(value);
   return (
     <div
-      className={`h-40 w-full overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/30 to-accent ${className}`}
+      // ใช้ cn (tailwind-merge) เพื่อให้ className ที่ส่งเข้ามา เช่น h-44 ทับค่าเริ่มต้น h-40 ได้
+      className={cn(
+        "h-40 w-full overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/30 to-accent",
+        className,
+      )}
     >
       {url && <img src={url} alt="" className="size-full object-cover" />}
     </div>
