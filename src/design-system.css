@@ -3,7 +3,7 @@
 /* FT Web Hub: preserve the original light palette and follow the system theme. */
 :root {
   --u: max(4.1666667vw, 32px);
-  --radius: 1rem;
+  --radius: 0.625rem;
 
   /* Original light semantic tokens from styles.css. */
   --background: oklch(0.985 0.016 118);
@@ -113,15 +113,12 @@ h1, h2, h3, h4, h5, h6, .heading-editorial, .brush {
   letter-spacing: .01em;
 }
 
-/* Fully pill-shaped actions, including links styled as buttons. */
-button,
-[role="button"],
-a.rounded-md,
-a.rounded-lg,
-a.rounded-xl,
-a.rounded-2xl,
-a.rounded-3xl {
-  border-radius: 999px !important;
+/* ปุ่มโค้งพอประมาณ (อยู่ใน @layer base เพื่อให้ rounded-* / rounded-full ของแต่ละปุ่มยังทับได้) */
+@layer base {
+  button,
+  [role="button"] {
+    border-radius: var(--radius-lg, 0.5rem);
+  }
 }
 
 main { animation: editorial-enter .45s cubic-bezier(0, .1, .1, 1) both; }
