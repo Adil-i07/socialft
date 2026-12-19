@@ -15,7 +15,7 @@ export type PostRow = {
   group_id: string | null;
   visibility: string;
   created_at: string;
-  author: { id: string; username: string; avatar_url: string | null } | null;
+  author: { id: string; username: string; avatar_url: string | null; status?: string | null } | null;
   page: { id: string; name: string; slug: string } | null;
   ect_party: { id: string; name: string; slug: string } | null;
   group: { id: string; name: string; slug: string } | null;
@@ -24,7 +24,7 @@ export type PostRow = {
 };
 
 const POST_SELECT =
-  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url), page:pages!posts_page_id_fkey(id,name,slug), ect_party:ect_parties(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
+  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url,status), page:pages!posts_page_id_fkey(id,name,slug), ect_party:ect_parties(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
 
 export async function fetchPosts(kind: "post" | "encyclopedia" = "post") {
   const { data, error } = await supabase
@@ -216,7 +216,7 @@ export async function fetchProfileByUsername(username: string) {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,created_at",
+      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,status,created_at",
     )
     .eq("username", username)
     .maybeSingle();
@@ -229,7 +229,7 @@ export async function fetchProfileById(id: string) {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,created_at",
+      "id,username,display_name,avatar_url,cover_url,bio,website,location,social_links,roles,status,created_at",
     )
     .eq("id", id)
     .maybeSingle();
