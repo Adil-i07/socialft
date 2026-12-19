@@ -8,7 +8,7 @@ import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
 import { FeedReelStrip } from "@/components/FeedReelStrip";
-import { FeedPostSkeleton } from "@/components/Skeletons";
+import { FeedPostSkeleton } from "@/components/skeletons";
 import { FEED_PAGE_SIZE, fetchPostsPage, fetchFollowingPostsPage } from "@/lib/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
