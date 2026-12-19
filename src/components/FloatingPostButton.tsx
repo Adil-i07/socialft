@@ -4,7 +4,7 @@ import { Clapperboard, Plus, SquarePen, X } from "lucide-react";
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 
-/** ปุ่มโพสต์ลอยมุมขวาล่าง (มือถือ) กดแล้วเลือก "สร้างโพสต์" หรือ "อัปโหลดรีล" */
+/** ปุ่มโพสต์ลอยมุมขวาล่าง กดแล้วเลือก "สร้างโพสต์" หรือ "อัปโหลดรีล" (รีลเปิดเป็นหน้าใหม่) */
 export function FloatingPostButton() {
   const [open, setOpen] = useState(false);
 
@@ -18,14 +18,15 @@ export function FloatingPostButton() {
           onClick={() => setOpen(false)}
         />
       )}
-      <div className="fixed bottom-5 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)]">
+      {/* มือถือเว้นพื้นที่ให้แถบนำทางล่าง (bottom-24) */}
+      <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] md:bottom-8 md:right-8">
         {open && (
-          <div className="w-44 space-y-1 rounded-3xl border border-white/60 bg-white/85 p-2 shadow-xl backdrop-blur-xl animate-scale-in origin-bottom-right">
+          <div className="w-44 space-y-0.5 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)] animate-scale-in origin-bottom-right">
             <ComposerDialog
               trigger={
                 <button
                   type="button"
-                  className="block w-full rounded-2xl px-3 py-2 text-left text-sm hover:bg-secondary/80"
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
                 >
                   <SquarePen className="mr-2 inline size-4" aria-hidden /> สร้างโพสต์
                 </button>
@@ -35,7 +36,8 @@ export function FloatingPostButton() {
               trigger={
                 <button
                   type="button"
-                  className="block w-full rounded-2xl px-3 py-2 text-left text-sm hover:bg-secondary/80"
+                  onClick={() => setOpen(false)}
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
                 >
                   <Clapperboard className="mr-2 inline size-4" aria-hidden /> อัปโหลดรีล
                 </button>
@@ -48,7 +50,7 @@ export function FloatingPostButton() {
           aria-label={open ? "ปิดเมนูสร้าง" : "สร้างโพสต์หรืออัปโหลดรีล"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform active:scale-95"
+          className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-lift)] transition-transform active:scale-95"
         >
           {open ? <X className="size-6" aria-hidden /> : <Plus className="size-6" aria-hidden />}
         </button>
