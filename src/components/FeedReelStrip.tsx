@@ -5,6 +5,7 @@ import { Clapperboard, Play } from "lucide-react";
 
 import { fetchReels } from "@/lib/queries";
 import { resolveMediaUrl } from "@/lib/media";
+import { ReelsRowSkeleton } from "@/components/skeletons";
 
 function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | null; author: string }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -46,7 +47,7 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
 
 /** แถบรีลสั้นแนวนอนในหน้าฟีด */
 export function FeedReelStrip() {
-  const { data: reels = [] } = useQuery({ queryKey: ["reels"], queryFn: fetchReels });
+  const { data: reels = [], isLoading } = useQuery({ queryKey: ["reels"], queryFn: fetchReels });
   return (
     <section aria-label="รีลสั้น" className="space-y-2">
       <div className="flex items-center justify-between">
@@ -60,15 +61,17 @@ export function FeedReelStrip() {
           <Play className="size-3.5" aria-hidden /> ไปหน้ารีล
         </Link>
       </div>
-      {reels.length === 0 && (
+      {!isLoading && reels.length === 0 && (
 <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">          ยังไม่มีรีล กดปุ่ม + เพื่ออัปโหลดรีลแรก
         </p>
       )}
-      <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-        {reels.slice(0, 12).map((r) => (
-          <ReelThumb key={r.id} id={r.id} mediaUrl={r.media_url} author={r.author?.username ?? "ผู้ใช้"} />
-        ))}
-      </div>
+      <ReelsRowSkeleton isLoading={isLoading} showHeader={false}>
+        <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          {reels.slice(0, 12).map((r) => (
+            <ReelThumb key={r.id} id={r.id} mediaUrl={r.media_url} author={r.author?.username ?? "ผู้ใช้"} />
+          ))}
+        </div>
+      </ReelsRowSkeleton>
     </section>
   );
 }
