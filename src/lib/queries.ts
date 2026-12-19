@@ -683,6 +683,32 @@ export async function fetchReels() {
   return rows.map((r) => ({ ...r, saves: saves.get(r.id) ?? [] }));
 }
 
+/** รีลที่ผู้ใช้ปัจจุบันบันทึกไว้ (ใหม่สุดก่อน) */
+export async function fetchSavedReels(): Promise<ReelRow[]> {
+  const { data: auth } = await supabase.auth.getUser();
+  const uid = auth.user?.id;
+  if (!uid) return [];
+  const { data: saveRows, error: saveError } = await supabase
+    .from("post_saves")
+    .select("post_id,created_at")
+    .eq("user_id", uid)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (saveError) throw saveError;
+  const ids = (saveRows ?? []).map((r) => r.post_id);
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("posts")
+    .select(REEL_SELECT)
+    .in("id", ids)
+    .eq("kind", "reel");
+  if (error) throw error;
+  const order = new Map(ids.map((id, i) => [id, i] as const));
+  const rows = (data ?? []) as unknown as ReelRow[];
+  rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return rows.map((r) => ({ ...r, saves: [{ user_id: uid }] }));
+}
+
 export async function fetchReelById(id: string) {
   const { data, error } = await supabase
     .from("posts")
