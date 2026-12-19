@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BookOpen, KeyRound, Link2, Paperclip, Pencil, Sprout } from "lucide-react";
 
-import { RichTextEditor } from "@/components/RichTextEditor";
+import { MarkupEditor } from "@/components/MarkupEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { uploadMedia } from "@/lib/media";
 import { sanitizeInput, htmlToText } from "@/lib/sanitize";
 import { slugify } from "@/lib/queries";
+import { renderMarkup, type MarkupMode } from "@/lib/ftmark";
 import { supabase } from "@/integrations/supabase/client";
 
 type Target = { pages: { id: string; name: string }[]; groups: { id: string; name: string }[] };
@@ -30,7 +31,8 @@ export function Composer({
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [html, setHtml] = useState("");
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState<MarkupMode>("ft");
   const [embed, setEmbed] = useState("");
   const [showEmbed, setShowEmbed] = useState(false);
   const [isWiki, setIsWiki] = useState(false);
@@ -40,6 +42,24 @@ export function Composer({
   const [pageId, setPageId] = useState("");
   const [groupId, setGroupId] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // จำโหมดภาษาที่ผู้ใช้เลือกไว้ (โหลดหลัง mount เพื่อไม่ให้ SSR ไม่ตรงกัน)
+  useEffect(() => {
+    try {
+      const m = localStorage.getItem("ft-markup-mode");
+      if (m === "ft" || m === "md") setMode(m);
+    } catch {
+      /* ไม่มี localStorage */
+    }
+  }, []);
+  const changeMode = (m: MarkupMode) => {
+    setMode(m);
+    try {
+      localStorage.setItem("ft-markup-mode", m);
+    } catch {
+      /* ไม่มี localStorage */
+    }
+  };
 
   if (!profile) {
     return (
@@ -52,7 +72,7 @@ export function Composer({
   }
 
   const reset = () => {
-    setHtml("");
+    setText("");
     setEmbed("");
     setShowEmbed(false);
     setIsWiki(false);
@@ -65,6 +85,7 @@ export function Composer({
   };
 
   const submit = async () => {
+    const html = renderMarkup(text, mode); // ข้อความต้นฉบับ -> HTML (แล้วยังผ่าน sanitizeInput อีกชั้น)
     const plain = htmlToText(html);
     if (!plain && !file && !embed.trim()) {
       toast.error("เขียนข้อความ แนบไฟล์ หรือใส่ embed อย่างน้อยหนึ่งอย่าง");
@@ -94,6 +115,8 @@ export function Composer({
         title: isWiki ? title.trim() : null,
         slug: finalSlug,
         content_html: cleanContent,
+        content_src: text,
+        content_mode: mode,
         media_url: mediaUrl,
         media_type: mediaType,
         embed_html: cleanEmbed,
@@ -147,9 +170,11 @@ export function Composer({
         </div>
       )}
 
-      <RichTextEditor
-        value={html}
-        onChange={setHtml}
+      <MarkupEditor
+        value={text}
+        onChange={setText}
+        mode={mode}
+        onModeChange={changeMode}
         placeholder={isWiki ? "เขียนเนื้อหาบทความ..." : "วันนี้อยากเล่าอะไร?"}
       />
 
