@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { CommentThread } from "@/components/CommentThread";
 import { ReelCard, type ReelCardHandle } from "@/components/ReelCard";
 import { ReelUploader } from "@/components/ReelUploader";
+import { ShortcutTooltip } from "@/components/ShortcutTooltip";
 import { RichHtml } from "@/components/RichHtml";
 import { Button } from "@/components/ui/button";
 import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
@@ -214,9 +215,11 @@ function ReelsPage() {
           <div className="flex items-center gap-2 border-b border-border p-3">
             <ReelUploader
               trigger={
-                <Button className="gap-1.5">
-                  <Clapperboard className="size-4" aria-hidden /> อัปโหลดรีล
-                </Button>
+                <ShortcutTooltip label="อัปโหลดรีล" shortcut="uploadReel" side="bottom">
+                  <Button className="gap-1.5">
+                    <Clapperboard className="size-4" aria-hidden /> อัปโหลดรีล
+                  </Button>
+                </ShortcutTooltip>
               }
             />
             <div className="ml-auto flex items-center gap-1">
