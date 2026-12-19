@@ -26,6 +26,7 @@ export function FloatingPostButton() {
               trigger={
                 <button
                   type="button"
+                  onClick={() => setOpen(false)}
                   className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
                 >
                   <SquarePen className="mr-2 inline size-4" aria-hidden /> สร้างโพสต์
