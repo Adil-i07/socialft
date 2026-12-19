@@ -33,6 +33,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ReelCard } from "@/components/ReelCard";
 import { formatDateFT } from "@/lib/ft-date";
+import { getStatus } from "@/lib/status";
 
 export const Route = createFileRoute("/profile/$username")({
   head: ({ params }) => ({
@@ -170,6 +171,7 @@ function ProfilePage() {
               <UserAvatar
                 value={user.avatar_url}
                 size={96}
+                status={user.status}
                 className="border-4 border-background shadow-[var(--shadow-card)]"
               />
               <div className="flex items-center gap-1">
@@ -200,6 +202,10 @@ function ProfilePage() {
               <h1 className="truncate text-3xl font-bold">{user.display_name || user.username}</h1>
               <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>@{user.username}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground">
+                  <span className={`size-2 rounded-full ${getStatus(user.status).dot}`} aria-hidden />
+                  {getStatus(user.status).label}
+                </span>
                 <span aria-hidden>·</span>
                 <span><b className="text-foreground">{followers}</b> ผู้ติดตาม</span>
               </p>
