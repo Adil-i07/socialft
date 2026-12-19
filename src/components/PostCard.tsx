@@ -46,7 +46,7 @@ export function PostCard({ post }: { post: PostRow }) {
   return (
     <article className="rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
       <header className="flex flex-wrap items-center gap-2">
-        <UserAvatar value={post.author?.avatar_url} />
+        <UserAvatar value={post.author?.avatar_url} status={post.author?.status} />
         <div className="min-w-0">
           <div className="font-semibold">
             {post.author?.username ? (
