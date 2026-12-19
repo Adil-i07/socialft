@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Megaphone, Newspaper, Sprout, Tag } from "lucide
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
 import { CommunityEditor } from "@/components/CommunityEditor";
+import { FeedPostSkeleton } from "@/components/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -44,7 +45,6 @@ function PageDetail() {
   const page = pageQ.data;
   const isOwner = !!profile && !!page && profile.id === page.owner_id;
 
-  // โหลดทีละ 5 โพสต์ แล้วโหลดชุดถัดไปเมื่อเลื่อนลงมาถึงท้ายรายการ
   const postsQ = useInfiniteQuery({
     queryKey: ["page-posts", page?.id],
     queryFn: ({ pageParam }) => fetchPostsByPageId(page!.id, pageParam, PAGE_POSTS_PAGE_SIZE),
@@ -184,7 +184,7 @@ function PageDetail() {
             โพสต์ของเพจนี้
           </h2>
 
-          {postsQ.isLoading && <p className="text-sm text-muted-foreground">กำลังโหลดโพสต์…</p>}
+          {postsQ.isLoading && <FeedPostSkeleton count={2} showBadge={false} />}
 
           {posts.map((post) => (
             <article
@@ -198,7 +198,6 @@ function PageDetail() {
                 </time>
               </header>
               {post.title && <h3 className="mt-1 font-bold">{post.title}</h3>}
-              {/* แสดงเป็นข้อความล้วนเพื่อความปลอดภัย; ถ้ามีคอมโพเนนต์ PostCard อยู่แล้วให้แทนที่ตรงนี้ */}
               <p className="mt-1 whitespace-pre-line text-sm">{htmlToExcerpt(post.content_html, 400)}</p>
               {post.id && (
                 <Button asChild variant="outline" size="sm" className="mt-3">
