@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BookOpen, KeyRound, Link2, Paperclip, Pencil, Sprout } from "lucide-react";
@@ -18,15 +18,22 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Target = { pages: { id: string; name: string }[]; groups: { id: string; name: string }[] };
 
-export function Composer({
-  targets,
-  bare = false,
-  onDone,
-}: {
+export type ComposerHandle = { submit: () => void };
+
+type ComposerProps = {
   targets?: Target;
   bare?: boolean;
   onDone?: () => void;
-}) {
+  /** ซ่อนปุ่มโพสต์ท้ายฟอร์ม (หน้า /create/post วางปุ่มไว้ที่แถบบนแทน และสั่งผ่าน ref.submit()) */
+  hideSubmit?: boolean;
+  /** แจ้งสถานะให้หน้าที่ครอบรู้ (กำลังบันทึก / โหมดสารานุกรม) เพื่อแสดงปุ่มภายนอก */
+  onStatusChange?: (s: { busy: boolean; isWiki: boolean }) => void;
+};
+
+export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
+  { targets, bare = false, onDone, hideSubmit = false, onStatusChange },
+  ref,
+) {
   const { profile } = useAuth();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -60,6 +67,12 @@ export function Composer({
       /* ไม่มี localStorage */
     }
   };
+
+  const submitRef = useRef<() => void>(() => {});
+  useImperativeHandle(ref, () => ({ submit: () => submitRef.current() }), []);
+  useEffect(() => {
+    onStatusChange?.({ busy, isWiki });
+  }, [busy, isWiki, onStatusChange]);
 
   if (!profile) {
     return (
@@ -137,6 +150,8 @@ export function Composer({
       setBusy(false);
     }
   };
+
+  submitRef.current = () => void submit();
 
   return (
     <div
@@ -254,6 +269,7 @@ export function Composer({
         </div>
       </div>
 
+      {!hideSubmit && (
       <div className="flex justify-end">
         <Button onClick={() => void submit()} disabled={busy}>
           {busy ? "กำลังบันทึก..." : isWiki ? (
@@ -263,6 +279,7 @@ export function Composer({
           )}
         </Button>
       </div>
+      )}
     </div>
   );
-}
+});

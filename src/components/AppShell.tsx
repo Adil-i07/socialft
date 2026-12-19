@@ -17,7 +17,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Button } from "@/components/ui/button";
 import {
   Bell, BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, LogIn, LogOut, Megaphone, Menu,
-  Search, Settings, User, UserRoundCheck, Users, ChevronUp, Heart, MessageCircle,
+  Search, Settings, User, UserRoundCheck, Users, ChevronLeft, ChevronUp, Heart, MessageCircle,
 } from "lucide-react";
 
 // เมนูหลักทั้งหมด (แถบซ้ายบนเดสก์ท็อป และลิ้นชักเมนูบนมือถือ)
@@ -36,9 +36,15 @@ const SIDEBAR_NAV = [
 export function AppShell({
   children,
   showFloatingPostButton = true,
+  headerBack,
+  headerAction,
 }: {
   children: ReactNode;
   showFloatingPostButton?: boolean;
+  /** มือถือ: ใส่ฟังก์ชันนี้แล้วปุ่ม < จะมาแทนปุ่มเมนู (ขีด 3 ขีด) ที่แถบบน */
+  headerBack?: () => void;
+  /** มือถือ: ปุ่มที่จะมาแทนปุ่มค้นหาและแจ้งเตือนที่แถบบน (เช่น ปุ่มโพสต์ทรงแคปซูล) */
+  headerAction?: ReactNode;
 }) {
   const { session, profile, signOut } = useAuth();
   const qc = useQueryClient();
@@ -240,35 +246,49 @@ export function AppShell({
             )}
 
             <div className={`${searchOpen ? "hidden md:flex" : "flex"} w-full items-center gap-2`}>
-              <button
-                type="button"
-                aria-label="เปิดเมนู"
-                title="เปิดเมนู"
-                onClick={() => setMenuOpen(true)}
-                className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 shadow-[var(--shadow-card)] backdrop-blur-md md:hidden"
-              >
-                <Menu className="size-5" />
-              </button>
+              {headerBack ? (
+                <button
+                  type="button"
+                  aria-label="ย้อนกลับ"
+                  title="ย้อนกลับ"
+                  onClick={headerBack}
+                  className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 shadow-[var(--shadow-card)] backdrop-blur-md md:hidden"
+                >
+                  <ChevronLeft className="size-6" strokeWidth={2.5} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label="เปิดเมนู"
+                  title="เปิดเมนู"
+                  onClick={() => setMenuOpen(true)}
+                  className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 shadow-[var(--shadow-card)] backdrop-blur-md md:hidden"
+                >
+                  <Menu className="size-5" />
+                </button>
+              )}
 
               <SearchBox className="pointer-events-auto hidden w-full max-w-sm md:block" />
               <div className="flex-1" />
 
-              <button
-                type="button"
-                aria-label="ค้นหา"
-                title="ค้นหา"
-                onClick={() => setSearchOpen(true)}
-                className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary md:hidden"
-              >
-                <Search className="size-5" />
-              </button>
+              {!headerAction && (
+                <button
+                  type="button"
+                  aria-label="ค้นหา"
+                  title="ค้นหา"
+                  onClick={() => setSearchOpen(true)}
+                  className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary md:hidden"
+                >
+                  <Search className="size-5" />
+                </button>
+              )}
 
               <Popover>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
                     aria-label="การแจ้งเตือน"
-                    className="pointer-events-auto press relative grid size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary"
+                    className={`pointer-events-auto press relative ${headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
                   >
                     <Bell className="size-5" />
                     {unread > 0 && (
@@ -325,6 +345,8 @@ export function AppShell({
                   </div>
                 </PopoverContent>
               </Popover>
+
+              {headerAction && <div className="pointer-events-auto md:hidden">{headerAction}</div>}
             </div>
           </header>
 
