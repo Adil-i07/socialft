@@ -703,6 +703,8 @@ export type Database = {
           author_id: string
           comments_locked: boolean
           content_html: string
+          content_mode: string | null
+          content_src: string | null
           created_at: string
           ect_party_id: string | null
           embed_html: string | null
@@ -722,6 +724,8 @@ export type Database = {
           author_id: string
           comments_locked?: boolean
           content_html?: string
+          content_mode?: string | null
+          content_src?: string | null
           created_at?: string
           ect_party_id?: string | null
           embed_html?: string | null
@@ -740,6 +744,8 @@ export type Database = {
           author_id?: string
           comments_locked?: boolean
           content_html?: string
+          content_mode?: string | null
+          content_src?: string | null
           created_at?: string
           ect_party_id?: string | null
           embed_html?: string | null
