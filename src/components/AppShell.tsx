@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { UserAvatar } from "@/components/UserAvatar";
+import { StatusRow } from "@/components/StatusRow";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -45,10 +46,12 @@ export function AppShell({
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // ปิดลิ้นชักเมนูและช่องค้นหาเมื่อเปลี่ยนหน้า
   useEffect(() => {
     setMenuOpen(false);
+    setUserMenuOpen(false);
     setSearchOpen(false);
   }, [pathname]);
 
@@ -81,6 +84,7 @@ export function AppShell({
 
   const handleSignOut = async () => {
     setMenuOpen(false);
+    setUserMenuOpen(false);
     await signOut();
     void navigate({ to: "/auth" });
   };
@@ -141,10 +145,48 @@ export function AppShell({
           )}
         </nav>
         {session ? (
-          <Link to="/settings" title="ตั้งค่าบัญชี" aria-label="ตั้งค่าบัญชี" className={railItem(pathname.startsWith("/settings"))}>
-            <Settings className="size-6" aria-hidden />
-            <span>ตั้งค่า</span>
-          </Link>
+          <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                title="บัญชีของฉัน"
+                aria-label="บัญชีของฉัน"
+                className="press mt-1 rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-border"
+              >
+                <UserAvatar value={profile?.avatar_url} size={40} status={profile ? (profile.status ?? "available") : undefined} />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent side="right" align="end" className="w-64 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)]">
+              {profile && (
+                <Link
+                  to="/profile/$username"
+                  params={{ username: profile.username }}
+                  className="press flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"
+                >
+                  <UserAvatar value={profile.avatar_url} size={40} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{profile.display_name || profile.username}</span>
+                    <span className="block truncate text-xs text-muted-foreground">@{profile.username}</span>
+                  </span>
+                </Link>
+              )}
+              <div className="my-1 border-t border-border" />
+              <StatusRow />
+              <div className="my-1 border-t border-border" />
+              <Link to="/settings" className="press flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-secondary">
+                <Settings className="size-4" aria-hidden />
+                ตั้งค่าบัญชี
+              </Link>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="press flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-secondary"
+              >
+                <LogOut className="size-4" aria-hidden />
+                ออกจากระบบ
+              </button>
+            </PopoverContent>
+          </Popover>
         ) : (
           <Link to="/auth" title="เข้าสู่ระบบ" aria-label="เข้าสู่ระบบ" className={railItem(false)}>
             <LogIn className="size-6" aria-hidden />
@@ -284,7 +326,7 @@ export function AppShell({
               params={{ username: profile.username }}
               className="press mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-card)]"
             >
-              <UserAvatar value={profile.avatar_url} size={48} />
+              <UserAvatar value={profile.avatar_url} size={48} status={profile.status ?? "available"} />
               <span className="min-w-0">
                 <span className="block truncate font-bold">{profile.display_name || profile.username}</span>
                 <span className="block truncate text-sm text-muted-foreground">@{profile.username}</span>
@@ -295,6 +337,7 @@ export function AppShell({
               <Button className="w-full gap-2 rounded-full"><LogIn className="size-4" />เข้าสู่ระบบ</Button>
             </Link>
           )}
+          {profile && <StatusRow className="mt-2 rounded-xl border border-border p-1" />}
 
           <nav aria-label="เมนูหลัก" className="mt-4 space-y-1">
             {SIDEBAR_NAV.map((item) => {
