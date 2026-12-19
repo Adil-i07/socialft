@@ -457,3 +457,32 @@ img {
   border-top: 1px solid var(--border);
   margin: 1em 0;
 }
+/* ── Skeleton (โทนขาว-เทา ทางการ) ─────────────────────────────── */
+@keyframes ft-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@utility skeleton-surface {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  pointer-events: none;
+}
+
+@utility skeleton-bone {
+  background: linear-gradient(
+    90deg,
+    #eceff3 25%,
+    #f8fafc 50%,
+    #eceff3 75%
+  );
+  background-size: 200% 100%;
+  animation: ft-skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
