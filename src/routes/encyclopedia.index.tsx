@@ -50,7 +50,7 @@ function EncyclopediaIndex() {
           </p>
         )}
         {!isLoading && articles.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             ยังไม่มีบทความ ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์
           </div>
@@ -62,7 +62,7 @@ function EncyclopediaIndex() {
               key={a.id}
               to="/encyclopedia/$slug"
               params={{ slug: a.slug ?? "" }}
-              className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion transition-shadow hover:shadow-[var(--shadow-lift)]"
+              className="rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion"
             >
               <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                 {formatDateFT(a.created_at)}
