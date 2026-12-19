@@ -410,3 +410,50 @@ img {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ── ข้อความ FT: ซ่อนข้อความ / โค้ดคัดลอก / ตัวบางเล็ก ───────────── */
+.prose-ft .ft-spoiler {
+  background: var(--foreground);
+  color: transparent;
+  border-radius: 0.25rem;
+  padding: 0 0.2em;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.prose-ft .ft-spoiler:not(.is-open) * {
+  color: transparent !important;
+}
+.prose-ft .ft-spoiler.is-open {
+  background: var(--muted);
+  color: inherit;
+  user-select: text;
+}
+.prose-ft .ft-spoiler:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.prose-ft code.ft-code {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  padding: 0 0.35em;
+  cursor: copy;
+}
+.prose-ft .ft-pre code {
+  cursor: text;
+}
+.prose-ft .ft-subtext {
+  font-size: 0.8em;
+  font-weight: 300;
+  color: var(--muted-foreground);
+}
+.prose-ft sup,
+.prose-ft sub {
+  font-size: 0.75em;
+}
+.prose-ft hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
