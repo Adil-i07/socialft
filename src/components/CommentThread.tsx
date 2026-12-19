@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { CornerDownRight, Send, Trash2 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
+import { RichHtml } from "@/components/RichHtml";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchComments, type CommentRow } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDateTimeFT } from "@/lib/ft-date";
+import { renderMarkup } from "@/lib/ftmark";
 
 type Props = {
   postId: string;
@@ -91,8 +93,8 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const Item = ({ c, depth }: { c: CommentRow; depth: number }) => (
-    <div className={depth > 0 ? "ml-6 border-l-2 border-border pl-3" : ""}>
+  const renderItem = (c: CommentRow, depth: number): ReactNode => (
+    <div key={c.id} className={depth > 0 ? "ml-6 border-l-2 border-border pl-3" : ""}>
       <div className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
         <div className="flex items-center gap-2">
           <UserAvatar value={c.author?.avatar_url} size={24} />
@@ -101,7 +103,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
             {formatDateTimeFT(c.created_at)}
           </span>
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words">{c.content}</p>
+        <RichHtml className="mt-1 break-words [&_p]:!my-0" html={renderMarkup(c.content, "ft")} />
         <div className="mt-1 flex items-center gap-3 text-xs">
           <button
             type="button"
@@ -148,9 +150,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
       )}
 
       <div className="mt-2 space-y-2">
-        {(childrenOf.get(c.id) ?? []).map((child) => (
-          <Item key={child.id} c={child} depth={depth + 1} />
-        ))}
+        {(childrenOf.get(c.id) ?? []).map((child) => renderItem(child, depth + 1))}
       </div>
     </div>
   );
@@ -161,9 +161,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
         {roots.length === 0 && (
           <p className="text-sm text-muted-foreground">ยังไม่มีความคิดเห็น</p>
         )}
-        {roots.map((c) => (
-          <Item key={c.id} c={c} depth={0} />
-        ))}
+        {roots.map((c) => renderItem(c, 0))}
       </div>
 
       <div className="mt-3 flex gap-2">

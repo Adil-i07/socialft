@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Ellipsis, Flag, Pencil, Trash2 } from "lucide-react";
 
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { MarkupEditor } from "@/components/MarkupEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { sanitizeInput, htmlToText } from "@/lib/sanitize";
 import { supabase } from "@/integrations/supabase/client";
 import type { PostRow } from "@/lib/queries";
+import { renderMarkup, type MarkupMode } from "@/lib/ftmark";
 
 const REASONS = [
   { value: "spam", label: "สแปม / โฆษณา" },
@@ -42,6 +44,10 @@ export function PostMenu({ post }: { post: PostRow }) {
 
   const [title, setTitle] = useState(post.title ?? "");
   const [html, setHtml] = useState(post.content_html);
+  // โพสต์ใหม่เก็บข้อความต้นฉบับไว้ (แก้ในภาษา FT/.md ได้) · โพสต์เก่าใช้ตัวแก้ไขเดิม
+  const isMarkup = post.content_src != null;
+  const [src, setSrc] = useState(post.content_src ?? "");
+  const [mode, setMode] = useState<MarkupMode>(post.content_mode === "md" ? "md" : "ft");
   const [embed, setEmbed] = useState(post.embed_html ?? "");
 
   const [reason, setReason] = useState(REASONS[0]!.value);
@@ -55,19 +61,21 @@ export function PostMenu({ post }: { post: PostRow }) {
   };
 
   const saveEdit = async () => {
-    if (!htmlToText(html) && !embed.trim()) {
+    const nextHtml = isMarkup ? renderMarkup(src, mode) : html;
+    if (!htmlToText(nextHtml) && !embed.trim()) {
       toast.error("เนื้อหาโพสต์ว่างเปล่า");
       return;
     }
     setBusy(true);
     try {
-      const cleanHtml = await sanitizeInput(html);
+      const cleanHtml = await sanitizeInput(nextHtml);
       const cleanEmbed = embed.trim() ? await sanitizeInput(embed) : null;
       const { error } = await supabase
         .from("posts")
         .update({
           title: title.trim() ? title.trim().slice(0, 200) : null,
           content_html: cleanHtml,
+          ...(isMarkup ? { content_src: src, content_mode: mode } : {}),
           embed_html: cleanEmbed,
           updated_at: new Date().toISOString(),
         })
@@ -180,7 +188,11 @@ export function PostMenu({ post }: { post: PostRow }) {
             maxLength={200}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <RichTextEditor value={html} onChange={setHtml} placeholder="เขียนเนื้อหา..." />
+          {isMarkup ? (
+            <MarkupEditor value={src} onChange={setSrc} mode={mode} onModeChange={setMode} placeholder="เขียนเนื้อหา..." />
+          ) : (
+            <RichTextEditor value={html} onChange={setHtml} placeholder="เขียนเนื้อหา..." />
+          )}
           <Textarea
             placeholder="โค้ด HTML Embed (YouTube, แผนที่ ฯลฯ)"
             value={embed}
