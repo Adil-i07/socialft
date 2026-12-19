@@ -7,6 +7,9 @@ export type PostRow = {
   title: string | null;
   slug: string | null;
   content_html: string;
+  /** ข้อความต้นฉบับ (ภาษา FT/.md) ของโพสต์ใหม่; โพสต์เก่าเป็น null */
+  content_src?: string | null;
+  content_mode?: string | null;
   media_url: string | null;
   media_type: string | null;
   embed_html: string | null;

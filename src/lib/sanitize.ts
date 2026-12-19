@@ -37,14 +37,14 @@ export async function sanitizeInput(html: string): Promise<string> {
   const clean = purify.sanitize(html, {
     ALLOWED_TAGS: [
       "p", "br", "b", "strong", "i", "em", "u", "s", "a", "h1", "h2", "h3", "h4",
-      "ul", "ol", "li", "blockquote", "pre", "code", "hr", "span", "div",
+      "ul", "ol", "li", "blockquote", "pre", "code", "hr", "span", "div", "sup", "sub",
       "img", "figure", "figcaption", "video", "source", "audio", "iframe",
       "table", "thead", "tbody", "tr", "td", "th", "caption",
     ],
     ALLOWED_ATTR: [
       "href", "target", "rel", "src", "alt", "title", "width", "height",
       "allow", "allowfullscreen", "frameborder", "loading", "controls",
-      "poster", "type", "colspan", "rowspan", "class",
+      "poster", "type", "colspan", "rowspan", "class", "tabindex", "role",
     ],
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|#|\/)/i,
     FORBID_TAGS: ["script", "style", "form", "input", "button", "object", "embed", "link", "meta"],
@@ -104,6 +104,7 @@ export function htmlToMarkdown(html: string): string {
     .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, "\n### $1\n")
     .replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, "**$2**")
     .replace(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/gi, "_$2_")
+    .replace(/<s[^>]*>([\s\S]*?)<\/s>/gi, "~~$1~~")
     .replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)")
     .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, "\n> $1\n")
     .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, "\n```\n$1\n```\n")
