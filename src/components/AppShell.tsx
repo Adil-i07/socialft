@@ -38,6 +38,8 @@ export function AppShell({
   showFloatingPostButton = true,
   headerBack,
   headerAction,
+  headerEnd,
+  immersive = false,
 }: {
   children: ReactNode;
   showFloatingPostButton?: boolean;
@@ -45,6 +47,10 @@ export function AppShell({
   headerBack?: () => void;
   /** มือถือ: ปุ่มที่จะมาแทนปุ่มค้นหาและแจ้งเตือนที่แถบบน (เช่น ปุ่มโพสต์ทรงแคปซูล) */
   headerAction?: ReactNode;
+  /** ปุ่มที่มาแทนปุ่มแจ้งเตือนที่แถบบน (มือถือแสดงปุ่มนี้ / เดสก์ท็อปซ่อนกระดิ่ง) */
+  headerEnd?: ReactNode;
+  /** เนื้อหาเต็มพื้นที่ ทับแถบบน ไม่มีขอบ (ใช้กับหน้ารีล) */
+  immersive?: boolean;
 }) {
   const { session, profile, signOut } = useAuth();
   const qc = useQueryClient();
@@ -232,7 +238,7 @@ export function AppShell({
 
       {/* พื้นที่เนื้อหา: บนเดสก์ท็อปเป็นแผงสีขาวโค้งมน */}
       <div className="md:pb-3 md:pl-20 md:pr-3 md:pt-3">
-        <div className="min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)]">
+        <div className={`min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
           {/* data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
           <header
             data-no-swipe
@@ -288,7 +294,7 @@ export function AppShell({
                   <button
                     type="button"
                     aria-label="การแจ้งเตือน"
-                    className={`pointer-events-auto press relative ${headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
+                    className={`pointer-events-auto press relative ${headerEnd ? "hidden" : headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
                   >
                     <Bell className="size-5" />
                     {unread > 0 && (
@@ -347,10 +353,14 @@ export function AppShell({
               </Popover>
 
               {headerAction && <div className="pointer-events-auto md:hidden">{headerAction}</div>}
+              {headerEnd && <div className="pointer-events-auto md:hidden">{headerEnd}</div>}
             </div>
           </header>
 
-          <main key={pathname} className="mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-10">
+          <main
+            key={pathname}
+            className={immersive ? "min-w-0 animate-fade-in" : "mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-10"}
+          >
             {children}
           </main>
         </div>
