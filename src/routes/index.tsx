@@ -11,6 +11,7 @@ import { FeedReelStrip } from "@/components/FeedReelStrip";
 import { FEED_PAGE_SIZE, fetchPostsPage, fetchFollowingPostsPage } from "@/lib/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { FeedPostSkeleton } from "@/components/Skeletons";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -150,12 +151,7 @@ function FeedPage() {
 
         {tab === "all" && <FeedReelStrip />}
 
-        {isLoading && (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            กำลังโหลดโพสต์...
-          </p>
-        )}
+        {isLoading && <FeedPostSkeleton count={3} />}
         {isError && !data && (
           <div
             role="alert"
