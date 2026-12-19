@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Pencil, ScrollText, Sprout, Trash2, Users, Vote } from "lucide-react";
@@ -12,6 +12,11 @@ import { ECT_BALLOT_COLOR, ECT_CONTESTS, ECT_CONTEST_LABEL, ECT_COUNTRY } from "
 import { deleteEctParty, errorMessage, fetchEctPartyBySlug } from "@/lib/queries";
 
 export const Route = createFileRoute("/pages/ect/$slug")({
+  // ปิดหน้าเลือกตั้ง: การเลือกตั้งจบแล้ว จึงส่งกลับหน้าเพจ
+  // (ลบบรรทัด beforeLoad นี้ถ้าต้องการเปิดหน้ากลับมา โค้ดหน้าเดิมยังอยู่ครบ)
+  beforeLoad: () => {
+    throw redirect({ to: "/pages" });
+  },
   head: () => ({
     meta: [
       { title: "เพจหาเสียงพรรค — Fā Taek Social" },

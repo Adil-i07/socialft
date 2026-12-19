@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, CalendarDays, ClipboardCopy, ExternalLink, MessageCircle, Sprout, Vote } from "lucide-react";
@@ -30,6 +30,11 @@ import {
 import { fetchEctParties } from "@/lib/queries";
 
 export const Route = createFileRoute("/pages/ect/")({
+  // ปิดหน้าเลือกตั้ง: การเลือกตั้งจบแล้ว จึงส่งกลับหน้าเพจ
+  // (ลบบรรทัด beforeLoad นี้ถ้าต้องการเปิดหน้ากลับมา โค้ดหน้าเดิมยังอยู่ครบ)
+  beforeLoad: () => {
+    throw redirect({ to: "/pages" });
+  },
   head: () => ({
     meta: [
       { title: "เลือกตั้งทั่วไป ประเทศฝาแตก — Fā Taek Social" },
