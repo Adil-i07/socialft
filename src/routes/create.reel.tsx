@@ -124,7 +124,17 @@ function CreateReelPage() {
   }
 
   return (
-    <AppShell showFloatingPostButton={false}>
+    <AppShell
+      showFloatingPostButton={false}
+      headerBack={goBack}
+      // มือถือ: ปุ่มโพสต์ทรงแคปซูลอยู่แถบบนแทนปุ่มค้นหา/แจ้งเตือน
+      headerAction={
+        <Button className="h-10 rounded-full px-5 shadow-[var(--shadow-card)]" disabled={busy} onClick={() => void submit()}>
+          {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {busy ? "กำลังอัปโหลด..." : "โพสต์รีล"}
+        </Button>
+      }
+    >
       <div className="mx-auto max-w-xl space-y-5">
         <div className="flex items-center gap-3">
           <button
@@ -132,7 +142,7 @@ function CreateReelPage() {
             aria-label="ย้อนกลับ"
             title="ย้อนกลับ"
             onClick={goBack}
-            className="press grid size-10 shrink-0 place-items-center rounded-full hover:bg-secondary"
+            className="press hidden size-10 shrink-0 place-items-center rounded-full hover:bg-secondary md:grid"
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -140,7 +150,8 @@ function CreateReelPage() {
             <Clapperboard className="size-6" aria-hidden />
             อัปโหลดรีล
           </h1>
-          <Button disabled={busy} onClick={() => void submit()}>
+          {/* เดสก์ท็อปเท่านั้น (มือถือใช้ปุ่มที่แถบบน) */}
+          <Button className="hidden md:inline-flex" disabled={busy} onClick={() => void submit()}>
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {busy ? "กำลังอัปโหลด..." : "โพสต์รีล"}
           </Button>

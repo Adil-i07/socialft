@@ -1,9 +1,10 @@
+import { useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Pencil } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
-import { Composer } from "@/components/Composer";
+import { Composer, type ComposerHandle } from "@/components/Composer";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchGroups, fetchPages } from "@/lib/queries";
@@ -22,6 +23,8 @@ function CreatePostPage() {
   const { profile, loading } = useAuth();
   const navigate = useNavigate();
   const router = useRouter();
+  const composerRef = useRef<ComposerHandle>(null);
+  const [status, setStatus] = useState({ busy: false, isWiki: false });
 
   const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
   const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
@@ -52,16 +55,34 @@ function CreatePostPage() {
     );
   }
 
+  const label = status.busy ? "กำลังบันทึก..." : status.isWiki ? "บันทึกบทความ" : "โพสต์เลย";
+  const submit = () => composerRef.current?.submit();
+
   return (
-    <AppShell showFloatingPostButton={false}>
+    <AppShell
+      showFloatingPostButton={false}
+      headerBack={goBack}
+      // มือถือ: ปุ่มโพสต์ทรงแคปซูลอยู่แถบบนแทนปุ่มค้นหา/แจ้งเตือน
+      headerAction={
+        <Button
+          className="h-10 rounded-full px-5 shadow-[var(--shadow-card)]"
+          disabled={status.busy}
+          onClick={submit}
+        >
+          {status.busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {label}
+        </Button>
+      }
+    >
       <div className="mx-auto max-w-2xl space-y-5">
         <div className="flex items-center gap-3">
+          {/* เดสก์ท็อป: ปุ่มย้อนกลับอยู่ในหน้า / มือถือ: อยู่ที่แถบบนแทนปุ่มเมนู */}
           <button
             type="button"
             aria-label="ย้อนกลับ"
             title="ย้อนกลับ"
             onClick={goBack}
-            className="press grid size-10 shrink-0 place-items-center rounded-full hover:bg-secondary"
+            className="press hidden size-10 shrink-0 place-items-center rounded-full hover:bg-secondary md:grid"
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -69,15 +90,23 @@ function CreatePostPage() {
             <Pencil className="size-6" aria-hidden />
             สร้างโพสต์ใหม่
           </h1>
+          {/* เดสก์ท็อป: ปุ่มโพสต์ตำแหน่งเดียวกับปุ่มโพสต์รีล */}
+          <Button className="hidden md:inline-flex" disabled={status.busy} onClick={submit}>
+            {status.busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {label}
+          </Button>
         </div>
 
         <p className="text-sm text-muted-foreground">
           เขียนข้อความ แนบภาพ/วิดีโอ ใส่ HTML embed หรือบันทึกเข้าสารานุกรมเสรี
         </p>
 
-        {/* ใช้ Composer ตัวเดิมทั้งหมด (ลอจิกโพสต์/อัปโหลด/สารานุกรมไม่เปลี่ยน) */}
+        {/* ใช้ Composer ตัวเดิมทั้งหมด (ลอจิกโพสต์/อัปโหลด/สารานุกรมไม่เปลี่ยน) แต่ซ่อนปุ่มท้ายฟอร์ม */}
         <Composer
+          ref={composerRef}
           bare
+          hideSubmit
+          onStatusChange={setStatus}
           onDone={() => void navigate({ to: "/" })}
           targets={{
             pages: pages.map((p) => ({ id: p.id as string, name: p.name as string })),
