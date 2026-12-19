@@ -13,6 +13,7 @@ export type Profile = {
   cover_url: string | null;
   bio: string | null;
   website: string | null;
+  status?: string | null;
   roles: string;
   created_at: string;
 };
