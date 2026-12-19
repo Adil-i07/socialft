@@ -2,7 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useState } from "react";
-import { CalendarDays, Globe, Link2, Loader2, MapPin, Pencil, Search, UserCheck, UserPlus } from "lucide-react";
+import {
+  CalendarDays,
+  Globe,
+  Link2,
+  Loader2,
+  MapPin,
+  Pencil,
+  Search,
+  Send,
+  Share2,
+  UserCheck,
+  UserPlus,
+} from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PostCard } from "@/components/PostCard";
@@ -79,6 +91,29 @@ function ProfilePage() {
     }
   };
 
+  // แชร์โปรไฟล์: ใช้ Web Share API ถ้ามี (มือถือ) ไม่งั้นคัดลอกลิงก์แทน
+  const shareProfile = async () => {
+    const url = `${window.location.origin}/profile/${username}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: user?.display_name || username, url });
+        return;
+      } catch {
+        // ผู้ใช้ยกเลิกการแชร์ -> ตกไปคัดลอกลิงก์
+      }
+    }
+    void copyLink();
+  };
+
+  const inviteFriends = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      toast.success("คัดลอกลิงก์เชิญเพื่อนแล้ว");
+    } catch {
+      toast.error("คัดลอกไม่สำเร็จ");
+    }
+  };
+
   const toggleFollow = async () => {
     if (!me || !user) {
       toast.error("กรุณาเข้าสู่ระบบก่อน");
@@ -120,69 +155,157 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <section className="overflow-hidden rounded-2xl border border-border bg-card">
-          <CoverBanner value={user.cover_url} className="rounded-none border-0" />
-          <div className="-mt-10 flex flex-wrap items-end gap-4 px-5 pb-4">
-            <UserAvatar value={user.avatar_url} size={88} className="border-4 border-card" />
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-2xl font-bold">{user.display_name || user.username}</h1>
-              <p className="text-sm text-muted-foreground">@{user.username}</p>
+      <div className="space-y-6">
+        <section className="grid gap-6 lg:grid-cols-2">
+          {/* มือถือ: ปกอยู่บน / เดสก์ท็อป: ปกอยู่ฝั่งขวา */}
+          <div className="lg:order-2">
+            <CoverBanner
+              value={user.cover_url}
+              className="h-44 rounded-3xl border-0 bg-muted sm:h-56 lg:h-[340px]"
+            />
+          </div>
+
+          <div className="relative -mt-12 space-y-4 lg:order-1 lg:mt-0">
+            <div className="flex items-end justify-between px-1">
+              <UserAvatar
+                value={user.avatar_url}
+                size={96}
+                className="border-4 border-background shadow-[var(--shadow-card)]"
+              />
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                  aria-label="คัดลอกลิงก์"
+                  title="คัดลอกลิงก์"
+                  onClick={() => void copyLink()}
+                >
+                  <Link2 className="size-5" />
+                </Button>
+                {isMe && (
+                  <Link
+                    to="/profile/edit"
+                    aria-label="แก้ไขโปรไฟล์"
+                    title="แก้ไขโปรไฟล์"
+                    className="press grid size-10 place-items-center rounded-full hover:bg-secondary"
+                  >
+                    <Pencil className="size-5" />
+                  </Link>
+                )}
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="secondary" size="icon" aria-label="คัดลอกลิงก์" title="คัดลอกลิงก์" onClick={() => void copyLink()}>
-                <Link2 className="size-4" />
+
+            <div className="space-y-1 px-1">
+              <h1 className="truncate text-3xl font-bold">{user.display_name || user.username}</h1>
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span>@{user.username}</span>
+                <span aria-hidden>·</span>
+                <span><b className="text-foreground">{followers}</b> ผู้ติดตาม</span>
+              </p>
+            </div>
+
+            <div className="space-y-2 px-1 text-sm">
+              {user.bio && <p className="whitespace-pre-wrap text-muted-foreground">{user.bio}</p>}
+              {user.location && (
+                <p className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" />{user.location}</p>
+              )}
+              {user.website && (
+                <a
+                  href={user.website}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="flex items-center gap-2 text-primary-deep hover:underline"
+                >
+                  <Globe className="size-4" />{user.website}
+                </a>
+              )}
+              {links.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {links.map((l, i) => (
+                    <a
+                      key={i}
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold hover:bg-accent"
+                    >
+                      <Link2 className="size-3" />{l.label || l.url}
+                    </a>
+                  ))}
+                </div>
+              )}
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <CalendarDays className="size-3.5" />{formatDateFT(user.created_at)}
+              </p>
+            </div>
+
+            {/* กล่องสถิติ */}
+            <div className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-3 text-center lg:max-w-md">
+              <div>
+                <div className="text-xl font-bold">{posts.length}</div>
+                <div className="text-xs text-muted-foreground">โพสต์</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{followers}</div>
+                <div className="text-xs text-muted-foreground">ผู้ติดตาม</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{following}</div>
+                <div className="text-xs text-muted-foreground">กำลังติดตาม</div>
+              </div>
+            </div>
+
+            {/* ปุ่มหลัก */}
+            <div className="grid grid-cols-2 gap-3 lg:max-w-md">
+              <Button
+                className="h-12 gap-2 rounded-full bg-foreground text-background hover:bg-foreground/90"
+                onClick={() => void shareProfile()}
+              >
+                <Share2 className="size-4" />แชร์โปรไฟล์
               </Button>
               {isMe ? (
-                <Link to="/profile/edit">
-                  <Button size="icon" aria-label="แก้ไขโปรไฟล์" title="แก้ไขโปรไฟล์"><Pencil className="size-4" /></Button>
-                </Link>
+                <Button variant="secondary" className="h-12 gap-2 rounded-full" onClick={() => void inviteFriends()}>
+                  <Send className="size-4" />ชวนเพื่อน
+                </Button>
               ) : (
-                <Button size="sm" variant={followId ? "secondary" : "default"} disabled={busy} onClick={() => void toggleFollow()}>
+                <Button
+                  variant={followId ? "secondary" : "default"}
+                  className="h-12 gap-2 rounded-full"
+                  disabled={busy}
+                  onClick={() => void toggleFollow()}
+                >
                   {busy ? <Loader2 className="size-4 animate-spin" /> : followId ? <UserCheck className="size-4" /> : <UserPlus className="size-4" />}
                   {followId ? "กำลังติดตาม" : "ติดตาม"}
                 </Button>
               )}
             </div>
           </div>
-          <div className="flex gap-6 px-5 pb-3 text-sm">
-            <span><b>{posts.length}</b> <span className="text-muted-foreground">โพสต์</span></span>
-            <span><b>{followers}</b> <span className="text-muted-foreground">ผู้ติดตาม</span></span>
-            <span><b>{following}</b> <span className="text-muted-foreground">กำลังติดตาม</span></span>
-          </div>
-          <div className="space-y-2 border-t border-border px-5 py-4 text-sm">
-            {user.bio && <p className="whitespace-pre-wrap">{user.bio}</p>}
-            {user.location && <p className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="size-4" />{user.location}</p>}
-            {user.website && (
-              <a href={user.website} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1.5 text-primary-deep hover:underline">
-                <Globe className="size-4" />{user.website}
-              </a>
-            )}
-            {links.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {links.map((l, i) => (
-                  <a key={i} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold hover:bg-accent">
-                    <Link2 className="size-3" />{l.label || l.url}
-                  </a>
-                ))}
-              </div>
-            )}
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CalendarDays className="size-3.5" />{formatDateFT(user.created_at)}
-            </p>
-          </div>
         </section>
 
         <Tabs defaultValue="posts">
-          <TabsList aria-label="เลือกแสดง">
-            <TabsTrigger value="posts">โพสต์ {postsOnly.length}</TabsTrigger>
-            <TabsTrigger value="reels">รีล {reelsOnly.length}</TabsTrigger>
+          <TabsList
+            aria-label="เลือกแสดง"
+            className="h-auto w-full justify-start gap-6 rounded-none border-b border-border bg-transparent p-0"
+          >
+            <TabsTrigger
+              value="posts"
+              className="rounded-none border-b-2 border-transparent px-1 pb-3 text-base shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:shadow-none"
+            >
+              โพสต์ {postsOnly.length}
+            </TabsTrigger>
+            <TabsTrigger
+              value="reels"
+              className="rounded-none border-b-2 border-transparent px-1 pb-3 text-base shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:shadow-none"
+            >
+              รีล {reelsOnly.length}
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value="posts" className="space-y-4 pt-3">
+          <TabsContent value="posts" className="space-y-4 pt-4">
             {postsOnly.length === 0 && <Empty>ยังไม่มีโพสต์</Empty>}
             {postsOnly.map((p) => <PostCard key={p.id} post={p} />)}
           </TabsContent>
-          <TabsContent value="reels" className="space-y-4 pt-3">
+          <TabsContent value="reels" className="space-y-4 pt-4">
             {reelsOnly.length === 0 && <Empty>ยังไม่มีรีล</Empty>}
             {reelsOnly.map((r) => (
               <ReelCard key={r.id} reel={{ ...r, saves: [] } as ReelRow} active={false} />

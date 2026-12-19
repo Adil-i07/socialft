@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Megaphone, Plus, Leaf, Tag, Sprout, Vote } from "lucide-react";
+import { Megaphone, Plus, Leaf, Tag, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
@@ -89,15 +89,6 @@ function PagesPage() {
           <Megaphone className="size-7" aria-hidden />
           เพจ
         </h1>
-
-        <Link
-          to="/pages/ect"
-          className="flex items-center gap-2 rounded-3xl border border-border bg-accent p-4 text-accent-foreground card-motion"
-        >
-          <Vote className="size-5" aria-hidden />
-          <span className="font-semibold">เลือกตั้งทั่วไป ประเทศฝาแตก</span>
-          <span className="text-sm">ดูกำหนดการและเพจหาเสียงของพรรค →</span>
-        </Link>
 
         {profile && (
           <div className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
