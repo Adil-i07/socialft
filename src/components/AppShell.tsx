@@ -11,6 +11,9 @@ import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { UserAvatar } from "@/components/UserAvatar";
 import { StatusRow } from "@/components/StatusRow";
+import { ShortcutsDialog } from "@/components/ShortcutsDialog";
+import { ShortcutTooltip } from "@/components/ShortcutTooltip";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -60,6 +63,7 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [drawerUserOpen, setDrawerUserOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // ปิดลิ้นชักเมนูและช่องค้นหาเมื่อเปลี่ยนหน้า
   useEffect(() => {
@@ -69,15 +73,26 @@ export function AppShell({
     setSearchOpen(false);
   }, [pathname]);
 
-  // มือถือ: ปิดช่องค้นหาด้วยปุ่ม Esc (หรือกดพื้นที่ว่างตามที่ทำไว้ด้านล่าง)
-  useEffect(() => {
-    if (!searchOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSearchOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [searchOpen]);
+  // คีย์ลัด: / ค้นหา · ? สรุปคีย์ลัด · Esc ปิด/ย้อนกลับ · 1–9 ไปตามเมนูซ้าย · Ctrl/⇧⌘ + O U P
+  useKeyboardShortcuts({
+    navRoutes: SIDEBAR_NAV.map((n) => n.to as string),
+    onToggleHelp: () => setHelpOpen((v) => !v),
+    onFocusSearch: () => {
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        const input = document.querySelector<HTMLInputElement>("[data-ft-search] input");
+        input?.focus();
+        input?.select();
+      } else {
+        setSearchOpen(true); // มือถือ: เปิดช่องค้นหา (SearchBox โฟกัสเองด้วย autoFocus)
+      }
+    },
+    // ช่องค้นหามือถือเปิดอยู่ -> Esc ปิดช่องนี้ก่อน (ไม่ย้อนหน้า)
+    onEscape: () => {
+      if (!searchOpen) return false;
+      setSearchOpen(false);
+      return true;
+    },
+  });
 
   useRealtime(profile?.id);
   useSwipeNav();
@@ -185,7 +200,7 @@ export function AppShell({
           F
         </Link>
         <nav aria-label="เมนูหลัก" className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {SIDEBAR_NAV.map((item) => {
+          {SIDEBAR_NAV.map((item, index) => {
             const active =
               item.to === "/"
                 ? feedActive
@@ -193,23 +208,26 @@ export function AppShell({
                   ? pathname.startsWith("/my-communities")
                   : isActive(item.to);
             return (
-              <Link key={item.to} to={item.to} title={item.label} aria-label={item.label} className={railItem(active)}>
-                <item.icon className="size-6" aria-hidden />
-                <span>{item.short}</span>
-              </Link>
+              <ShortcutTooltip key={item.to} label={item.label} keys={[String(index + 1)]} side="right">
+                <Link to={item.to} aria-label={item.label} className={railItem(active)}>
+                  <item.icon className="size-6" aria-hidden />
+                  <span>{item.short}</span>
+                </Link>
+              </ShortcutTooltip>
             );
           })}
           {profile?.username && (
-            <Link
-              to="/profile/$username"
-              params={{ username: profile.username }}
-              title="โปรไฟล์ของฉัน"
-              aria-label="โปรไฟล์ของฉัน"
-              className={railItem(profileActive)}
-            >
-              <User className="size-6" aria-hidden />
-              <span>โปรไฟล์</span>
-            </Link>
+            <ShortcutTooltip label="โปรไฟล์ของฉัน" shortcut="profile" side="right">
+              <Link
+                to="/profile/$username"
+                params={{ username: profile.username }}
+                aria-label="โปรไฟล์ของฉัน"
+                className={railItem(profileActive)}
+              >
+                <User className="size-6" aria-hidden />
+                <span>โปรไฟล์</span>
+              </Link>
+            </ShortcutTooltip>
           )}
         </nav>
         {session ? (
@@ -274,7 +292,13 @@ export function AppShell({
                 </button>
               )}
 
-              <SearchBox className="pointer-events-auto hidden w-full max-w-sm md:block" />
+              <div data-ft-search className="pointer-events-auto hidden w-full max-w-sm md:block">
+                <ShortcutTooltip label="ค้นหา" shortcut="search" side="bottom">
+                  <div>
+                    <SearchBox className="w-full" />
+                  </div>
+                </ShortcutTooltip>
+              </div>
               <div className="flex-1" />
 
               {!headerAction && (
@@ -463,6 +487,8 @@ export function AppShell({
           </Link>
         )}
       </nav>
+
+      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
       {showFloatingPostButton && <FloatingPostButton />}
     </div>

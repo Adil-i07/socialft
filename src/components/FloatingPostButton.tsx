@@ -3,6 +3,7 @@ import { Clapperboard, Plus, SquarePen, X } from "lucide-react";
 
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
+import { ShortcutTooltip } from "@/components/ShortcutTooltip";
 
 /** ปุ่มโพสต์ลอยมุมขวาล่าง กดแล้วเลือก "สร้างโพสต์" หรือ "อัปโหลดรีล" (รีลเปิดเป็นหน้าใหม่) */
 export function FloatingPostButton() {
@@ -24,24 +25,28 @@ export function FloatingPostButton() {
           <div className="w-44 space-y-0.5 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)] animate-scale-in origin-bottom-right">
             <ComposerDialog
               trigger={
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
-                >
-                  <SquarePen className="mr-2 inline size-4" aria-hidden /> สร้างโพสต์
-                </button>
+                <ShortcutTooltip label="สร้างโพสต์" shortcut="createPost" side="left">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
+                  >
+                    <SquarePen className="mr-2 inline size-4" aria-hidden /> สร้างโพสต์
+                  </button>
+                </ShortcutTooltip>
               }
             />
             <ReelUploader
               trigger={
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
-                >
-                  <Clapperboard className="mr-2 inline size-4" aria-hidden /> อัปโหลดรีล
-                </button>
+                <ShortcutTooltip label="อัปโหลดรีล" shortcut="uploadReel" side="left">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
+                  >
+                    <Clapperboard className="mr-2 inline size-4" aria-hidden /> อัปโหลดรีล
+                  </button>
+                </ShortcutTooltip>
               }
             />
           </div>
