@@ -50,6 +50,13 @@
       "when": 1796616279915,
       "tag": "0006_scope_calendarft_note_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797727238349,
+      "tag": "0007_bind_public_media_to_owner",
+      "breakpoints": true
     }
   ]
 }

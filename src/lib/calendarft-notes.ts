@@ -7,9 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
  * หมายเหตุ: ค่าใน VITE_* / ค่าคงที่ฝั่งเบราว์เซอร์ใครเปิด DevTools ก็เห็น จึงเป็นการกันคนทั่วไปเท่านั้น ไม่ใช่ความลับจริง
  */
 const SCRIPT_URL: string =
-  (import.meta.env.VITE_CALENDARFT_SCRIPT_URL as string | undefined) ??
+  (import.meta.env["VITE_CALENDARFT_SCRIPT_URL"] as string | undefined) ??
   "https://script.google.com/macros/s/AKfycbyddyo1voMvA3MO3TOffcLj0wu1APIU88krxWZzeM0xBKbrNAjjKV1_UXGJN9xhPR4/exec"; // ลงท้าย /exec
-const WRITE_TOKEN: string = (import.meta.env.VITE_CALENDARFT_TOKEN as string | undefined) ?? "Panrat15776";
+const WRITE_TOKEN: string = (import.meta.env["VITE_CALENDARFT_TOKEN"] as string | undefined) ?? "Panrat15776";
 
 export type NotesRequest = {
   op?: string;

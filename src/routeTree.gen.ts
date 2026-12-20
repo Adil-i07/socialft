@@ -20,6 +20,8 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport } from './routes/ไว้อาลัย'
+import { Route as CreatePostRouteImport } from './routes/create.post'
+import { Route as CreateReelRouteImport } from './routes/create.reel'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
 import { Route as EncyclopediaSlugRouteImport } from './routes/encyclopedia.$slug'
 import { Route as Flood139RouteImport } from './routes/flood/1-39'
@@ -89,6 +91,16 @@ const Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route =
       getParentRoute: () => rootRouteImport,
     } as any,
   )
+const CreatePostRoute = CreatePostRouteImport.update({
+  id: '/create/post',
+  path: '/create/post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateReelRoute = CreateReelRouteImport.update({
+  id: '/create/reel',
+  path: '/create/reel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EncyclopediaIndexRoute = EncyclopediaIndexRouteImport.update({
   id: '/encyclopedia/',
   path: '/encyclopedia/',
@@ -152,6 +164,8 @@ export interface FileRoutesByFullPath {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/post': typeof CreatePostRoute
+  '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -175,6 +189,8 @@ export interface FileRoutesByTo {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/post': typeof CreatePostRoute
+  '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -199,6 +215,8 @@ export interface FileRoutesById {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/post': typeof CreatePostRoute
+  '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
   '/flood/1-39': typeof Flood139Route
   '/pages/$slug': typeof PagesSlugRoute
@@ -224,6 +242,8 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/post'
+    | '/create/reel'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -247,6 +267,8 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/post'
+    | '/create/reel'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -270,6 +292,8 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/post'
+    | '/create/reel'
     | '/encyclopedia/$slug'
     | '/flood/1-39'
     | '/pages/$slug'
@@ -294,6 +318,8 @@ export interface RootRouteChildren {
   ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  CreatePostRoute: typeof CreatePostRoute
+  CreateReelRoute: typeof CreateReelRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
   Flood139Route: typeof Flood139Route
   PagesSlugRoute: typeof PagesSlugRoute
@@ -385,6 +411,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create/post': {
+      id: '/create/post'
+      path: '/create/post'
+      fullPath: '/create/post'
+      preLoaderRoute: typeof CreatePostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/reel': {
+      id: '/create/reel'
+      path: '/create/reel'
+      fullPath: '/create/reel'
+      preLoaderRoute: typeof CreateReelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/encyclopedia/': {
       id: '/encyclopedia/'
       path: '/encyclopedia'
@@ -471,6 +511,8 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route:
     Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route,
+  CreatePostRoute: CreatePostRoute,
+  CreateReelRoute: CreateReelRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,
   Flood139Route: Flood139Route,
   PagesSlugRoute: PagesSlugRoute,

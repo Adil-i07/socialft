@@ -25,7 +25,8 @@ function safeUrl(raw: string): string | null {
   if (!u || /[\u0000-\u0020\u007f]/.test(u)) return null;
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(u);
   if (scheme) {
-    const sc = scheme[1].toLowerCase();
+    const sc = scheme[1]?.toLowerCase();
+    if (!sc) return null;
     return sc === "http" || sc === "https" || sc === "mailto" ? u : null;
   }
   return `https://${u.replace(/^\/+/, "")}`;
@@ -102,6 +103,7 @@ function expand(s: string, store: string[]): string {
 export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
   const text = escapeHtml(source.replace(/\r\n?/g, "\n").replace(/[\uE000\uE001]/g, ""));
   const lines = text.split("\n");
+  const lineAt = (index: number): string => lines[index] ?? "";
   const store: string[] = [];
   const out: string[] = [];
   const inl = (t: string) => inline(t, mode, store);
@@ -124,7 +126,7 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
 
   let i = 0;
   while (i < lines.length) {
-    const line = lines[i];
+    const line = lineAt(i);
     if (/^\s*$/.test(line)) {
       i++;
       continue;
@@ -133,7 +135,7 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
     if (/^```/.test(line)) {
       const buf: string[] = [];
       i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
+      while (i < lines.length && !/^```\s*$/.test(lineAt(i))) buf.push(lineAt(i++));
       i++;
       out.push(`<pre class="ft-pre"><code>${buf.join("\n")}</code></pre>`);
       continue;
@@ -141,14 +143,16 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
 
     let m = reHeading.exec(line);
     if (m) {
-      const lv = Math.min(m[1].length, 3);
-      out.push(`<h${lv}>${inl(m[2].trim())}</h${lv}>`);
+      const hashes = m[1] ?? "#";
+      const heading = m[2] ?? "";
+      const lv = Math.min(hashes.length, 3);
+      out.push(`<h${lv}>${inl(heading.trim())}</h${lv}>`);
       i++;
       continue;
     }
 
     if (mode === "ft" && (m = reSub.exec(line))) {
-      out.push(`<p class="ft-subtext">${inl(m[1].trim())}</p>`);
+      out.push(`<p class="ft-subtext">${inl((m[1] ?? "").trim())}</p>`);
       i++;
       continue;
     }
@@ -161,8 +165,8 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
 
     if (reQuote.test(line)) {
       const buf: string[] = [];
-      while (i < lines.length && (m = reQuote.exec(lines[i]))) {
-        buf.push(inl(m[1]));
+      while (i < lines.length && (m = reQuote.exec(lineAt(i)))) {
+        buf.push(inl(m[1] ?? ""));
         i++;
       }
       out.push(`<blockquote>${buf.join("<br />")}</blockquote>`);
@@ -173,8 +177,8 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
       const ordered = !reUl.test(line);
       const re = ordered ? reOl : reUl;
       const items: string[] = [];
-      while (i < lines.length && (m = re.exec(lines[i]))) {
-        items.push(`<li>${inl(m[1])}</li>`);
+      while (i < lines.length && (m = re.exec(lineAt(i)))) {
+        items.push(`<li>${inl(m[1] ?? "")}</li>`);
         i++;
       }
       out.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
@@ -182,8 +186,8 @@ export function renderMarkup(source: string, mode: MarkupMode = "ft"): string {
     }
 
     const buf: string[] = [];
-    while (i < lines.length && !/^\s*$/.test(lines[i]) && (buf.length === 0 || !isBlockStart(lines[i]))) {
-      buf.push(inl(lines[i]));
+    while (i < lines.length && !/^\s*$/.test(lineAt(i)) && (buf.length === 0 || !isBlockStart(lineAt(i)))) {
+      buf.push(inl(lineAt(i)));
       i++;
     }
     out.push(`<p>${buf.join("<br />")}</p>`);

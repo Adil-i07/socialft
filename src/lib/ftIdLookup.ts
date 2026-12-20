@@ -73,7 +73,11 @@ export async function lookupFtId(id: string, signal?: AbortSignal): Promise<Look
   if (!/^\d{13}$/.test(id)) return { status: "error", message: "กรอกเลข 13 หลักให้ครบ" };
   let res: Response;
   try {
-    res = await fetch(FT_ID_SCRIPT_URL, { method: "GET", cache: "no-store", signal });
+    res = await fetch(FT_ID_SCRIPT_URL, {
+      method: "GET",
+      cache: "no-store",
+      ...(signal ? { signal } : {}),
+    });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") {
       return { status: "error", message: "การเชื่อมต่อใช้เวลานานเกินไป ลองใหม่อีกครั้ง" };
