@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/useAuth";
+import { consumeLoginHint } from "@/lib/accounts";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -36,6 +37,15 @@ function AuthPage() {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [hintName, setHintName] = useState<string | null>(null);
+
+  // มาจาก "สลับบัญชี" ที่เซสชันหมดอายุ: กรอกอีเมลรอไว้ให้
+  useEffect(() => {
+    const hint = consumeLoginHint();
+    if (!hint) return;
+    if (hint.email) setEmail(hint.email);
+    setHintName(hint.username);
+  }, []);
 
   useEffect(() => {
     if (session) void navigate({ to: "/", replace: true });
@@ -92,6 +102,9 @@ function AuthPage() {
           <p className="text-sm text-muted-foreground">
             เข้าสู่ระบบด้วยอีเมลเดิมของคุณเพื่อกู้คืนบัญชีอัตโนมัติ
           </p>
+          {hintName && (
+            <p className="mt-1 text-xs text-primary-deep">เข้าสู่ระบบอีกครั้งสำหรับ @{hintName}</p>
+          )}
         </div>
 
         <Button className="w-full gap-2" variant="secondary" onClick={() => void google()}>
