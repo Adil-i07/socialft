@@ -16,6 +16,7 @@ import {
   disableBrowserNotify,
   enableBrowserNotify,
 } from "@/lib/browserNotify";
+import { FtIdLookup } from "@/components/FtIdLookup";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -51,6 +52,7 @@ function SettingsPage() {
   useEffect(() => {
     setNotifOn(browserNotifyEnabled());
   }, []);
+  
 
   const toggleNotif = async () => {
     if (notifOn) {
@@ -185,7 +187,14 @@ function SettingsPage() {
             </Button>
           </div>
         </section>
-
+  <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
+          <h2 className="font-semibold">🪪 ตรวจสอบเลขบัตรประชาชนฝาแตก (13 หลัก)</h2>
+          <p className="text-sm text-muted-foreground">
+            ตรวจสอบแบบอ่านอย่างเดียว ไม่แก้ไขข้อมูลในทะเบียนต้นทาง
+          </p>
+          <FtIdLookup />
+        </section>
+        
         <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="font-semibold">🔔 การแจ้งเตือนบนเบราว์เซอร์</h2>
           <p className="text-sm text-muted-foreground">
