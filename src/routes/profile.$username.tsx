@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  Camera,
   CalendarDays,
+  Check,
   Globe,
   Link2,
   Loader2,
@@ -14,6 +16,7 @@ import {
   Share2,
   UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -34,6 +37,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ReelCard } from "@/components/ReelCard";
 import { formatDateFT } from "@/lib/ft-date";
 import { getStatus } from "@/lib/status";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { Textarea } from "@/components/ui/textarea";
+import { uploadMedia } from "@/lib/media";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/profile/$username")({
   head: ({ params }) => ({
@@ -57,9 +64,27 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function ProfilePage() {
   const { username } = Route.useParams();
-  const { profile: me } = useAuth();
+  const { profile: me, refreshProfile } = useAuth();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+
+  // โหมดแก้ไขในหน้าโปรไฟล์ (เห็นผลจริงทันที)
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [bioDraft, setBioDraft] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
+
+  // ล้าง object URL เมื่อเปลี่ยนรูปหรือออกจากหน้า
+  useEffect(() => () => { if (avatarPreview) URL.revokeObjectURL(avatarPreview); }, [avatarPreview]);
+  useEffect(() => () => { if (coverPreview) URL.revokeObjectURL(coverPreview); }, [coverPreview]);
+  // เปิดโปรไฟล์ของคนอื่น/เปลี่ยนหน้า -> ออกจากโหมดแก้ไข
+  useEffect(() => { setEditing(false); }, [username]);
 
   const { data: user, isLoading } = useQuery({
     queryKey: ["profile", username],
@@ -133,6 +158,77 @@ function ProfilePage() {
     }
   };
 
+  const startEdit = () => {
+    if (!user) return;
+    setNameDraft(user.display_name ?? "");
+    setBioDraft(user.bio ?? "");
+    setAvatarFile(null);
+    setCoverFile(null);
+    setAvatarPreview(null);
+    setCoverPreview(null);
+    setEditing(true);
+  };
+
+  const cancelEdit = () => {
+    setEditing(false);
+    setAvatarFile(null);
+    setCoverFile(null);
+    setAvatarPreview(null);
+    setCoverPreview(null);
+  };
+
+  const pickImage = (file: File | null, kind: "avatar" | "cover") => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("เลือกไฟล์ภาพเท่านั้น");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("ไฟล์ภาพใหญ่เกิน 10 MB");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    if (kind === "avatar") {
+      setAvatarFile(file);
+      setAvatarPreview(url);
+    } else {
+      setCoverFile(file);
+      setCoverPreview(url);
+    }
+  };
+
+  const saveEdit = async () => {
+    if (!me || !user || me.id !== user.id) return;
+    setSaving(true);
+    try {
+      const patch: { display_name: string | null; bio: string | null; avatar_url?: string; cover_url?: string } = {
+        display_name: nameDraft.trim().slice(0, 60) || null,
+        bio: bioDraft.trim().slice(0, 1000) || null,
+      };
+      if (avatarFile) {
+        const up = await uploadMedia(avatarFile, me.id);
+        if (up.type !== "image") throw new Error("รูปโปรไฟล์ต้องเป็นไฟล์ภาพ");
+        patch.avatar_url = up.path;
+      }
+      if (coverFile) {
+        const up = await uploadMedia(coverFile, me.id);
+        if (up.type !== "image") throw new Error("รูปปกต้องเป็นไฟล์ภาพ");
+        patch.cover_url = up.path;
+      }
+      const { error } = await supabase.from("profiles").update(patch).eq("id", me.id);
+      if (error) throw new Error(error.message);
+      await refreshProfile();
+      await qc.invalidateQueries({ queryKey: ["profile"] });
+      void qc.invalidateQueries({ queryKey: ["posts"] });
+      toast.success("บันทึกโปรไฟล์แล้ว");
+      cancelEdit();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "บันทึกไม่สำเร็จ");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <AppShell>
@@ -149,6 +245,7 @@ function ProfilePage() {
   }
 
   const isMe = me?.id === user.id;
+  const editMode = editing && isMe;
   const followers = followCounts?.followers ?? 0;
   const following = followCounts?.following ?? 0;
   const postsOnly = posts.filter((p) => p.kind !== "reel");
@@ -159,21 +256,79 @@ function ProfilePage() {
       <div className="space-y-6">
         <section className="grid gap-6 lg:grid-cols-2">
           {/* มือถือ: ปกอยู่บน / เดสก์ท็อป: ปกอยู่ฝั่งขวา */}
-          <div className="lg:order-2">
-            <CoverBanner
-              value={user.cover_url}
-              className="h-44 rounded-3xl border-0 bg-muted sm:h-56 lg:h-[340px]"
-            />
+          <div className="relative lg:order-2">
+            {editMode && coverPreview ? (
+              <div className="h-44 overflow-hidden rounded-3xl bg-muted sm:h-56 lg:h-[340px]">
+                <img src={coverPreview} alt="" className="size-full object-cover" />
+              </div>
+            ) : (
+              <CoverBanner
+                value={user.cover_url}
+                className="h-44 rounded-3xl border-0 bg-muted sm:h-56 lg:h-[340px]"
+              />
+            )}
+            {editMode && (
+              <>
+                <input
+                  ref={coverInput}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    pickImage(e.target.files?.[0] ?? null, "cover");
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => coverInput.current?.click()}
+                  className="press absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-foreground/60 px-3 py-1.5 text-xs font-semibold text-background backdrop-blur"
+                >
+                  <Camera className="size-4" aria-hidden /> เปลี่ยนรูปปก
+                </button>
+              </>
+            )}
           </div>
 
           <div className="relative -mt-12 space-y-4 lg:order-1 lg:mt-0">
             <div className="flex items-end justify-between px-1">
-              <UserAvatar
-                value={user.avatar_url}
-                size={96}
-                status={user.status}
-                className="border-4 border-background shadow-[var(--shadow-card)]"
-              />
+              <div className="relative">
+                {editMode && avatarPreview ? (
+                  <span className="inline-grid size-24 overflow-hidden rounded-full border-4 border-background bg-secondary shadow-[var(--shadow-card)]">
+                    <img src={avatarPreview} alt="" className="size-full object-cover" />
+                  </span>
+                ) : (
+                  <UserAvatar
+                    value={user.avatar_url}
+                    size={96}
+                    status={user.status}
+                    className="border-4 border-background shadow-[var(--shadow-card)]"
+                  />
+                )}
+                {editMode && (
+                  <>
+                    <input
+                      ref={avatarInput}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        pickImage(e.target.files?.[0] ?? null, "avatar");
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      aria-label="เปลี่ยนรูปโปรไฟล์"
+                      title="เปลี่ยนรูปโปรไฟล์"
+                      onClick={() => avatarInput.current?.click()}
+                      className="press absolute inset-0 grid place-items-center rounded-full bg-foreground/35 text-background"
+                    >
+                      <Camera className="size-6" aria-hidden />
+                    </button>
+                  </>
+                )}
+              </div>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
@@ -185,21 +340,47 @@ function ProfilePage() {
                 >
                   <Link2 className="size-5" />
                 </Button>
-                {isMe && (
-                  <Link
-                    to="/profile/edit"
+                {isMe && !editMode && (
+                  <button
+                    type="button"
                     aria-label="แก้ไขโปรไฟล์"
                     title="แก้ไขโปรไฟล์"
+                    onClick={startEdit}
                     className="press grid size-10 place-items-center rounded-full hover:bg-secondary"
                   >
                     <Pencil className="size-5" />
-                  </Link>
+                  </button>
+                )}
+                {editMode && (
+                  <>
+                    <Button variant="secondary" size="sm" className="gap-1.5 rounded-full" disabled={saving} onClick={cancelEdit}>
+                      <X className="size-4" aria-hidden /> ยกเลิก
+                    </Button>
+                    <Button size="sm" className="gap-1.5 rounded-full" disabled={saving} onClick={() => void saveEdit()}>
+                      {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
+                      บันทึก
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
 
             <div className="space-y-1 px-1">
-              <h1 className="truncate text-3xl font-bold">{user.display_name || user.username}</h1>
+              {editMode ? (
+                <input
+                  value={nameDraft}
+                  maxLength={60}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  placeholder={user.username}
+                  aria-label="ชื่อที่แสดง"
+                  className="w-full rounded-lg border border-dashed border-primary-deep/50 bg-transparent px-2 py-1 text-3xl font-bold outline-none focus:border-primary-deep"
+                />
+              ) : (
+                <h1 className="flex items-center gap-1.5 text-3xl font-bold">
+                  <span className="truncate">{user.display_name || user.username}</span>
+                  <VerifiedBadge username={user.username} />
+                </h1>
+              )}
               <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>@{user.username}</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground">
@@ -212,7 +393,27 @@ function ProfilePage() {
             </div>
 
             <div className="space-y-2 px-1 text-sm">
-              {user.bio && <p className="whitespace-pre-wrap text-muted-foreground">{user.bio}</p>}
+              {editMode ? (
+                <div className="space-y-1">
+                  <Textarea
+                    value={bioDraft}
+                    rows={4}
+                    maxLength={1000}
+                    onChange={(e) => setBioDraft(e.target.value)}
+                    placeholder="เล่าเกี่ยวกับตัวคุณ..."
+                    aria-label="ประวัติส่วนตัว"
+                    className="border-dashed text-sm"
+                  />
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <Link to="/profile/edit" className="text-primary-deep hover:underline">
+                      แก้ไขที่อยู่ เว็บไซต์ และลิงก์ภายนอก →
+                    </Link>
+                    <span>{bioDraft.length}/1000</span>
+                  </div>
+                </div>
+              ) : (
+                user.bio && <p className="whitespace-pre-wrap text-muted-foreground">{user.bio}</p>
+              )}
               {user.location && (
                 <p className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" />{user.location}</p>
               )}

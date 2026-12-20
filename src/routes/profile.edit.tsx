@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { Globe, KeyRound, Link2, Loader2, MapPin, MessageSquare, Palette, Plus, Save, Tag, Trash2, User, type LucideIcon } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { ImageUploadField } from "@/components/ImageUploadField";
@@ -28,6 +29,19 @@ export const Route = createFileRoute("/profile/edit")({
 });
 
 type SocialLink = { label: string; url: string };
+
+/** ช่องกรอกพร้อมป้ายไอคอน (แทนอิโมจิใน placeholder เดิม) */
+function Field({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+        <Icon className="size-4" aria-hidden />
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
 
 function parseLinks(value: unknown): SocialLink[] {
   if (!Array.isArray(value)) return [];
@@ -64,8 +78,8 @@ function EditProfilePage() {
   if (!profile) {
     return (
       <AppShell>
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          🔑 กรุณาเข้าสู่ระบบเพื่อแก้ไขโปรไฟล์
+        <div className="flex items-center justify-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <KeyRound className="size-5" aria-hidden /> กรุณาเข้าสู่ระบบเพื่อแก้ไขโปรไฟล์
         </div>
       </AppShell>
     );
@@ -100,26 +114,29 @@ function EditProfilePage() {
       return;
     }
     await refreshProfile();
-    toast.success("บันทึกโปรไฟล์แล้ว ✅");
+    toast.success("บันทึกโปรไฟล์แล้ว");
     void navigate({ to: "/profile/$username", params: { username: profile.username } });
   };
 
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">🎨 แก้ไขโปรไฟล์</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
+          <Palette className="size-7" aria-hidden />
+          แก้ไขโปรไฟล์
+        </h1>
 
         <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <ImageUploadField
             label="รูปปก / ภาพหลัง"
-            emoji="🖼️"
+            emoji=""
             value={cover}
             userId={profile.id}
             onChange={setCover}
           />
           <ImageUploadField
             label="รูปโปรไฟล์"
-            emoji="🙂"
+            emoji=""
             preview="avatar"
             value={avatar}
             userId={profile.id}
@@ -128,36 +145,48 @@ function EditProfilePage() {
         </div>
 
         <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">📝 ข้อมูลส่วนตัว</h2>
-          <Input
-            placeholder="🏷️ ชื่อที่แสดง"
-            value={displayName}
-            maxLength={60}
-            onChange={(e) => setDisplayName(e.target.value)}
-          />
-          <Textarea
-            placeholder="💬 ประวัติส่วนตัว (Bio)"
-            value={bio}
-            maxLength={1000}
-            rows={4}
-            onChange={(e) => setBio(e.target.value)}
-          />
-          <Input
-            placeholder="📍 สถานที่"
-            value={location}
-            maxLength={80}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-          <Input
-            placeholder="🌐 เว็บไซต์ (https://...)"
-            value={website}
-            maxLength={200}
-            onChange={(e) => setWebsite(e.target.value)}
-          />
+          <h2 className="flex items-center gap-1.5 font-semibold">
+            <User className="size-4" aria-hidden /> ข้อมูลส่วนตัว
+          </h2>
+          <Field icon={Tag} label="ชื่อที่แสดง">
+            <Input
+              placeholder="ชื่อที่แสดง"
+              value={displayName}
+              maxLength={60}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+          </Field>
+          <Field icon={MessageSquare} label="ประวัติส่วนตัว (Bio)">
+            <Textarea
+              placeholder="เล่าเกี่ยวกับตัวคุณ"
+              value={bio}
+              maxLength={1000}
+              rows={4}
+              onChange={(e) => setBio(e.target.value)}
+            />
+          </Field>
+          <Field icon={MapPin} label="สถานที่">
+            <Input
+              placeholder="เช่น กรุงเทพฯ"
+              value={location}
+              maxLength={80}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </Field>
+          <Field icon={Globe} label="เว็บไซต์">
+            <Input
+              placeholder="https://..."
+              value={website}
+              maxLength={200}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </Field>
         </div>
 
         <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">🔗 ลิงก์ภายนอก</h2>
+          <h2 className="flex items-center gap-1.5 font-semibold">
+            <Link2 className="size-4" aria-hidden /> ลิงก์ภายนอก
+          </h2>
           {links.map((l, i) => (
             <div key={i} className="flex flex-col gap-2 sm:flex-row">
               <Input
@@ -180,9 +209,11 @@ function EditProfilePage() {
               <Button
                 variant="ghost"
                 size="sm"
+                aria-label="ลบลิงก์"
+                title="ลบลิงก์"
                 onClick={() => setLinks(links.filter((_, j) => j !== i))}
               >
-                🗑️
+                <Trash2 className="size-4" aria-hidden />
               </Button>
             </div>
           ))}
@@ -190,9 +221,10 @@ function EditProfilePage() {
             <Button
               variant="secondary"
               size="sm"
+              className="gap-1.5"
               onClick={() => setLinks([...links, { label: "", url: "" }])}
             >
-              ➕ เพิ่มลิงก์
+              <Plus className="size-4" aria-hidden /> เพิ่มลิงก์
             </Button>
           )}
         </div>
@@ -206,8 +238,9 @@ function EditProfilePage() {
           >
             ยกเลิก
           </Button>
-          <Button disabled={busy} onClick={() => void save()}>
-            {busy ? "⏳ กำลังบันทึก..." : "💾 บันทึกโปรไฟล์"}
+          <Button className="gap-1.5" disabled={busy} onClick={() => void save()}>
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+            {busy ? "กำลังบันทึก..." : "บันทึกโปรไฟล์"}
           </Button>
         </div>
       </div>
