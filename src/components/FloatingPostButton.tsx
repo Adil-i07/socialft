@@ -1,13 +1,36 @@
 import { useState } from "react";
-import { Clapperboard, Plus, SquarePen, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Clapperboard, LogIn, Plus, SquarePen, X } from "lucide-react";
 
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { ShortcutTooltip } from "@/components/ShortcutTooltip";
+import { useAuth } from "@/hooks/useAuth";
 
 /** ปุ่มโพสต์ลอยมุมขวาล่าง กดแล้วเลือก "สร้างโพสต์" หรือ "อัปโหลดรีล" (รีลเปิดเป็นหน้าใหม่) */
 export function FloatingPostButton() {
   const [open, setOpen] = useState(false);
+  const { session, loading } = useAuth();
+
+  // กำลังเช็กสถานะเข้าสู่ระบบ: ยังไม่แสดงปุ่ม (กันปุ่ม + แว้บก่อนเปลี่ยนเป็น LogIn)
+  if (loading) return null;
+
+  // ยังไม่เข้าสู่ระบบ: ปุ่มวงกลมเดิมเปลี่ยนเป็นไอคอนเข้าสู่ระบบ กดแล้วไปหน้า /auth
+  if (!session) {
+    return (
+      <div className="fixed bottom-24 right-4 z-50 pb-[env(safe-area-inset-bottom)] md:bottom-8 md:right-8">
+        <ShortcutTooltip label="เข้าสู่ระบบ" side="left">
+          <Link
+            to="/auth"
+            aria-label="เข้าสู่ระบบ"
+            className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-lift)] transition-transform active:scale-95"
+          >
+            <LogIn className="size-6" aria-hidden />
+          </Link>
+        </ShortcutTooltip>
+      </div>
+    );
+  }
 
   return (
     <div>

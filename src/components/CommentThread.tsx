@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CornerDownRight, Send, Trash2 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { RichHtml } from "@/components/RichHtml";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -98,7 +99,10 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
       <div className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
         <div className="flex items-center gap-2">
           <UserAvatar value={c.author?.avatar_url} size={24} />
-          <span className="font-semibold">{c.author?.username ?? "ผู้ใช้"}</span>
+          <span className="inline-flex items-center gap-1 font-semibold">
+            {c.author?.username ?? "ผู้ใช้"}
+            <VerifiedBadge username={c.author?.username} />
+          </span>
           <span className="text-xs text-muted-foreground">
             {formatDateTimeFT(c.created_at)}
           </span>

@@ -8,6 +8,7 @@ import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
 import { UserAvatar } from "@/components/UserAvatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { type PostRow } from "@/lib/queries";
@@ -50,13 +51,16 @@ export function PostCard({ post }: { post: PostRow }) {
         <div className="min-w-0">
           <div className="font-semibold">
             {post.author?.username ? (
-              <Link
-                to="/profile/$username"
-                params={{ username: post.author.username }}
-                className="hover:underline"
-              >
-                {post.author.username}
-              </Link>
+              <>
+                <Link
+                  to="/profile/$username"
+                  params={{ username: post.author.username }}
+                  className="hover:underline"
+                >
+                  {post.author.username}
+                </Link>
+                <VerifiedBadge username={post.author.username} className="ml-1 align-[-0.15em]" />
+              </>
             ) : (
               "ผู้ใช้"
             )}

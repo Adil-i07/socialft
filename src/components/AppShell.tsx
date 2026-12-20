@@ -14,6 +14,9 @@ import { StatusRow } from "@/components/StatusRow";
 import { ShortcutsDialog } from "@/components/ShortcutsDialog";
 import { ShortcutTooltip } from "@/components/ShortcutTooltip";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -64,6 +67,7 @@ export function AppShell({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [drawerUserOpen, setDrawerUserOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [searchDialogOpen, setSearchDialogOpen] = useState(false);
 
   // ปิดลิ้นชักเมนูและช่องค้นหาเมื่อเปลี่ยนหน้า
   useEffect(() => {
@@ -71,21 +75,20 @@ export function AppShell({
     setUserMenuOpen(false);
     setDrawerUserOpen(false);
     setSearchOpen(false);
+    setSearchDialogOpen(false);
   }, [pathname]);
+
+  // เปิดการค้นหา: เดสก์ท็อป = หน้าต่างค้นหา · มือถือ = ช่องค้นหาเต็มแถบ
+  const openSearch = () => {
+    if (window.matchMedia("(min-width: 768px)").matches) setSearchDialogOpen(true);
+    else setSearchOpen(true);
+  };
 
   // คีย์ลัด: / ค้นหา · ? สรุปคีย์ลัด · Esc ปิด/ย้อนกลับ · 1–9 ไปตามเมนูซ้าย · Ctrl/⇧⌘ + O U P
   useKeyboardShortcuts({
     navRoutes: SIDEBAR_NAV.map((n) => n.to as string),
     onToggleHelp: () => setHelpOpen((v) => !v),
-    onFocusSearch: () => {
-      if (window.matchMedia("(min-width: 768px)").matches) {
-        const input = document.querySelector<HTMLInputElement>("[data-ft-search] input");
-        input?.focus();
-        input?.select();
-      } else {
-        setSearchOpen(true); // มือถือ: เปิดช่องค้นหา (SearchBox โฟกัสเองด้วย autoFocus)
-      }
-    },
+    onFocusSearch: openSearch,
     // ช่องค้นหามือถือเปิดอยู่ -> Esc ปิดช่องนี้ก่อน (ไม่ย้อนหน้า)
     onEscape: () => {
       if (!searchOpen) return false;
@@ -162,7 +165,10 @@ export function AppShell({
         >
           <UserAvatar value={profile.avatar_url} size={40} />
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{profile.display_name || profile.username}</span>
+            <span className="flex items-center gap-1 font-semibold">
+              <span className="truncate">{profile.display_name || profile.username}</span>
+              <VerifiedBadge username={profile.username} />
+            </span>
             <span className="block truncate text-xs text-muted-foreground">@{profile.username}</span>
           </span>
         </Link>
@@ -178,6 +184,7 @@ export function AppShell({
         <Settings className="size-4" aria-hidden />
         ตั้งค่าบัญชี
       </Link>
+      <AccountSwitcher onDone={closeMenus} />
       <button
         type="button"
         onClick={() => void handleSignOut()}
@@ -292,26 +299,18 @@ export function AppShell({
                 </button>
               )}
 
-              <div data-ft-search className="pointer-events-auto hidden w-full max-w-sm md:block">
-                <ShortcutTooltip label="ค้นหา" shortcut="search" side="bottom">
-                  <div>
-                    <SearchBox className="w-full" />
-                  </div>
-                </ShortcutTooltip>
-              </div>
               <div className="flex-1" />
 
-              {!headerAction && (
+              <ShortcutTooltip label="ค้นหา" shortcut="search" side="bottom">
                 <button
                   type="button"
                   aria-label="ค้นหา"
-                  title="ค้นหา"
-                  onClick={() => setSearchOpen(true)}
-                  className="pointer-events-auto press grid size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary md:hidden"
+                  onClick={openSearch}
+                  className={`pointer-events-auto press ${headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
                 >
                   <Search className="size-5" />
                 </button>
-              )}
+              </ShortcutTooltip>
 
               <Popover>
                 <PopoverTrigger asChild>
@@ -431,7 +430,10 @@ export function AppShell({
                   >
                     <UserAvatar value={profile.avatar_url} size={44} status={profile.status ?? "available"} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{profile.display_name || profile.username}</span>
+                      <span className="flex items-center gap-1 font-semibold">
+                        <span className="truncate">{profile.display_name || profile.username}</span>
+                        <VerifiedBadge username={profile.username} />
+                      </span>
                       <span className="block truncate text-sm text-muted-foreground">@{profile.username}</span>
                     </span>
                     <ChevronUp className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -489,6 +491,17 @@ export function AppShell({
       </nav>
 
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+
+      {/* ค้นหา (เดสก์ท็อป): กดไอคอนแว่นขยายหรือคีย์ลัด / */}
+      <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
+        <DialogContent className="top-[16%] translate-y-0 gap-3 rounded-2xl p-4 sm:max-w-xl">
+          <DialogTitle className="sr-only">ค้นหา</DialogTitle>
+          <DialogDescription className="sr-only">ค้นหาโพสต์ ผู้ใช้ กลุ่ม และเพจ</DialogDescription>
+          <div className="pr-8">
+            <SearchBox className="w-full" autoFocus />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {showFloatingPostButton && <FloatingPostButton />}
     </div>
