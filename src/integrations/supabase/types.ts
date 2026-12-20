@@ -908,6 +908,7 @@ export type Database = {
           location: string | null
           roles: string
           social_links: NonNullable<Json>
+          status: string
           username: string
           website: string | null
         }
