@@ -92,7 +92,11 @@ export type SwipePeek = {
  * @param contentRef องค์ประกอบที่จะเลื่อนตามนิ้ว (ห้ามครอบปุ่ม fixed เช่น แถบล่าง)
  * @returns peekRef ผูกกับกล่องหน้าตัวอย่าง (fixed เต็มจอ) · peek ข้อมูลที่แสดงในกล่องนั้น
  */
-export function useSwipeNav({ contentRef, enabled = true }: { contentRef: RefObject<HTMLElement | null>; enabled?: boolean }) {
+export function useSwipeNav(
+  params?: { contentRef?: RefObject<HTMLElement | null>; enabled?: boolean }
+) {
+  const contentRef = params?.contentRef;
+  const enabled = params?.enabled ?? true;
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const peekRef = useRef<HTMLDivElement>(null);
