@@ -1,3 +1,18 @@
+import type { LucideIcon } from "lucide-react";
+import { Home, Compass, User } from "lucide-react"; // เปลี่ยนไอคอนตามที่ใช้จริง
+
+export type SwipeNavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+export const SWIPE_NAV: SwipeNavItem[] = [
+  { to: "/", label: "หน้าหลัก", icon: Home },
+  { to: "/explore", label: "สำรวจ", icon: Compass },
+  { to: "/profile", label: "โปรไฟล์", icon: User },
+];
+
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
