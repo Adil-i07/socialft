@@ -222,7 +222,7 @@ function ReelsPage() {
                 </ShortcutTooltip>
               }
             />
-            <div className="ml-auto flex items-center gap-1 pr-12">
+            <div className="ml-auto flex items-center gap-1 pr-[4.5rem]">
               <Button
                 variant={savedMode ? "default" : "secondary"}
                 size="sm"
