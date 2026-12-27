@@ -35,7 +35,7 @@ async function fetchHistory(id: string) {
   };
 }
 
-function when(iso: string) {
+export function when(iso: string) {
   const sec = (new Date(iso).getTime() - Date.now()) / 1000;
   const [unit, size] = Math.abs(sec) < 3600 ? (["minute", 60] as const)
     : Math.abs(sec) < 86400 ? (["hour", 3600] as const) : (["day", 86400] as const);

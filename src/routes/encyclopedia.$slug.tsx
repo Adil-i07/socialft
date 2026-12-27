@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Search, ArrowLeft, BookOpen, Link2, FileText, Printer, User, Clock, Users, Megaphone } from "lucide-react";
 
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { ArticleBody } from "@/components/ArticleBody";
 import { AppShell } from "@/components/AppShell";
 import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
@@ -158,7 +159,7 @@ function ArticlePage() {
           </div>
         </header>
 
-        <RichHtml html={article.content_html} />
+        <ArticleBody id={article.id} slug={article.slug ?? ""} html={article.content_html} />
         <MediaView value={article.media_url} type={article.media_type} />
         {article.embed_html && <RichHtml html={article.embed_html} />}
         <ArticleEditor key={article.id} id={article.id} />
