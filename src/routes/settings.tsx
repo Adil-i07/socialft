@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Bell, ChevronRight, Eye, KeyRound, Lock, LogOut, Mail, MessageCircle, Settings, UserPen } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import {
   browserNotifyEnabled,
   browserNotifySupported,
@@ -36,16 +33,10 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const { profile, session, refreshProfile, signOut } = useAuth();
+  const { profile, session, signOut } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const [displayName, setDisplayName] = useState("");
-  const [username, setUsername] = useState("");
-  const [bio, setBio] = useState("");
-  const [location, setLocation] = useState("");
-  const [website, setWebsite] = useState("");
-  const [busy, setBusy] = useState(false);
   const [notifOn, setNotifOn] = useState(false);
   const notifSupported = browserNotifySupported();
 
@@ -72,126 +63,46 @@ function SettingsPage() {
     }
   };
 
-  useEffect(() => {
-    if (!profile) return;
-    setDisplayName(profile.display_name ?? "");
-    setUsername(profile.username);
-    setBio(profile.bio ?? "");
-    setLocation(profile.location ?? "");
-    setWebsite(profile.website ?? "");
-  }, [profile]);
-
   if (!profile) {
     return (
       <AppShell>
         <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          🔑 กรุณาเข้าสู่ระบบเพื่อตั้งค่าบัญชี
+          <KeyRound className="mx-auto mb-2 size-6" aria-hidden /> กรุณาเข้าสู่ระบบเพื่อตั้งค่าบัญชี
         </div>
       </AppShell>
     );
   }
 
-  const save = async () => {
-    const uname = username.trim();
-    if (!/^[\p{L}\p{N}._-]{3,32}$/u.test(uname)) {
-      toast.error("ชื่อผู้ใช้ต้องมี 3–32 ตัวอักษร (ตัวอักษร ตัวเลข . _ - เท่านั้น)");
-      return;
-    }
-    if (website && !/^https?:\/\//i.test(website.trim())) {
-      toast.error("เว็บไซต์ต้องขึ้นต้นด้วย http:// หรือ https://");
-      return;
-    }
-    setBusy(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        display_name: displayName.trim().slice(0, 60) || null,
-        username: uname,
-        bio: bio.trim().slice(0, 1000) || null,
-        location: location.trim().slice(0, 80) || null,
-        website: website.trim().slice(0, 200) || null,
-      })
-      .eq("id", profile.id);
-    setBusy(false);
-    if (error) {
-      toast.error(error.code === "23505" ? "ชื่อผู้ใช้นี้ถูกใช้แล้ว 🙈" : error.message);
-      return;
-    }
-    await refreshProfile();
-    void qc.invalidateQueries({ queryKey: ["posts"] });
-    toast.success("บันทึกการตั้งค่าแล้ว ✅");
-  };
-
   const handleSignOut = async () => {
     qc.clear();
     await signOut();
-    toast.success("ออกจากระบบแล้ว 👋");
+    toast.success("ออกจากระบบแล้ว");
     void navigate({ to: "/auth", replace: true });
   };
 
   return (
     <AppShell>
       <div className="space-y-5">
-        <h1 className="brush text-3xl text-primary-deep">⚙️ ตั้งค่าบัญชี</h1>
+        <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep"><Settings className="size-7" aria-hidden />ตั้งค่าบัญชี</h1>
 
-        <section className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">🙂 ข้อมูลบัญชี</h2>
-          <div className="space-y-1">
-            <Label>🏷️ ชื่อที่แสดง</Label>
-            <Input
-              value={displayName}
-              maxLength={60}
-              placeholder="เช่น ฟ้าแตก ใจดี"
-              onChange={(e) => setDisplayName(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label>🔖 ชื่อผู้ใช้ (Username)</Label>
-            <Input
-              value={username}
-              maxLength={32}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              ลิงก์โปรไฟล์ของคุณ: /profile/{username || "username"}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <Label>💬 ประวัติส่วนตัว</Label>
-            <Textarea
-              value={bio}
-              maxLength={1000}
-              rows={4}
-              onChange={(e) => setBio(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label>📍 สถานที่</Label>
-            <Input value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} />
-          </div>
-          <div className="space-y-1">
-            <Label>🌐 เว็บไซต์</Label>
-            <Input
-              value={website}
-              maxLength={200}
-              placeholder="https://..."
-              onChange={(e) => setWebsite(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Link to="/profile/edit">
-              <Button variant="secondary">🎨 แต่งรูปโปรไฟล์ / รูปปก</Button>
-            </Link>
-            <Button disabled={busy} onClick={() => void save()}>
-              {busy ? "⏳ กำลังบันทึก..." : "💾 บันทึก"}
-            </Button>
-          </div>
-        </section>
+        <Link
+          to="/profile/$username"
+          params={{ username: profile.username }}
+          search={{ edit: true }}
+          className="press flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] hover:bg-secondary"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><UserPen className="size-5" aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">ข้อมูลบัญชี รูปโปรไฟล์ และรูปปก</span>
+            <span className="block text-sm text-muted-foreground">ชื่อ ชื่อผู้ใช้ ประวัติ สถานที่ เว็บไซต์ และลิงก์</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </Link>
         {/* ตรวจสอบเลขบัตรประชาชนฝาแตก: FtIdLookup เป็นการ์ดในตัวเอง (ไม่ต้องครอบ <section> ซ้ำ) */}
         <FtIdLookup />
 
         <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">🔔 การแจ้งเตือนบนเบราว์เซอร์</h2>
+          <h2 className="flex items-center gap-2 font-semibold"><Bell className="size-4" aria-hidden />การแจ้งเตือนบนเบราว์เซอร์</h2>
           <p className="text-sm text-muted-foreground">
             แสดงป๊อปอัปเมื่อมีคนกดถูกใจ คอมเมนต์ หรือติดตามคุณ ขณะที่เปิดแอปไว้ในเบราว์เซอร์
           </p>
@@ -208,20 +119,20 @@ function SettingsPage() {
         </section>
 
         <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-          <h2 className="font-semibold">🔒 ความเป็นส่วนตัวและความปลอดภัย</h2>
+          <h2 className="flex items-center gap-2 font-semibold"><Lock className="size-4" aria-hidden />ความเป็นส่วนตัวและความปลอดภัย</h2>
           <p className="text-sm text-muted-foreground">
-            📧 อีเมลที่ใช้เข้าสู่ระบบ: <span className="font-medium">{profile.email}</span>
+            <Mail className="mr-1.5 inline size-4" aria-hidden />อีเมลที่ใช้เข้าสู่ระบบ: <span className="font-medium">{profile.email}</span>
           </p>
           <p className="text-sm text-muted-foreground">
-            👀 โปรไฟล์และโพสต์สาธารณะของคุณ ผู้เข้าชมทุกคนสามารถมองเห็นได้
+            <Eye className="mr-1.5 inline size-4" aria-hidden />โปรไฟล์และโพสต์สาธารณะของคุณ ผู้เข้าชมทุกคนสามารถมองเห็นได้
           </p>
           <p className="text-sm text-muted-foreground">
-            💬 ข้อความส่วนตัวจะเห็นได้เฉพาะคู่สนทนาในห้องนั้นเท่านั้น
+            <MessageCircle className="mr-1.5 inline size-4" aria-hidden />ข้อความส่วนตัวจะเห็นได้เฉพาะคู่สนทนาในห้องนั้นเท่านั้น
           </p>
           {session && (
             <div className="flex justify-end pt-2">
               <Button variant="destructive" onClick={() => void handleSignOut()}>
-                🚪 ออกจากระบบ
+                <LogOut className="size-4" aria-hidden /> ออกจากระบบ
               </Button>
             </div>
           )}

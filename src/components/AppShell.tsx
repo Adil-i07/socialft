@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRealtime } from "@/hooks/useRealtime";
+import { openNotification } from "@/lib/notificationLink";
 import { fetchNotifications } from "@/lib/queries";
 import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,6 +57,7 @@ export function AppShell({
   bare?: boolean;
 }) {
   const { session, profile, signOut } = useAuth();
+  const router = useRouter();
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
@@ -288,9 +290,14 @@ export function AppShell({
                       <p className="p-4 text-sm text-muted-foreground">ยังไม่มีการแจ้งเตือน</p>
                     )}
                     {notifications.slice(0, 12).map((n) => (
-                      <div
+                      <button
+                        type="button"
                         key={n.id}
-                        className={`border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
+                        onClick={() => void openNotification(n).then((href) => {
+                          void qc.invalidateQueries({ queryKey: ["notifications"] });
+                          router.history.push(href);
+                        })}
+                        className={`block w-full text-left border-b border-border/60 px-3 py-2 text-sm transition-colors hover:bg-secondary ${
                           n.is_read ? "" : "bg-secondary/60"
                         }`}
                       >
@@ -301,7 +308,7 @@ export function AppShell({
                         <div className="text-xs text-muted-foreground">
                           {formatDateTimeFT(n.created_at)}
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                   <div className="border-t border-border p-2">

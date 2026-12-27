@@ -52,7 +52,7 @@ function PostPage() {
             ไม่พบโพสต์นี้ หรือโพสต์ถูกลบไปแล้ว
           </div>
         )}
-        {post && <PostCard post={post} />}
+        {post && <PostCard key={post.id} post={post} defaultOpenComments />}
       </div>
     </AppShell>
   );

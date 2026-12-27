@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle2, KeyRound, Sprout, Heart, MessageCircle, Megaphone, Clock } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { openNotification } from "@/lib/notificationLink";
 import { fetchNotifications } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/notifications")({
 function NotificationsPage() {
   const { session } = useAuth();
   const qc = useQueryClient();
+  const router = useRouter();
   const { data: items = [] } = useQuery({
     queryKey: ["notifications"],
     queryFn: fetchNotifications,
@@ -74,9 +76,14 @@ function NotificationsPage() {
           {items.map((n) => {
             const Icon = n.type === "like" ? Heart : n.type === "comment" ? MessageCircle : Megaphone;
             return (
-              <div
+              <button
+                type="button"
+                onClick={() => void openNotification(n).then((href) => {
+                  void qc.invalidateQueries({ queryKey: ["notifications"] });
+                  router.history.push(href);
+                })}
                 key={n.id}
-                className={`rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] card-motion ${
+                className={`press block w-full text-left hover:bg-accent rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] card-motion ${
                   n.is_read ? "bg-card" : "bg-secondary"
                 }`}
               >
@@ -86,7 +93,7 @@ function NotificationsPage() {
                   <Clock className="size-3.5" aria-hidden />
                   {formatDateTimeFT(n.created_at)}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

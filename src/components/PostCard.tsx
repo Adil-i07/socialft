@@ -18,10 +18,11 @@ import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, Clock, Heart, Link2, MessageCircle, Megaphone, Search, Share2, Users } from "lucide-react";
 
-export function PostCard({ post }: { post: PostRow }) {
+export function PostCard({ post, defaultOpenComments = false }: {
+  defaultOpenComments?: boolean; post: PostRow }) {
   const { profile } = useAuth();
   const qc = useQueryClient();
-  const [openComments, setOpenComments] = useState(false);
+  const [openComments, setOpenComments] = useState(defaultOpenComments);
 
   const liked = !!profile && post.likes.some((l) => l.user_id === profile.id);
 

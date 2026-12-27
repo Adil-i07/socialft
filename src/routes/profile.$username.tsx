@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { ProfileFieldsEditor, type ProfileFields } from "@/components/ProfileFieldsEditor";
 import { PostCard } from "@/components/PostCard";
 import { CoverBanner, UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/profile/$username")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { edit?: boolean } => (s["edit"] ? { edit: true } : {}),
   component: ProfilePage,
 });
 
@@ -73,6 +75,9 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [bioDraft, setBioDraft] = useState("");
+  const [fields, setFields] = useState<ProfileFields>({ username: "", location: "", website: "", links: [] });
+  const { edit: wantsEdit } = Route.useSearch();
+  const navigate = useNavigate();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -162,12 +167,25 @@ function ProfilePage() {
     if (!user) return;
     setNameDraft(user.display_name ?? "");
     setBioDraft(user.bio ?? "");
+    setFields({
+      username: user.username,
+      location: user.location ?? "",
+      website: user.website ?? "",
+      links: (Array.isArray(user.social_links) ? (user.social_links as SocialLink[]) : []).map((l) => ({ label: l.label ?? "", url: l.url ?? "" })),
+    });
     setAvatarFile(null);
     setCoverFile(null);
     setAvatarPreview(null);
     setCoverPreview(null);
     setEditing(true);
   };
+
+  // มาจากหน้าตั้งค่า (?edit=true) -> เปิดโหมดแก้ไขทันที
+  useEffect(() => {
+    if (!wantsEdit || !user || me?.id !== user.id) return;
+    startEdit();
+    void navigate({ to: "/profile/$username", params: { username }, search: {}, replace: true });
+  }, [wantsEdit, user?.id, me?.id]);
 
   const cancelEdit = () => {
     setEditing(false);
@@ -199,9 +217,24 @@ function ProfilePage() {
 
   const saveEdit = async () => {
     if (!me || !user || me.id !== user.id) return;
+    const uname = fields.username.trim();
+    if (uname !== user.username && !/^[\p{L}\p{N}._-]{3,32}$/u.test(uname)) {
+      toast.error("ชื่อผู้ใช้ต้องมี 3–32 ตัวอักษร (ตัวอักษร ตัวเลข . _ - เท่านั้น)");
+      return;
+    }
+    const links = fields.links.map((l) => ({ label: l.label.trim() || "ลิงก์", url: l.url.trim() })).filter((l) => l.url);
+    const urls = [fields.website.trim(), ...links.map((l) => l.url)].filter(Boolean);
+    if (urls.some((u) => !/^https?:\/\//i.test(u))) {
+      toast.error("เว็บไซต์และลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://");
+      return;
+    }
     setSaving(true);
     try {
-      const patch: { display_name: string | null; bio: string | null; avatar_url?: string; cover_url?: string } = {
+      const patch: { display_name: string | null; bio: string | null; username: string; location: string | null; website: string | null; social_links: { label: string; url: string }[]; avatar_url?: string; cover_url?: string } = {
+        username: uname,
+        location: fields.location.trim() || null,
+        website: fields.website.trim() || null,
+        social_links: links,
         display_name: nameDraft.trim().slice(0, 60) || null,
         bio: bioDraft.trim().slice(0, 1000) || null,
       };
@@ -216,12 +249,13 @@ function ProfilePage() {
         patch.cover_url = up.path;
       }
       const { error } = await supabase.from("profiles").update(patch).eq("id", me.id);
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(error.code === "23505" ? "ชื่อผู้ใช้นี้ถูกใช้แล้ว" : error.message);
       await refreshProfile();
       await qc.invalidateQueries({ queryKey: ["profile"] });
       void qc.invalidateQueries({ queryKey: ["posts"] });
       toast.success("บันทึกโปรไฟล์แล้ว");
       cancelEdit();
+      if (uname !== username) void navigate({ to: "/profile/$username", params: { username: uname }, replace: true });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "บันทึกไม่สำเร็จ");
     } finally {
@@ -405,19 +439,18 @@ function ProfilePage() {
                     className="border-dashed text-sm"
                   />
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <Link to="/profile/edit" className="text-primary-deep hover:underline">
-                      แก้ไขที่อยู่ เว็บไซต์ และลิงก์ภายนอก →
-                    </Link>
+                    <span />
                     <span>{bioDraft.length}/1000</span>
                   </div>
                 </div>
               ) : (
                 user.bio && <p className="whitespace-pre-wrap text-muted-foreground">{user.bio}</p>
               )}
-              {user.location && (
+              {editMode && <ProfileFieldsEditor value={fields} onChange={setFields} />}
+            {!editMode && user.location && (
                 <p className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" />{user.location}</p>
               )}
-              {user.website && (
+              {!editMode && user.website && (
                 <a
                   href={user.website}
                   target="_blank"
@@ -427,7 +460,7 @@ function ProfilePage() {
                   <Globe className="size-4" />{user.website}
                 </a>
               )}
-              {links.length > 0 && (
+              {!editMode && links.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {links.map((l, i) => (
                     <a
