@@ -7,6 +7,8 @@ import { useRealtime } from "@/hooks/useRealtime";
 import { fetchNotifications } from "@/lib/queries";
 import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
+import { CommandPalette } from "@/components/CommandPalette";
+import { NAV_SHORTCUT_ROUTES } from "@/lib/nav";
 import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -45,6 +47,7 @@ export function AppShell({
   headerAction,
   headerEnd,
   immersive = false,
+  bare = false,
 }: {
   children: ReactNode;
   showFloatingPostButton?: boolean;
@@ -56,6 +59,8 @@ export function AppShell({
   headerEnd?: ReactNode;
   /** เนื้อหาเต็มพื้นที่ ทับแถบบน ไม่มีขอบ (ใช้กับหน้ารีล) */
   immersive?: boolean;
+  /** เต็มจอ: ซ่อนแถบบน (ค้นหา/แจ้งเตือน/เมนู) และขอบแผง */
+  bare?: boolean;
 }) {
   const { session, profile, signOut } = useAuth();
   const qc = useQueryClient();
@@ -79,13 +84,12 @@ export function AppShell({
 
   // เปิดการค้นหา: เดสก์ท็อป = หน้าต่างค้นหา · มือถือ = ช่องค้นหาเต็มแถบ
   const openSearch = () => {
-    if (window.matchMedia("(min-width: 768px)").matches) setSearchDialogOpen(true);
-    else setSearchOpen(true);
+    setSearchDialogOpen(true);
   };
 
   // คีย์ลัด: / ค้นหา · ? สรุปคีย์ลัด · Esc ปิด/ย้อนกลับ · 1–9 ไปตามเมนูซ้าย · Ctrl/⇧⌘ + O U P
   useKeyboardShortcuts({
-    navRoutes: SIDEBAR_NAV.map((n) => n.to as string),
+    navRoutes: NAV_SHORTCUT_ROUTES,
     onToggleHelp: () => setHelpOpen((v) => !v),
     onFocusSearch: openSearch,
     // ช่องค้นหามือถือเปิดอยู่ -> Esc ปิดช่องนี้ก่อน (ไม่ย้อนหน้า)
@@ -217,6 +221,12 @@ export function AppShell({
               </ShortcutTooltip>
             );
           })}
+          <ShortcutTooltip label="แผนที่" keys={["M"]} side="right">
+            <Link to="/map" aria-label="แผนที่" className={railItem(pathname === "/map")}>
+              <MapPin className="size-6" aria-hidden />
+              <span>แผนที่</span>
+            </Link>
+          </ShortcutTooltip>
         </nav>
         {session ? (
           <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
@@ -243,10 +253,10 @@ export function AppShell({
       </aside>
 
       {/* พื้นที่เนื้อหา: บนเดสก์ท็อปเป็นแผงสีขาวโค้งมน */}
-      <div className="md:pb-3 md:pl-20 md:pr-3 md:pt-3">
-        <div className={`min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
+      <div className={bare ? "md:pl-20" : "md:pb-3 md:pl-20 md:pr-3 md:pt-3"}>
+        <div className={bare ? "" : `min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
           {/* data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
-          <header
+          {!bare && <header
             data-no-swipe
             className="pointer-events-none sticky top-0 z-30 flex h-14 items-center gap-2 px-3 md:px-6"
           >
@@ -287,7 +297,7 @@ export function AppShell({
                   type="button"
                   aria-label="ค้นหา"
                   onClick={openSearch}
-                  className={`pointer-events-auto press ${headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
+                  className={`pointer-events-auto press ${pathname === "/reels" ? (headerAction ? "hidden" : "grid md:hidden") : headerAction ? "hidden md:grid" : "grid"} size-10 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-card)] backdrop-blur-md hover:bg-secondary`}
                 >
                   <Search className="size-5" />
                 </button>
@@ -359,11 +369,11 @@ export function AppShell({
               {headerAction && <div className="pointer-events-auto md:hidden">{headerAction}</div>}
               {headerEnd && <div className="pointer-events-auto md:hidden">{headerEnd}</div>}
             </div>
-          </header>
+          </header>}
 
           <main
             key={pathname}
-            className={immersive ? "min-w-0 animate-fade-in" : "mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-28"}
+            className={bare ? "min-w-0" : immersive ? "min-w-0 animate-fade-in" : "mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-28"}
           >
             {children}
           </main>
@@ -440,8 +450,8 @@ export function AppShell({
       </Sheet>
 
       {/* แคปซูลนำทางลอย + ปุ่มสร้าง (ทุกขนาดจอ) */}
-      <div data-no-swipe className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
-        <nav aria-label="เมนูล่าง" className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+      <div data-no-swipe className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:justify-end md:px-8 md:pb-8">
+        <nav aria-label="เมนูล่าง" className="pointer-events-auto flex items-center gap-1 md:hidden rounded-full border border-border bg-card/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
           {[
             { to: "/", icon: Home, label: "ฟีด", active: feedActive },
             { to: "/my-communities", icon: FolderKanban, label: "ชุมชน", active: communityActive },
@@ -476,16 +486,7 @@ export function AppShell({
 
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
-      {/* ค้นหา (เดสก์ท็อป): กดไอคอนแว่นขยายหรือคีย์ลัด / */}
-      <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
-        <DialogContent className="top-[16%] translate-y-0 gap-3 rounded-2xl p-4 sm:max-w-xl">
-          <DialogTitle className="sr-only">ค้นหา</DialogTitle>
-          <DialogDescription className="sr-only">ค้นหาโพสต์ ผู้ใช้ กลุ่ม และเพจ</DialogDescription>
-          <div className="pr-8">
-            <SearchBox className="w-full" autoFocus />
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CommandPalette open={searchDialogOpen} onOpenChange={setSearchDialogOpen} />
 
     </div>
   );

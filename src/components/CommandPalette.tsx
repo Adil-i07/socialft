@@ -35,7 +35,7 @@ type Item = {
   id: string;
   section: SectionId;
   label: string;
-  sub?: string;
+  sub?: string | undefined;
   icon: LucideIcon;
   /** รูปโปรไฟล์/โลโก้ (ถ้ามีจะแสดงแทนไอคอน) */
   avatar?: string | null;

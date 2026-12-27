@@ -21,7 +21,7 @@ export function usePlatform() {
 
 /* ───────────────────────── ตารางคีย์ลัด (ใช้ร่วมกับ Dialog/Tooltip) ───────────────────────── */
 
-export type ShortcutId = "search" | "help" | "back" | "createPost" | "uploadReel" | "profile";
+export type ShortcutId = "search" | "help" | "back" | "createPost" | "uploadReel" | "profile" | "settings" | "map";
 
 export const SHORTCUT_META: Record<ShortcutId, { label: string; mac: string[]; other: string[] }> = {
   search: { label: "โฟกัสช่องค้นหา", mac: ["/"], other: ["/"] },
@@ -29,6 +29,8 @@ export const SHORTCUT_META: Record<ShortcutId, { label: string; mac: string[]; o
   back: { label: "ปิดหน้าต่าง หรือย้อนกลับ", mac: ["Esc"], other: ["Esc"] },
   createPost: { label: "สร้างโพสต์ใหม่", mac: ["⇧", "⌘", "O"], other: ["Ctrl", "O"] },
   uploadReel: { label: "อัปโหลดรีลสั้น", mac: ["⇧", "⌘", "U"], other: ["Ctrl", "U"] },
+  map: { label: "ไปหน้าแผนที่", mac: ["M"], other: ["M"] },
+  settings: { label: "ตั้งค่าบัญชี", mac: ["⇧", "⌘", "S"], other: ["Ctrl", "S"] },
   profile: { label: "ไปหน้าโปรไฟล์ของฉัน", mac: ["⇧", "⌘", "P"], other: ["Ctrl", "P"] },
 };
 
@@ -72,17 +74,20 @@ export type Resolved =
   | { kind: "escape" }
   | { kind: "help" }
   | { kind: "search" }
+  | { kind: "map" }
   | { kind: "nav"; index: number } // 0–8
-  | { kind: "combo"; id: "createPost" | "uploadReel" | "profile" };
+  | { kind: "combo"; id: "createPost" | "uploadReel" | "profile" | "settings" };
 
 type KeyLike = Pick<KeyboardEvent, "key" | "code" | "shiftKey" | "ctrlKey" | "metaKey" | "altKey">;
 
-const COMBO_BY_LETTER: Record<string, "createPost" | "uploadReel" | "profile"> = {
+const COMBO_BY_LETTER: Record<string, "createPost" | "uploadReel" | "profile" | "settings"> = {
+  s: "settings",
   o: "createPost",
   u: "uploadReel",
   p: "profile",
 };
-const COMBO_BY_CODE: Record<string, "createPost" | "uploadReel" | "profile"> = {
+const COMBO_BY_CODE: Record<string, "createPost" | "uploadReel" | "profile" | "settings"> = {
+  KeyS: "settings",
   KeyO: "createPost",
   KeyU: "uploadReel",
   KeyP: "profile",
@@ -111,6 +116,8 @@ export function resolveShortcut(e: KeyLike, isMac: boolean): Resolved | null {
   const isSlash = e.code === "Slash";
   if (e.key === "?" || (isSlash && e.shiftKey)) return { kind: "help" };
   if (!e.shiftKey && (e.key === "/" || isSlash)) return { kind: "search" };
+
+  if (!e.shiftKey && (e.code === "KeyM" || e.key.toLowerCase() === "m")) return { kind: "map" };
 
   if (!e.shiftKey) {
     const d = /^Digit([1-9])$/.exec(e.code)?.[1] ?? (/^[1-9]$/.test(e.key) ? e.key : undefined);
@@ -186,6 +193,7 @@ export function useKeyboardShortcuts(options: Options) {
           if (isModalOpen()) return;
           if (r.id === "createPost") void go({ to: "/create/post" });
           else if (r.id === "uploadReel") void go({ to: "/create/reel" });
+          else if (r.id === "settings") void go({ to: "/settings" });
           else if (me) void go({ to: "/profile/$username", params: { username: me.username } });
           else void go({ to: "/auth" });
           return;
@@ -202,6 +210,12 @@ export function useKeyboardShortcuts(options: Options) {
           if (typing || isModalOpen()) return;
           e.preventDefault(); // กันตัวอักษร "/" ถูกพิมพ์ลงช่องค้นหาที่เพิ่งโฟกัส
           o.onFocusSearch();
+          return;
+
+        case "map":
+          if (typing || isModalOpen()) return;
+          e.preventDefault();
+          void go({ to: "/map" });
           return;
 
         case "nav": {

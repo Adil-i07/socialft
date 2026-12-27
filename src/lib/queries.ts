@@ -505,6 +505,7 @@ export async function removeFriendship(id: string) {
 
 export type SearchResults = {
   posts: PostRow[];
+  reels: PostRow[];
   articles: PostRow[];
   profiles: MiniProfile[];
   groups: { id: string; name: string; slug: string; avatar_url: string | null }[];
@@ -513,7 +514,7 @@ export type SearchResults = {
 
 export async function globalSearch(term: string): Promise<SearchResults> {
   const q = term.trim();
-  const empty: SearchResults = { posts: [], articles: [], profiles: [], groups: [], pages: [] };
+  const empty: SearchResults = { posts: [], reels: [], articles: [], profiles: [], groups: [], pages: [] };
   if (q.length < 2) return empty;
   const like = `%${q}%`;
 
@@ -536,7 +537,8 @@ export async function globalSearch(term: string): Promise<SearchResults> {
 
   const all = ((postsRes.data ?? []) as unknown as PostRow[]);
   return {
-    posts: all.filter((p) => p.kind !== "encyclopedia"),
+    posts: all.filter((p) => p.kind !== "encyclopedia" && p.kind !== "reel"),
+    reels: all.filter((p) => p.kind === "reel"),
     articles: all.filter((p) => p.kind === "encyclopedia"),
     profiles: (profilesRes.data ?? []) as unknown as MiniProfile[],
     groups: (groupsRes.data ?? []) as SearchResults["groups"],
