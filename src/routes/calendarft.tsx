@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 
+import { AppShell } from "@/components/AppShell";
 import { handleCalendarNotes, type NotesRequest } from "@/lib/calendarft-notes";
 
 export const Route = createFileRoute("/calendarft")({
@@ -19,7 +20,8 @@ export const Route = createFileRoute("/calendarft")({
 });
 
 /**
- * แสดงเต็มหน้าจอ (ไม่ครอบด้วย AppShell) — ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe
+ * ครอบด้วย AppShell แบบ bare ให้แถบนำทางหลักยังแสดง (ซ่อนปุ่ม + และเว้นล่างบนมือถือ กันทับปุ่มของปฏิทิน)
+ * ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe
  * เพื่อไม่ให้ CSS/สคริปต์ของมันชนกับแอป ปุ่ม < ย้อนกลับอยู่ในแถบล่างของปฏิทินเอง
  * - iframe ส่งข้อความมาทาง postMessage: "back" (กดย้อนกลับ) · "hash" · "title" · "req" (อ่าน/เขียนบันทึก)
  * - ข้อมูลบันทึกอยู่ที่ตาราง Supabase `calendarft_notes` ฝั่งนี้อ่าน/เขียนให้ด้วย session เดียวกับแอป
@@ -74,15 +76,17 @@ function CalendarFtPage() {
   }, [router, navigate]);
 
   return (
-    <div className="flex h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-      {src && (
-        <iframe
-          ref={frameRef}
-          src={src}
-          title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
-          className="min-h-0 w-full flex-1 border-0 bg-background"
-        />
-      )}
-    </div>
+    <AppShell bare showFloatingPostButton={false}>
+      <div className="flex h-dvh flex-col bg-background pb-[calc(env(safe-area-inset-bottom)+5rem)] pt-[env(safe-area-inset-top)] md:pb-0">
+        {src && (
+          <iframe
+            ref={frameRef}
+            src={src}
+            title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
+            className="min-h-0 w-full flex-1 border-0 bg-background"
+          />
+        )}
+      </div>
+    </AppShell>
   );
 }
