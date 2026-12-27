@@ -9,6 +9,7 @@ import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NAV_SHORTCUT_ROUTES } from "@/lib/nav";
+import { AppSidebar } from "@/components/AppSidebar";
 import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -40,6 +41,8 @@ const SIDEBAR_NAV = [
   { to: "/friends", icon: UserRoundCheck, label: "การติดตาม", short: "ติดตาม" },
 ] as const;
 
+let sidebarExpanded = false;
+
 export function AppShell({
   children,
   showFloatingPostButton = true,
@@ -66,6 +69,19 @@ export function AppShell({
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
+  // จำสถานะย่อ/กางไว้ข้ามหน้า (ตัวแปรระดับโมดูลกันแถบกระพริบตอนเปลี่ยนหน้า)
+  const [expanded, setExpanded] = useState(sidebarExpanded);
+  useEffect(() => {
+    try {
+      setExpanded((sidebarExpanded = localStorage.getItem("sidebar") === "1"));
+    } catch {}
+  }, []);
+  const toggleExpanded = () => {
+    setExpanded((sidebarExpanded = !expanded));
+    try {
+      localStorage.setItem("sidebar", expanded ? "0" : "1");
+    } catch {}
+  };
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -139,13 +155,6 @@ export function AppShell({
     void navigate({ to: "/auth" });
   };
 
-  const railItem = (active: boolean) =>
-    `press group flex w-16 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.65rem] leading-tight ${
-      active
-        ? "bg-card font-bold text-foreground shadow-[var(--shadow-card)]"
-        : "text-muted-foreground hover:bg-card/70 hover:text-foreground"
-    }`;
-
   const drawerItem = (active: boolean) =>
     `press flex items-center gap-3 rounded-xl px-3 py-2.5 text-base ${
       active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
@@ -196,64 +205,19 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-background">
-      {/* แถบไอคอนซ้าย (เดสก์ท็อป) */}
-      <aside
-        data-no-swipe
-        className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center gap-2 py-4 md:flex"
-      >
-        <Link to="/" aria-label="Fā Taek Social" title="Fā Taek Social" className="press mb-2 grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground brush text-xl">
-          F
-        </Link>
-        <nav aria-label="เมนูหลัก" className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {SIDEBAR_NAV.map((item, index) => {
-            const active =
-              item.to === "/"
-                ? feedActive
-                : item.to === "/my-communities"
-                  ? pathname.startsWith("/my-communities")
-                  : isActive(item.to);
-            return (
-              <ShortcutTooltip key={item.to} label={item.label} keys={[String(index + 1)]} side="right">
-                <Link to={item.to} aria-label={item.label} className={railItem(active)}>
-                  <item.icon className="size-6" aria-hidden />
-                  <span>{item.short}</span>
-                </Link>
-              </ShortcutTooltip>
-            );
-          })}
-          <ShortcutTooltip label="แผนที่" keys={["M"]} side="right">
-            <Link to="/map" aria-label="แผนที่" className={railItem(pathname === "/map")}>
-              <MapPin className="size-6" aria-hidden />
-              <span>แผนที่</span>
-            </Link>
-          </ShortcutTooltip>
-        </nav>
-        {session ? (
-          <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                title="บัญชีของฉัน"
-                aria-label="บัญชีของฉัน"
-                className="press mt-1 rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-border"
-              >
-                <UserAvatar value={profile?.avatar_url} size={40} status={profile ? (profile.status ?? "available") : undefined} />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent side="right" align="end" className="w-64 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)]">
-              {userMenuBody}
-            </PopoverContent>
-          </Popover>
-        ) : (
-          <Link to="/auth" title="เข้าสู่ระบบ" aria-label="เข้าสู่ระบบ" className={railItem(false)}>
-            <LogIn className="size-6" aria-hidden />
-            <span>เข้าสู่ระบบ</span>
-          </Link>
-        )}
-      </aside>
+      <AppSidebar
+        expanded={expanded}
+        onToggleExpanded={toggleExpanded}
+        pathname={pathname}
+        profile={profile ?? null}
+        hasSession={!!session}
+        accountMenu={userMenuBody}
+        userMenuOpen={userMenuOpen}
+        onUserMenuOpenChange={setUserMenuOpen}
+      />
 
       {/* พื้นที่เนื้อหา: บนเดสก์ท็อปเป็นแผงสีขาวโค้งมน */}
-      <div className={bare ? "md:pl-20" : "md:pb-3 md:pl-20 md:pr-3 md:pt-3"}>
+      <div className={`${expanded ? "md:pl-60" : "md:pl-20"} ${bare ? "" : "md:pb-3 md:pr-3 md:pt-3"}`}>
         <div className={bare ? "" : `min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
           {/* data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
           {!bare && <header

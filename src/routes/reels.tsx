@@ -3,6 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Bookmark, Clapperboard, Clock, Ellipsis, Loader2, Megaphone, MessageCircle, RefreshCw } from "lucide-react";
 
+import { useReelsFeed } from "@/hooks/useReelsFeed";
 import { AppShell } from "@/components/AppShell";
 import { CommentThread } from "@/components/CommentThread";
 import { ReelCard, type ReelCardHandle } from "@/components/ReelCard";
@@ -12,7 +13,7 @@ import { RichHtml } from "@/components/RichHtml";
 import { Button } from "@/components/ui/button";
 import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
 import { useAuth } from "@/hooks/useAuth";
-import { fetchNotifications, fetchReels, fetchSavedReels, type ReelRow } from "@/lib/queries";
+import { fetchNotifications, fetchReelById, fetchSavedReels, type ReelRow } from "@/lib/queries";
 import { formatDateFT } from "@/lib/ft-date";
 
 export const Route = createFileRoute("/reels")({
@@ -57,11 +58,22 @@ function ReelsPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const { data: reels = [], isLoading, isError, refetch } = useQuery<ReelRow[]>({
-    queryKey: savedMode ? ["reels", "saved"] : ["reels"],
-    queryFn: savedMode ? fetchSavedReels : fetchReels,
-    enabled: !savedMode || !!session,
+  const feed = useReelsFeed(!savedMode);
+  const savedQuery = useQuery<ReelRow[]>({
+    queryKey: ["reels", "saved"],
+    queryFn: fetchSavedReels,
+    enabled: savedMode && !!session,
   });
+  const linked = useQuery({
+    queryKey: ["reels", "one", r],
+    queryFn: () => fetchReelById(r!),
+    enabled: !!r && !savedMode,
+  });
+  const reels = savedMode ? (savedQuery.data ?? []) : feed.reels;
+  const isLoading = savedMode ? savedQuery.isLoading : feed.isLoading || linked.isLoading;
+  // โหลดชุดถัดไปพลาดต้องไม่ล้างคลิปที่กำลังดู
+  const isError = (savedMode ? savedQuery.isError : feed.isError) && reels.length === 0;
+  const refetch = savedMode ? savedQuery.refetch : feed.refetch;
 
   const { data: notifications = [] } = useQuery({
     queryKey: ["notifications"],
@@ -72,10 +84,9 @@ function ReelsPage() {
 
   const ordered = useMemo(() => {
     if (!r || savedMode) return reels;
-    const idx = reels.findIndex((x) => x.id === r);
-    if (idx <= 0) return reels;
-    return [reels[idx]!, ...reels.slice(0, idx), ...reels.slice(idx + 1)];
-  }, [reels, r, savedMode]);
+    const target = linked.data ?? reels.find((x) => x.id === r);
+    return target ? [target, ...reels.filter((x) => x.id !== r)] : reels;
+  }, [reels, r, savedMode, linked.data]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef(new Map<string, ReelCardHandle>());
@@ -97,6 +108,12 @@ function ReelsPage() {
     root.querySelectorAll("[data-reel-id]").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [ordered]);
+
+  // เหลืออีก 2 คลิปจะสุด -> โหลด 5 รีลถัดไป (activeId มาจาก IntersectionObserver ด้านบน)
+  const activeIndex = ordered.findIndex((x) => x.id === activeId);
+  useEffect(() => {
+    if (!savedMode && activeIndex >= 0 && activeIndex >= ordered.length - 3) feed.loadMore();
+  }, [savedMode, activeIndex, ordered.length, feed.hasNextPage, feed.isFetchingNextPage]);
 
   // สลับระหว่าง "ทั้งหมด" และ "ที่บันทึก" -> กลับไปคลิปแรก
   useEffect(() => {
@@ -204,6 +221,9 @@ function ReelsPage() {
                 />
               </div>
             ))
+          )}
+          {!savedMode && feed.isFetchingNextPage && (
+            <div role="status" aria-label="กำลังโหลดรีลเพิ่ม" className="mx-auto my-2 h-24 w-4/5 animate-pulse rounded-2xl bg-secondary" />
           )}
         </div>
 

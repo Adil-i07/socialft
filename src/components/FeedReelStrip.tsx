@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play } from "lucide-react";
 
-import { fetchReels } from "@/lib/queries";
+import { useReelsFeed } from "@/hooks/useReelsFeed";
 import { resolveMediaUrl } from "@/lib/media";
 import { ReelsRowSkeleton } from "@/components/skeletons";
 
@@ -47,7 +46,18 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
 
 /** แถบรีลสั้นแนวนอนในหน้าฟีด */
 export function FeedReelStrip() {
-  const { data: reels = [], isLoading } = useQuery({ queryKey: ["reels"], queryFn: fetchReels });
+  const { reels, isLoading, loadMore, isFetchingNextPage, hasNextPage } = useReelsFeed();
+  const [end, setEnd] = useState<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (!end) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && loadMore(), {
+      root: end.parentElement,
+      rootMargin: "0px 200px",
+    });
+    io.observe(end);
+    return () => io.disconnect();
+  }, [end, hasNextPage, isFetchingNextPage]);
   return (
     <section aria-label="รีลสั้น" className="space-y-2">
       <div className="flex items-center justify-between">
@@ -67,9 +77,11 @@ export function FeedReelStrip() {
       )}
       <ReelsRowSkeleton isLoading={isLoading} showHeader={false}>
         <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          {reels.slice(0, 12).map((r) => (
+          {reels.map((r) => (
             <ReelThumb key={r.id} id={r.id} mediaUrl={r.media_url} author={r.author?.username ?? "ผู้ใช้"} />
           ))}
+          {isFetchingNextPage && <span className="h-52 w-32 shrink-0 animate-pulse rounded-md bg-secondary" />}
+          <span ref={setEnd} className="w-px shrink-0" aria-hidden />
         </div>
       </ReelsRowSkeleton>
     </section>

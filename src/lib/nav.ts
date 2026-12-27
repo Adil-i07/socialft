@@ -1,5 +1,5 @@
 import {
-  BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, Megaphone, Users,
+  BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, MapPin, Megaphone, Users,
 } from "lucide-react";
 
 /**
@@ -26,6 +26,7 @@ export const MAIN_NAV = [
   { to: "/reels", icon: Clapperboard, label: "รีลสั้น", short: "รีล", key: "2" },
   { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี", short: "สารานุกรม", key: "3" },
   { to: "/calendarft", icon: CalendarDays, label: "ปฏิทิน ฝ.ต.", short: "ปฏิทิน", key: "4" },
+  { to: "/map", icon: MapPin, label: "แผนที่", short: "แผนที่", key: "M" },
 ] as const;
 
 /** หมวดย่อยภายใต้ "ชุมชน" */

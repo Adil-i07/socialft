@@ -671,18 +671,35 @@ async function fetchMySaves(postIds: string[]) {
   return map;
 }
 
-export async function fetchReels() {
-  const { data, error } = await supabase
-    .from("posts")
-    .select(REEL_SELECT)
-    .eq("kind", "reel")
-    .eq("visibility", "public")
-    .order("created_at", { ascending: false })
-    .limit(50);
-  if (error) throw error;
-  const rows = (data ?? []) as unknown as ReelRow[];
+export const REELS_PAGE_SIZE = 5;
+
+async function withSaves(rows: ReelRow[]) {
   const saves = await fetchMySaves(rows.map((r) => r.id));
   return rows.map((r) => ({ ...r, saves: saves.get(r.id) ?? [] }));
+}
+
+const publicReels = () =>
+  supabase.from("posts").select(REEL_SELECT).eq("kind", "reel").eq("visibility", "public");
+
+export async function fetchReelsPage(before?: string) {
+  let q = publicReels().order("created_at", { ascending: false }).limit(REELS_PAGE_SIZE);
+  if (before) q = q.lt("created_at", before);
+  const { data, error } = await q;
+  if (error) throw error;
+  return withSaves((data ?? []) as unknown as ReelRow[]);
+}
+
+export type FollowingMini = { id: string; username: string; display_name: string | null; avatar_url: string | null };
+
+export async function fetchFollowingMini(userId: string): Promise<FollowingMini[]> {
+  const { data, error } = await supabase
+    .from("follows")
+    .select("followee:profiles!follows_followee_id_fkey(id,username,display_name,avatar_url)")
+    .eq("follower_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) throw error;
+  return ((data ?? []) as unknown as { followee: FollowingMini | null }[]).flatMap((r) => (r.followee ? [r.followee] : []));
 }
 
 /** รีลที่ผู้ใช้ปัจจุบันบันทึกไว้ (ใหม่สุดก่อน) */
