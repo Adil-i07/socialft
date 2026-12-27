@@ -22,7 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import {
-  Bell, BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, LogIn, LogOut, Megaphone, Menu,
+  Bell, BookOpen, CalendarDays, Clapperboard, FolderKanban, Home, LogIn, LogOut, Megaphone, Menu, MapPin,
   Search, Settings, User, UserRoundCheck, Users, ChevronLeft, ChevronUp, Heart, MessageCircle,
 } from "lucide-react";
 
@@ -36,7 +36,6 @@ const SIDEBAR_NAV = [
   { to: "/pages", icon: Megaphone, label: "เพจ", short: "เพจ" },
   { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน", short: "ชุมชน" },
   { to: "/friends", icon: UserRoundCheck, label: "การติดตาม", short: "ติดตาม" },
-  { to: "/notifications", icon: Bell, label: "การแจ้งเตือน", short: "แจ้งเตือน" },
 ] as const;
 
 export function AppShell({
@@ -143,11 +142,6 @@ export function AppShell({
         : "text-muted-foreground hover:bg-card/70 hover:text-foreground"
     }`;
 
-  const bottomItem = (active: boolean) =>
-    `press flex flex-col items-center justify-center gap-0.5 rounded-full px-3 py-2 text-xs ${
-      active ? "bg-card font-bold text-foreground shadow-[var(--shadow-card)]" : "text-muted-foreground"
-    }`;
-
   const drawerItem = (active: boolean) =>
     `press flex items-center gap-3 rounded-xl px-3 py-2.5 text-base ${
       active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
@@ -223,19 +217,6 @@ export function AppShell({
               </ShortcutTooltip>
             );
           })}
-          {profile?.username && (
-            <ShortcutTooltip label="โปรไฟล์ของฉัน" shortcut="profile" side="right">
-              <Link
-                to="/profile/$username"
-                params={{ username: profile.username }}
-                aria-label="โปรไฟล์ของฉัน"
-                className={railItem(profileActive)}
-              >
-                <User className="size-6" aria-hidden />
-                <span>โปรไฟล์</span>
-              </Link>
-            </ShortcutTooltip>
-          )}
         </nav>
         {session ? (
           <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
@@ -382,7 +363,7 @@ export function AppShell({
 
           <main
             key={pathname}
-            className={immersive ? "min-w-0 animate-fade-in" : "mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-10"}
+            className={immersive ? "min-w-0 animate-fade-in" : "mx-auto min-w-0 max-w-5xl animate-slide-up px-4 pb-28 pt-4 md:px-6 md:pb-28"}
           >
             {children}
           </main>
@@ -458,37 +439,40 @@ export function AppShell({
         </SheetContent>
       </Sheet>
 
-      {/* แถบนำทางล่างลอย (มือถือ) */}
-      <nav
-        data-no-swipe
-        aria-label="เมนูล่าง"
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-full border border-border bg-white/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl md:hidden"
-      >
-        <Link to="/" className={bottomItem(feedActive)} aria-label="หน้าฟีดหลัก">
-          <Home className="size-5" aria-hidden />
-          ฟีด
-        </Link>
-        <Link to="/my-communities" className={bottomItem(communityActive)} aria-label="ชุมชนของฉัน">
-          <FolderKanban className="size-5" aria-hidden />
-          ชุมชน
-        </Link>
-        {profile?.username ? (
-          <Link
-            to="/profile/$username"
-            params={{ username: profile.username }}
-            className={bottomItem(profileActive)}
-            aria-label="โปรไฟล์ของฉัน"
-          >
-            <User className="size-5" aria-hidden />
-            โปรไฟล์
-          </Link>
-        ) : (
-          <Link to="/auth" className={bottomItem(false)} aria-label="เข้าสู่ระบบ">
-            <LogIn className="size-5" aria-hidden />
-            เข้าสู่ระบบ
-          </Link>
+      {/* แคปซูลนำทางลอย + ปุ่มสร้าง (ทุกขนาดจอ) */}
+      <div data-no-swipe className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+        <nav aria-label="เมนูล่าง" className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+          {[
+            { to: "/", icon: Home, label: "ฟีด", active: feedActive },
+            { to: "/my-communities", icon: FolderKanban, label: "ชุมชน", active: communityActive },
+            { to: "/map", icon: MapPin, label: "แผนที่", active: pathname === "/map" },
+            {
+              to: profile?.username ? `/profile/${encodeURIComponent(profile.username)}` : "/auth",
+              icon: profile?.username || session ? User : LogIn,
+              label: profile?.username || session ? "โปรไฟล์" : "เข้าสู่ระบบ",
+              active: profileActive,
+            },
+          ].map((t) => (
+            <Link
+              key={t.label}
+              to={t.to}
+              aria-label={t.label}
+              aria-current={t.active ? "page" : undefined}
+              className={`press flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm ${
+                t.active ? "bg-[#D8F27D] font-bold text-neutral-900" : "text-foreground hover:bg-secondary"
+              }`}
+            >
+              <t.icon className="size-5" aria-hidden />
+              {t.active && <span className="whitespace-nowrap">{t.label}</span>}
+            </Link>
+          ))}
+        </nav>
+        {showFloatingPostButton && (
+          <div className="pointer-events-auto">
+            <FloatingPostButton />
+          </div>
         )}
-      </nav>
+      </div>
 
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
@@ -503,7 +487,6 @@ export function AppShell({
         </DialogContent>
       </Dialog>
 
-      {showFloatingPostButton && <FloatingPostButton />}
     </div>
   );
 }

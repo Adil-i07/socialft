@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CalendarftRouteImport } from './routes/calendarft'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as MapRouteImport } from './routes/map'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MyCommunitiesRouteImport } from './routes/my-communities'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -56,6 +57,11 @@ const FriendsRoute = FriendsRouteImport.update({
 const GroupsRoute = GroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MessagesRoute = MessagesRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
+  '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
+  '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/calendarft': typeof CalendarftRoute
   '/friends': typeof FriendsRoute
   '/groups': typeof GroupsRoute
+  '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/my-communities': typeof MyCommunitiesRoute
   '/notifications': typeof NotificationsRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/calendarft'
     | '/friends'
     | '/groups'
+    | '/map'
     | '/messages'
     | '/my-communities'
     | '/notifications'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/calendarft'
     | '/friends'
     | '/groups'
+    | '/map'
     | '/messages'
     | '/my-communities'
     | '/notifications'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/calendarft'
     | '/friends'
     | '/groups'
+    | '/map'
     | '/messages'
     | '/my-communities'
     | '/notifications'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   CalendarftRoute: typeof CalendarftRoute
   FriendsRoute: typeof FriendsRoute
   GroupsRoute: typeof GroupsRoute
+  MapRoute: typeof MapRoute
   MessagesRoute: typeof MessagesRoute
   MyCommunitiesRoute: typeof MyCommunitiesRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -367,6 +380,13 @@ declare module '@tanstack/react-router' {
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/messages': {
@@ -504,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarftRoute: CalendarftRoute,
   FriendsRoute: FriendsRoute,
   GroupsRoute: GroupsRoute,
+  MapRoute: MapRoute,
   MessagesRoute: MessagesRoute,
   MyCommunitiesRoute: MyCommunitiesRoute,
   NotificationsRoute: NotificationsRoute,

@@ -18,7 +18,7 @@ export function FloatingPostButton() {
   // ยังไม่เข้าสู่ระบบ: ปุ่มวงกลมเดิมเปลี่ยนเป็นไอคอนเข้าสู่ระบบ กดแล้วไปหน้า /auth
   if (!session) {
     return (
-      <div className="fixed bottom-24 right-4 z-50 pb-[env(safe-area-inset-bottom)] md:bottom-8 md:right-8">
+      <div className="shrink-0">
         <ShortcutTooltip label="เข้าสู่ระบบ" side="left">
           <Link
             to="/auth"
@@ -42,10 +42,9 @@ export function FloatingPostButton() {
           onClick={() => setOpen(false)}
         />
       )}
-      {/* มือถือเว้นพื้นที่ให้แถบนำทางล่าง (bottom-24) */}
-      <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] md:bottom-8 md:right-8">
+      <div className="relative z-50 shrink-0">
         {open && (
-          <div className="w-44 space-y-0.5 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)] animate-scale-in origin-bottom-right">
+          <div className="absolute bottom-full right-0 mb-2 w-44 space-y-0.5 rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-lift)] animate-scale-in origin-bottom-right">
             <ComposerDialog
               trigger={
                 <ShortcutTooltip label="สร้างโพสต์" shortcut="createPost" side="left">
