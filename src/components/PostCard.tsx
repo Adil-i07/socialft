@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { ImageZoom } from "@/components/ImageZoom";
-import { MediaCarousel } from "@/components/MediaCarousel";
+import { MediaExtra } from "@/components/MediaExtra";
+import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
 import { UserAvatar } from "@/components/UserAvatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -114,11 +115,9 @@ export function PostCard({ post, defaultOpenComments = false }: {
         <RichHtml html={post.content_html} />
       </div>
 
-      </ImageZoom>
+      <MediaView value={post.media_url} type={post.media_type} />
+      <MediaExtra post={post} />
 
-      <MediaCarousel post={post} />
-
-      <ImageZoom disabled={post.kind === "reel"}>
       {post.embed_html && (
         <div className="mt-3">
           <RichHtml html={post.embed_html} />

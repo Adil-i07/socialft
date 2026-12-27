@@ -8,7 +8,8 @@ import { ImageZoom } from "@/components/ImageZoom";
 import { ArticleBody } from "@/components/ArticleBody";
 import { AppShell } from "@/components/AppShell";
 import { RichHtml } from "@/components/RichHtml";
-import { MediaCarousel } from "@/components/MediaCarousel";
+import { MediaExtra } from "@/components/MediaExtra";
+import { MediaView } from "@/components/MediaView";
 import { Button } from "@/components/ui/button";
 import { fetchArticleBySlug } from "@/lib/queries";
 import { htmlToMarkdown, htmlToText } from "@/lib/sanitize";
@@ -162,7 +163,7 @@ function ArticlePage() {
         </header>
 
         <ArticleBody id={article.id} slug={article.slug ?? ""} html={article.content_html} />
-        <MediaCarousel key={article.id} post={article} />
+        <ImageZoom><MediaView value={article.media_url} type={article.media_type} /><MediaExtra post={article} /></ImageZoom>
         {article.embed_html && <RichHtml html={article.embed_html} />}
         <ArticleEditor key={article.id} id={article.id} />
         <DeleteArticle key={`del-${article.id}`} id={article.id} authorId={article.author_id} />
