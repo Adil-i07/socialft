@@ -83,18 +83,17 @@ function CalendarFtPage() {
   };
 
   return (
-    <AppShell immersive onSearch={searchCalendar}>
-      <div className="h-[calc(100dvh-3.5rem)] px-2 pb-[calc(env(safe-area-inset-bottom)+5rem)] md:h-[calc(100dvh-5rem)] md:px-3 md:pb-3">
-        <div className="h-full overflow-hidden rounded-3xl border border-border bg-background">
-          {src && (
-            <iframe
-              ref={frameRef}
-              src={src}
-              title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
-              className="block h-full w-full border-0 bg-background"
-            />
-          )}
-        </div>
+    <AppShell immersive fullBleed onSearch={searchCalendar}>
+      {/* ดึงขึ้นไปใต้แถบบน (สูง 3.5rem) ให้ปฏิทินเต็มจอ แถบหลักลอยอยู่ข้างบน */}
+      <div className="-mt-14 h-dvh">
+        {src && (
+          <iframe
+            ref={frameRef}
+            src={src}
+            title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
+            className="block h-full w-full border-0 bg-background"
+          />
+        )}
       </div>
     </AppShell>
   );

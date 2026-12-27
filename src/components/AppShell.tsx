@@ -43,6 +43,7 @@ export function AppShell({
   immersive = false,
   bare = false,
   onSearch,
+  fullBleed = false,
 }: {
   children: ReactNode;
   showFloatingPostButton?: boolean;
@@ -58,6 +59,8 @@ export function AppShell({
   bare?: boolean;
   /** ใส่เพื่อให้ปุ่มค้นหา (และคีย์ /) ค้นเฉพาะในหน้านั้น แทนการค้นหาทั้งเว็บ */
   onSearch?: () => void;
+  /** เนื้อหาชิดขอบจอทุกด้าน ไม่มีแผงโค้ง แต่ยังมีปุ่มแถบบนและแถบนำทาง */
+  fullBleed?: boolean;
 }) {
   const { session, profile, signOut } = useAuth();
   const router = useRouter();
@@ -205,8 +208,8 @@ export function AppShell({
       />
 
       {/* พื้นที่เนื้อหา: บนเดสก์ท็อปเป็นแผงสีขาวโค้งมน */}
-      <div className={`${expanded ? "md:pl-60" : "md:pl-20"} ${bare ? "" : "md:pb-3 md:pr-3 md:pt-3"}`}>
-        <div className={bare ? "" : `min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
+      <div className={`${expanded ? "md:pl-60" : "md:pl-20"} ${bare || fullBleed ? "" : "md:pb-3 md:pr-3 md:pt-3"}`}>
+        <div className={bare || fullBleed ? "" : `min-h-screen bg-card md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:shadow-[var(--shadow-card)] ${immersive ? "md:overflow-hidden" : ""}`}>
           {/* data-no-swipe = ปัดในแถบบนจะไม่ปัดเปลี่ยนหน้า */}
           {!bare && <header
             data-no-swipe

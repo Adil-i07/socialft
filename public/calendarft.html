@@ -3058,16 +3058,33 @@ img{
 .dock-handle::before{content:'';display:block;width:40px;height:5px;margin:0 auto;border-radius:9px;background:var(--border);}
 body.embedded .dock .topbar-wrap{position:static;transform:none !important;width:auto;max-width:none;}
 body.embedded .dock .topbar{border:0;box-shadow:none;padding:0;justify-content:center;}
-body.embedded .dock .bar-btn{display:flex;}
+body.embedded .dock .bar-btn{display:flex;width:44px;height:44px;flex-shrink:0;}
+body.embedded .dock .back-btn{display:none !important;}
+/* สมมาตร: ‹ · ธีม · เดือน (กลาง) · แชร์ · › */
+body.embedded .dock .topbar{justify-content:space-between;gap:6px;}
+body.embedded .dock .bar-default:not([hidden]){display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;justify-items:center;gap:6px;}
+body.embedded .dock #themeToggleBtn{grid-area:1/1;width:44px;height:44px;}
+body.embedded .dock .ft-jump-wrap{grid-area:1/2;justify-content:center;}
+body.embedded .dock .share-anchor{grid-area:1/3;}
+body.embedded .dock .share-anchor .mini-btn{width:44px;height:44px;}
 body.embedded .dock .searching .bar-btn{display:none;}
 body.embedded .dock .bar-icon, body.embedded #searchToggleBtn{display:none;}
 body.embedded .dock .mode-bar{display:none;margin-top:10px;}
 body.embedded .dock.open .mode-bar:not([hidden]){display:flex;}
-body.embedded .app{padding-bottom:110px !important;}
+/* เต็มจอ: เว้นที่ให้ปุ่มแถบบนและแถบนำทางของเว็บที่ลอยทับ */
+body.embedded .app{padding-top:64px;padding-bottom:110px !important;}
+body.embedded .edit-view{padding-top:64px;padding-bottom:110px;}
+@media (max-width:767px){
+  .dock{padding-bottom:78px;}
+  body.embedded .app{padding-bottom:180px !important;}
+  body.embedded .edit-view{padding-bottom:180px;}
+  body.embedded .bottom-sheet, body.embedded .share-modal{padding-bottom:80px;}
+  body.embedded .toast{bottom:180px;}
+}
 /* ตอนค้นหา: ย้ายขึ้นบน คีย์บอร์ดจะได้ไม่บัง */
-.dock.searching{top:8px;bottom:auto;left:8px;right:8px;padding:6px 10px;border-bottom:1.5px solid var(--border);border-radius:999px;}
+.dock.searching{top:60px;bottom:auto;left:8px;right:8px;padding:6px 10px;border-bottom:1.5px solid var(--border);border-radius:999px;}
 .dock.searching .dock-handle, .dock.searching .mode-bar{display:none !important;}
-body.embedded .app:has(~ .dock.searching){padding-top:72px;}
+body.embedded .app:has(~ .dock.searching){padding-top:124px;}
 </style>
 <script>
 (function () {
