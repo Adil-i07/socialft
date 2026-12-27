@@ -486,3 +486,9 @@ img {
   border-radius: var(--radius-md);
   pointer-events: none;
 }
+
+/* ธีมมืด: Skeleton ไม่ให้สว่างจ้า */
+@media (prefers-color-scheme: dark) {
+  .skeleton-surface { background: var(--card); border-color: var(--border); }
+  .skeleton-bone { background-image: linear-gradient(90deg, var(--secondary) 25%, #2b3a1d 50%, var(--secondary) 75%); }
+}

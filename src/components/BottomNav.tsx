@@ -42,9 +42,9 @@ export function BottomNav() {
         />
       )}
 
-      <nav className="fixed bottom-4 left-4 right-4 z-50 h-16 rounded-[2rem] border border-white/60 bg-card/70 px-2 shadow-lg backdrop-blur-2xl md:hidden">
+      <nav className="fixed bottom-4 left-4 right-4 z-50 h-16 rounded-[2rem] border border-border bg-card/70 px-2 shadow-lg backdrop-blur-2xl md:hidden">
         {plusOpen && (
-          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-3xl border border-white/60 bg-white/85 p-2 shadow-xl backdrop-blur-xl animate-scale-in origin-bottom">
+          <div className="absolute bottom-full left-1/2 mb-3 w-44 -translate-x-1/2 space-y-1 rounded-3xl border border-border bg-popover text-popover-foreground p-2 shadow-xl backdrop-blur-xl animate-scale-in origin-bottom">
             <ComposerDialog
               trigger={
                 <button

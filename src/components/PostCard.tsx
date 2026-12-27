@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
+import { ImageZoom } from "@/components/ImageZoom";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -107,6 +108,7 @@ export function PostCard({ post }: { post: PostRow }) {
         </h3>
       )}
 
+      <ImageZoom disabled={post.kind === "reel"}>
       <div className="mt-2">
         <RichHtml html={post.content_html} />
       </div>
@@ -118,6 +120,7 @@ export function PostCard({ post }: { post: PostRow }) {
           <RichHtml html={post.embed_html} />
         </div>
       )}
+      </ImageZoom>
 
       <footer className="mt-4 flex items-center gap-2 border-t border-border pt-3">
         <Button

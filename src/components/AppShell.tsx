@@ -265,7 +265,7 @@ export function AppShell({
                     )}
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 rounded-xl border border-white/60 bg-white/85 p-0 shadow-xl backdrop-blur-xl">
+                <PopoverContent align="end" className="w-80 rounded-xl border border-border bg-popover text-popover-foreground p-0 shadow-xl backdrop-blur-xl">
                   <div className="flex items-center justify-between border-b border-border px-3 py-2">
                     <span className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> การแจ้งเตือน</span>
                     <button
