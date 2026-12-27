@@ -53,22 +53,22 @@ export function normalizePayload(raw: unknown): LookupResult {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return fail("format");
   const d = raw as Record<string, unknown>;
 
-  if (d.ok === false) return fail("server", str(d.error));
+  if (d["ok"] === false) return fail("server", str(d["error"]));
 
-  if (d.ok === true && d.found === true) {
-    const nameTH = str(d.nameTH);
-    const nameEN = str(d.nameEN);
+  if (d["ok"] === true && d["found"] === true) {
+    const nameTH = str(d["nameTH"]);
+    const nameEN = str(d["nameEN"]);
     return {
       status: "found",
-      name: nameTH || nameEN || str(d.name) || "ไม่ระบุชื่อ",
+      name: nameTH || nameEN || str(d["name"]) || "ไม่ระบุชื่อ",
       ...(nameTH ? { nameTH } : {}),
       ...(nameEN ? { nameEN } : {}),
-      ...(str(d.issueStr) ? { issueStr: str(d.issueStr) } : {}),
-      ...(str(d.expiryStr) ? { expiryStr: str(d.expiryStr) } : {}),
+      ...(str(d["issueStr"]) ? { issueStr: str(d["issueStr"]) } : {}),
+      ...(str(d["expiryStr"]) ? { expiryStr: str(d["expiryStr"]) } : {}),
     };
   }
 
-  if (d.ok === true && d.found === false) return { status: "not_found" };
+  if (d["ok"] === true && d["found"] === false) return { status: "not_found" };
   return fail("format"); // เช่น {} หรือ JSON ของที่อื่น -> ห้ามตีเป็น "ไม่พบ"
 }
 

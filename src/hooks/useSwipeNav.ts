@@ -1,23 +1,7 @@
-import type { LucideIcon } from "lucide-react";
-import { Home, Compass, User } from "lucide-react"; // เปลี่ยนไอคอนตามที่ใช้จริง
-
-export type SwipeNavItem = {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-};
-
-export const SWIPE_NAV: SwipeNavItem[] = [
-  { to: "/", label: "หน้าหลัก", icon: Home },
-  { to: "/explore", label: "สำรวจ", icon: Compass },
-  { to: "/profile", label: "โปรไฟล์", icon: User },
-];
-
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-
-import { SWIPE_NAV } from "@/lib/nav";
+import { MAIN_NAV } from "@/lib/nav";
 
 /* ───────────────────────── ค่าที่ปรับได้ ───────────────────────── */
 
@@ -83,6 +67,14 @@ export type SwipePeek = {
   ready: boolean;
 };
 
+type SwipeNavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const SWIPE_NAV: readonly SwipeNavItem[] = MAIN_NAV;
+
 /**
  * ปัดซ้าย-ขวาบนมือถือเพื่อเปลี่ยนหน้า
  * - หน้าปัจจุบันเลื่อนตามนิ้ว และมี "หน้าตัวอย่าง" ของหน้าถัดไปเลื่อนเข้ามาพร้อมกัน
@@ -119,7 +111,7 @@ export function useSwipeNav(
     let raf = 0;
     let timer = 0;
 
-    const content = () => contentRef.current;
+    const content = () => contentRef?.current ?? null;
     const peekEl = () => peekRef.current;
 
     const setTransition = (on: boolean) => {
