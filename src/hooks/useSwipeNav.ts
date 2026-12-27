@@ -24,7 +24,7 @@ import { SWIPE_NAV } from "@/lib/nav";
 /** ต้องลากเกินสัดส่วนนี้ของความกว้างจอ "ปล่อยแล้ว" จึงเปลี่ยนหน้า (0.5 = ครึ่งจอ) */
 export const SWIPE_COMMIT_RATIO = 0.5;
 /** ไม่รับการสะบัดสั้น ๆ: ต้องลากถึงเกณฑ์จริงเท่านั้น */
-export const SWIPE_EDGE_IGNORE_PX = 20; // เริ่มแตะใกล้ขอบซ้ายสุด = ท่าย้อนกลับของ iOS ไม่ยุ่ง
+export const SWIPE_EDGE_IGNORE_PX = 29; // เริ่มแตะใกล้ขอบซ้ายสุด = ท่าย้อนกลับของ iOS ไม่ยุ่ง
 const LOCK_PX = 10;
 const ANIM_MS = 200;
 

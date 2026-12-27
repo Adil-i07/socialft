@@ -14,6 +14,7 @@ import {
   Sprout,
   User,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -92,6 +93,25 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       setActive(0);
     }
   }, [open]);
+
+  // มือถือ: ปิดแป้นพิมพ์แล้วปิดกล่องค้นหาด้วย
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv || !window.matchMedia("(pointer: coarse)").matches) return;
+    let base = vv.height;
+    let shown = false;
+    const onResize = () => {
+      base = Math.max(base, vv.height);
+      if (vv.height < base - 150) shown = true;
+      else if (shown && vv.height > base - 60) {
+        shown = false;
+        // ถ้าโฟกัสย้ายไปปุ่มอื่น (เช่น เมนูสถานะ) ไม่ต้องปิด
+        if (document.activeElement?.tagName !== "BUTTON") onOpenChange(false);
+      }
+    };
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, [open, onOpenChange]);
 
   const searching = debounced.length >= 2;
   // queryKey เดียวกับ SearchBox เดิม ["search", คำค้น] จึงใช้แคชร่วมกันได้
@@ -304,6 +324,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {isFetching && searching && <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />}
+          <button type="button" aria-label="ปิดการค้นหา" onClick={() => onOpenChange(false)} className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary sm:hidden">
+            <X className="size-5" aria-hidden />
+          </button>
         </div>
 
         <div id="cp-list" role="listbox" aria-label="ผลการค้นหา" className="flex min-h-0 flex-col">

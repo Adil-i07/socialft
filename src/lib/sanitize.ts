@@ -58,7 +58,7 @@ export async function sanitizeInput(html: string): Promise<string> {
     if (!isAllowedEmbedSrc(src)) frame.remove();
     else {
       frame.setAttribute("loading", "lazy");
-      frame.setAttribute("referrerpolicy", "no-referrer");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     }
   });
   doc.querySelectorAll("a[href]").forEach((a) => {

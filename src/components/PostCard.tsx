@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { ImageZoom } from "@/components/ImageZoom";
+import { MediaExtra } from "@/components/MediaExtra";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -114,6 +115,7 @@ export function PostCard({ post }: { post: PostRow }) {
       </div>
 
       <MediaView value={post.media_url} type={post.media_type} />
+      <MediaExtra post={post} />
 
       {post.embed_html && (
         <div className="mt-3">

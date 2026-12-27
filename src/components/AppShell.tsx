@@ -20,6 +20,7 @@ import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useDrawerSwipe } from "@/hooks/useDrawerSwipe";
 import { useSwipeNav } from "@/hooks/useSwipeNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -107,6 +108,7 @@ export function AppShell({
 
   useRealtime(profile?.id);
   useSwipeNav();
+  useDrawerSwipe(menuOpen, setMenuOpen);
 
   const { data: notifications = [] } = useQuery({
     queryKey: ["notifications"],

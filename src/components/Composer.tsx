@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
+import { EmbedPreview } from "@/components/EmbedPreview";
+import { toEmbed } from "@/lib/embed";
 import { uploadMedia } from "@/lib/media";
 import { sanitizeInput, htmlToText } from "@/lib/sanitize";
 import { slugify } from "@/lib/queries";
@@ -45,7 +47,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const [isWiki, setIsWiki] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [pageId, setPageId] = useState("");
   const [groupId, setGroupId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -91,16 +93,30 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setIsWiki(false);
     setTitle("");
     setSlug("");
-    setFile(null);
+    setFiles([]);
     setPageId("");
     setGroupId("");
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const addFiles = (picked: File[]) => {
+    const media: File[] = [];
+    for (const f of picked) {
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name))
+        toast.warning(`${f.name}: ไฟล์ PDF ให้เปลี่ยนเป็นโพสต์บทความแทน (อัปโหลดที่หน้าสารานุกรมเสรี)`);
+      else if (!/^(image|video)\//.test(f.type)) toast.error(`${f.name}: ส่งได้เฉพาะรูปและวิดีโอ`);
+      else if (f.size > 50 * 1024 * 1024) toast.error(`${f.name}: ไฟล์ใหญ่เกิน 50MB`);
+      else media.push(f);
+    }
+    if (files.length + media.length > 10) toast.error("แนบรูปและวิดีโอรวมกันได้ไม่เกิน 10 ไฟล์");
+    setFiles([...files, ...media].slice(0, 10));
     if (fileRef.current) fileRef.current.value = "";
   };
 
   const submit = async () => {
     const html = renderMarkup(text, mode); // ข้อความต้นฉบับ -> HTML (แล้วยังผ่าน sanitizeInput อีกชั้น)
     const plain = htmlToText(html);
-    if (!plain && !file && !embed.trim()) {
+    if (!plain && !files.length && !embed.trim()) {
       toast.error("เขียนข้อความ แนบไฟล์ หรือใส่ embed อย่างน้อยหนึ่งอย่าง");
       return;
     }
@@ -112,13 +128,15 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     try {
       let mediaUrl: string | null = null;
       let mediaType: string | null = null;
-      if (file) {
-        const up = await uploadMedia(file, profile.id);
-        mediaUrl = up.path;
-        mediaType = up.type;
+      const uploaded: { path: string; type: string }[] = [];
+      for (const f of files) uploaded.push(await uploadMedia(f, profile.id));
+      if (uploaded[0]) {
+        mediaUrl = uploaded[0].path;
+        mediaType = uploaded[0].type;
       }
+      const extra = uploaded.slice(1);
       const cleanContent = await sanitizeInput(html);
-      const cleanEmbed = embed.trim() ? await sanitizeInput(embed) : null;
+      const cleanEmbed = embed.trim() ? await sanitizeInput(toEmbed(embed)) : null;
 
       const finalSlug = isWiki ? slugify(slug || title) : null;
 
@@ -136,7 +154,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         page_id: pageId || null,
         group_id: groupId || null,
         visibility: "public",
-      });
+        ...(extra.length ? { media_extra: extra } : {}),
+      } as never);
       if (error) throw new Error(error.message);
 
       toast.success(isWiki ? "บันทึกเข้าสารานุกรมเสรีแล้ว" : "โพสต์เรียบร้อย");
@@ -198,10 +217,11 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           rows={4}
           value={embed}
           onChange={(e) => setEmbed(e.target.value)}
-          placeholder="วางโค้ด HTML / iframe (YouTube, Google Maps ฯลฯ)"
+          placeholder="วางลิงก์ YouTube, Vimeo, Spotify, Google Drive หรือโค้ด iframe"
           className="font-mono text-sm"
         />
       )}
+      {showEmbed && <EmbedPreview value={embed} />}
 
       {(targets?.pages?.length || targets?.groups?.length) && (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -235,9 +255,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       <input
         ref={fileRef}
         type="file"
-        accept="image/*,video/*"
+        accept="image/*,video/*,.pdf"
+        multiple
         className="hidden"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        onChange={(e) => addFiles(Array.from(e.target.files ?? []))}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -252,14 +273,13 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         >
           <Link2 className="size-4" /> HTML Embed
         </Button>
-        {file && (
-          <span className="flex items-center gap-1 text-sm text-muted-foreground">
-            <Paperclip className="size-3.5" /> {file.name}{" "}
-            <button type="button" className="underline" onClick={() => setFile(null)}>
-              ลบ
-            </button>
+        {files.map((f, i) => (
+          <span key={`${f.name}-${i}`} className="flex max-w-full items-center gap-1 rounded-full bg-secondary px-2 py-1 text-xs">
+            <span className="max-w-32 truncate">{f.name}</span>
+            <button type="button" className="underline" onClick={() => setFiles(files.filter((_, x) => x !== i))}>ลบ</button>
           </span>
-        )}
+        ))}
+        {files.length > 0 && <span className="text-xs text-muted-foreground">{files.length}/10</span>}
 
         <div className="ml-auto flex items-center gap-2">
           <Switch id="wiki" checked={isWiki} onCheckedChange={setIsWiki} />
