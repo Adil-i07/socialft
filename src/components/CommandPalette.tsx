@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -262,14 +262,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         onMouseMove={() => setActive(index)}
         onClick={() => select(item)}
         className={cn(
-          "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm",
+          "group flex w-full min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm sm:gap-3 sm:py-2",
           isActive ? "bg-secondary" : "hover:bg-secondary/60",
         )}
       >
         {item.avatar !== undefined ? (
           <UserAvatar value={item.avatar} size={28} />
         ) : (
-          <item.icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <item.icon className="size-4 shrink-0 text-muted-foreground sm:size-5" aria-hidden />
         )}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1">
@@ -298,7 +298,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       <DialogContent
         className={cn(
           // มือถือ: ติดขอบบน · เดสก์ท็อป: กลางจอ
-          "top-3 left-3 right-3 w-auto max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-2xl border-border bg-card p-0",
+          "flex max-h-[calc(50dvh-0.75rem)] flex-col sm:max-h-none top-3 left-3 right-3 w-auto max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-2xl border-border bg-card p-0",
           "sm:top-1/2 sm:left-1/2 sm:right-auto sm:w-full sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2",
           "[&>button]:hidden",
         )}
@@ -308,7 +308,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           ค้นหาโพสต์ รีล สารานุกรมเสรี ปฏิทิน กลุ่ม เพจ และผู้คน
         </DialogDescription>
 
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 sm:px-4 sm:py-3">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             autoFocus
@@ -329,8 +329,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           </button>
         </div>
 
-        <div id="cp-list" role="listbox" aria-label="ผลการค้นหา" className="flex min-h-0 flex-col">
-          <div className="max-h-[min(50dvh,24rem)] min-h-16 overflow-y-auto p-1.5">
+        <div id="cp-list" role="listbox" aria-label="ผลการค้นหา" className="min-h-0 flex-1 overflow-y-auto overscroll-contain sm:overflow-visible">
+          <div className={cn("p-1.5 sm:max-h-[min(50dvh,24rem)] sm:min-h-16 sm:overflow-y-auto", !hasQuery && "grid grid-cols-2 sm:block")}>
             {hasQuery && !searching && <p className="p-3 text-sm text-muted-foreground">พิมพ์อย่างน้อย 2 ตัวอักษร</p>}
             {loading && (
               <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
@@ -348,21 +348,21 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               const heading =
                 !prev || prev.section !== item.section ? SECTIONS[item.section as Exclude<SectionId, "footer">] : null;
               return (
-                <div key={item.id}>
+                <Fragment key={item.id}>
                   {heading && (
-                    <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-2 text-xs font-semibold text-muted-foreground">
+                    <p className="col-span-2 flex items-center gap-1.5 px-2.5 pb-1 pt-1 sm:pt-2 text-xs font-semibold text-muted-foreground">
                       <heading.icon className="size-3.5" aria-hidden /> {heading.title}
                     </p>
                   )}
                   {row(item, i)}
-                </div>
+                </Fragment>
               );
             })}
           </div>
 
           {/* ตั้งค่า / ทางลัดสำคัญ: ติดล่างและมองเห็นเสมอ */}
-          <div className="border-t border-border bg-secondary/30 p-1.5">
-            <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-1 text-xs font-semibold text-muted-foreground">
+          <div className="grid grid-cols-2 border-t border-border bg-secondary/30 p-1.5 sm:block [&>:nth-child(n+4)]:col-span-2">
+            <p className="col-span-2 hidden items-center gap-1.5 px-2.5 pb-1 pt-1 sm:flex text-xs font-semibold text-muted-foreground">
               <Settings className="size-3.5" aria-hidden /> ตั้งค่า / ทางลัดสำคัญ
             </p>
             {footer.map((item, i) => row(item, results.length + i))}

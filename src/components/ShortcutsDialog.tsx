@@ -69,7 +69,7 @@ export function ShortcutsDialog({
             คีย์ลัด
           </DialogTitle>
           <DialogDescription>
-            ใช้งานได้บนคอมพิวเตอร์ · ปุ่มเดี่ยว (/ ? 1–9) จะไม่ทำงานขณะกำลังพิมพ์
+            ใช้งานได้บนคอมพิวเตอร์ · ปุ่มเดี่ยว (/ ? M 1–9) จะไม่ทำงานขณะกำลังพิมพ์
           </DialogDescription>
         </DialogHeader>
 
@@ -82,9 +82,11 @@ export function ShortcutsDialog({
 
           <Section title="ไปยังหน้า (เมนูแถบซ้าย)">
             <div className="grid gap-x-4 sm:grid-cols-2">
-              {NAV_SHORTCUT_LABELS.map((label, i) => (
-                <Row key={label} label={label} tokens={[String(i + 1)]} />
-              ))}
+              {NAV_SHORTCUT_LABELS.flatMap((label, i) => [
+                <Row key={label} label={label} tokens={[String(i + 1)]} />,
+                // แผนที่อยู่ต่อจากปฏิทินเหมือนในแถบเมนู
+                ...(i === 3 ? [<Row key="map" label="แผนที่" tokens={shortcutTokens("map", isMac)} />] : []),
+              ])}
             </div>
           </Section>
 
@@ -92,6 +94,7 @@ export function ShortcutsDialog({
             {row("createPost")}
             {row("uploadReel")}
             {row("profile")}
+            {row("settings")}
           </Section>
         </div>
       </DialogContent>
