@@ -1,12 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Sprout, Loader2, User } from "lucide-react";
 
-import { toast } from "sonner";
 import { when } from "@/components/ArticleEditor";
-import { useAuth } from "@/hooks/useAuth";
-import { CATEGORIES, db, uploadPdf } from "@/lib/encyclopedia";
+import { CATEGORIES } from "@/lib/encyclopedia";
 import { AppShell } from "@/components/AppShell";
 import { fetchPosts } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
@@ -36,23 +34,9 @@ function EncyclopediaIndex() {
 
   const [term, setTerm] = useState("");
   const [cat, setCat] = useState("");
-  const { profile } = useAuth();
-  const navigate = useNavigate();
   type Row = (typeof articles)[number] & { category?: string | null; edited_at?: string | null };
   const sorted = [...(articles as Row[])].sort((a, b) => (b.edited_at ?? b.created_at).localeCompare(a.edited_at ?? a.created_at));
   const shown = sorted.filter((a) => (!cat || a.category === cat) && `${a.title} ${htmlToText(a.content_html)}`.toLowerCase().includes(term.toLowerCase()));
-
-  const addPdf = async (file?: File) => {
-    if (!file || !profile) return;
-    try {
-      const path = await uploadPdf(file, profile.id);
-      const { data, error } = await db.rpc("create_pdf_article", { _title: file.name.replace(/\.pdf$/i, ""), _category: cat || null, _pdf: path });
-      if (error) throw new Error("สร้างรายการไม่สำเร็จ");
-      void navigate({ to: "/encyclopedia/$slug", params: { slug: data as string } });
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
-  };
 
   return (
     <AppShell>
@@ -72,11 +56,6 @@ function EncyclopediaIndex() {
           {["", ...CATEGORIES].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`rounded-full px-3 py-1 ${cat === c ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>{c || "ทั้งหมด"}</button>
           ))}
-          {profile && (
-            <label className="cursor-pointer rounded-full border border-dashed border-border px-3 py-1">
-              อัปโหลด PDF<input type="file" accept="application/pdf" className="sr-only" onChange={(e) => void addPdf(e.target.files?.[0])} />
-            </label>
-          )}
         </div>
         {!term && !cat && shown[0] && (
           <Link to="/encyclopedia/$slug" params={{ slug: shown[0].slug ?? "" }} className="block rounded-xl bg-secondary p-5">

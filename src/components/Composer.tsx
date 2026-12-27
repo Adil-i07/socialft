@@ -103,7 +103,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     const media: File[] = [];
     for (const f of picked) {
       if (f.type === "application/pdf" || /\.pdf$/i.test(f.name))
-        toast.warning(`${f.name}: ไฟล์ PDF ให้เปลี่ยนเป็นโพสต์บทความแทน (อัปโหลดที่หน้าสารานุกรมเสรี)`);
+        toast.warning(`${f.name}: ไฟล์ PDF ให้เปลี่ยนเป็นโพสต์บทความแทน (อัปโหลดได้ที่หน้าสร้างโพสต์)`);
       else if (!/^(image|video)\//.test(f.type)) toast.error(`${f.name}: ส่งได้เฉพาะรูปและวิดีโอ`);
       else if (f.size > 50 * 1024 * 1024) toast.error(`${f.name}: ไฟล์ใหญ่เกิน 50MB`);
       else media.push(f);
@@ -255,7 +255,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       <input
         ref={fileRef}
         type="file"
-        accept="image/*,video/*,.pdf"
+        accept="image/*,video/*"
         multiple
         className="hidden"
         onChange={(e) => addFiles(Array.from(e.target.files ?? []))}

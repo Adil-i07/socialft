@@ -387,6 +387,14 @@ export function AppShell({
         </SheetContent>
       </Sheet>
 
+      {/* มือถือ: สีพื้นไล่จากขอบล่างสุดขึ้นไปใสที่กึ่งกลางปุ่มแถบล่าง เนื้อหาจะได้ไม่ดูถูกทับ */}
+      {!immersive && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(env(safe-area-inset-bottom)+0.75rem+29px)] bg-gradient-to-t from-card from-40% to-transparent md:hidden"
+        />
+      )}
+
       {/* แคปซูลนำทางลอย + ปุ่มสร้าง (ทุกขนาดจอ) */}
       <div data-no-swipe className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:justify-end md:px-8 md:pb-8">
         <nav aria-label="เมนูล่าง" className="pointer-events-auto flex items-center gap-1 md:hidden rounded-full border border-border bg-card/80 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">

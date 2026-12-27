@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, Pencil } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { Composer, type ComposerHandle } from "@/components/Composer";
+import { PdfUpload } from "@/components/PdfUpload";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchGroups, fetchPages } from "@/lib/queries";
@@ -113,6 +114,8 @@ function CreatePostPage() {
             groups: groups.map((g) => ({ id: g.id as string, name: g.name as string })),
           }}
         />
+
+        <PdfUpload />
       </div>
     </AppShell>
   );

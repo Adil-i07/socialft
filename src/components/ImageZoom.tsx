@@ -36,17 +36,21 @@ export function ImageZoom({ children, disabled = false }: { children: ReactNode;
 
   const open = (e: SyntheticEvent) => {
     const el = e.target;
-    if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement)) return;
+    const tile = el instanceof Element ? el.closest<HTMLElement>("[data-video-src]") : null;
+    if (!tile && !(el instanceof HTMLImageElement || el instanceof HTMLVideoElement)) return;
     e.preventDefault();
     e.stopPropagation();
     setDrag(0);
-    setMedia({ src: el.currentSrc || el.src, video: el instanceof HTMLVideoElement });
+    if (tile) return setMedia({ src: tile.dataset['videoSrc']!, video: true });
+    const m = el as HTMLImageElement | HTMLVideoElement;
+    setMedia({ src: m.currentSrc || m.src, video: m instanceof HTMLVideoElement });
   };
 
   return (
     <>
       <div
         ref={box}
+        data-zoom
         onClick={open}
         onKeyDown={(e) => e.key === "Enter" && open(e)}
         className="[&_img]:!m-2 [&_img]:!inline-block [&_img]:!size-28 [&_img]:cursor-zoom-in [&_img]:rounded-2xl [&_img]:border-4 [&_img]:border-secondary [&_img]:object-cover [&_img]:shadow-md [&_video]:!m-2 [&_video]:!inline-block [&_video]:!size-28 [&_video]:cursor-zoom-in [&_video]:rounded-2xl [&_video]:border-4 [&_video]:border-primary [&_video]:bg-black [&_video]:object-cover [&_video]:shadow-md"
