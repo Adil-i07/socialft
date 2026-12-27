@@ -42,6 +42,7 @@ export function AppShell({
   headerEnd,
   immersive = false,
   bare = false,
+  onSearch,
 }: {
   children: ReactNode;
   showFloatingPostButton?: boolean;
@@ -55,6 +56,8 @@ export function AppShell({
   immersive?: boolean;
   /** เต็มจอ: ซ่อนแถบบน (ค้นหา/แจ้งเตือน/เมนู) และขอบแผง */
   bare?: boolean;
+  /** ใส่เพื่อให้ปุ่มค้นหา (และคีย์ /) ค้นเฉพาะในหน้านั้น แทนการค้นหาทั้งเว็บ */
+  onSearch?: () => void;
 }) {
   const { session, profile, signOut } = useAuth();
   const router = useRouter();
@@ -92,7 +95,8 @@ export function AppShell({
 
   // เปิดการค้นหา: เดสก์ท็อป = หน้าต่างค้นหา · มือถือ = ช่องค้นหาเต็มแถบ
   const openSearch = () => {
-    setSearchDialogOpen(true);
+    if (onSearch) onSearch();
+    else setSearchDialogOpen(true);
   };
 
   // คีย์ลัด: / ค้นหา · ? สรุปคีย์ลัด · Esc ปิด/ย้อนกลับ · 1–9 ไปตามเมนูซ้าย · Ctrl/⇧⌘ + O U P

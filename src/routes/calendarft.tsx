@@ -20,7 +20,7 @@ export const Route = createFileRoute("/calendarft")({
 });
 
 /**
- * ครอบด้วย AppShell แบบ bare ให้แถบนำทางหลักยังแสดง (ซ่อนปุ่ม + และเว้นล่างบนมือถือ กันทับปุ่มของปฏิทิน)
+ * ครอบด้วย AppShell: แถบหลัก ปุ่ม + ค้นหา และแจ้งเตือนยังอยู่ ปุ่มค้นหาจะค้นเฉพาะในปฏิทิน
  * ตัวปฏิทินเป็นไฟล์ /calendarft.html (public/) ที่ฝังด้วย iframe
  * เพื่อไม่ให้ CSS/สคริปต์ของมันชนกับแอป ปุ่ม < ย้อนกลับอยู่ในแถบล่างของปฏิทินเอง
  * - iframe ส่งข้อความมาทาง postMessage: "back" (กดย้อนกลับ) · "hash" · "title" · "req" (อ่าน/เขียนบันทึก)
@@ -75,17 +75,26 @@ function CalendarFtPage() {
     return () => window.removeEventListener("message", onMessage);
   }, [router, navigate]);
 
+  // ปุ่มค้นหาของแถบบน -> เปิดช่องค้นหาของปฏิทิน (เรียกตรงในจังหวะกด คีย์บอร์ดมือถือจึงมีโอกาสเด้ง)
+  const searchCalendar = () => {
+    const frame = frameRef.current?.contentWindow as (Window & { ftOpenSearch?: () => void }) | null | undefined;
+    frame?.focus();
+    frame?.ftOpenSearch?.();
+  };
+
   return (
-    <AppShell bare showFloatingPostButton={false}>
-      <div className="flex h-dvh flex-col bg-background pb-[calc(env(safe-area-inset-bottom)+5rem)] pt-[env(safe-area-inset-top)] md:pb-0">
-        {src && (
-          <iframe
-            ref={frameRef}
-            src={src}
-            title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
-            className="min-h-0 w-full flex-1 border-0 bg-background"
-          />
-        )}
+    <AppShell immersive onSearch={searchCalendar}>
+      <div className="h-[calc(100dvh-3.5rem)] px-2 pb-[calc(env(safe-area-inset-bottom)+5rem)] md:h-[calc(100dvh-5rem)] md:px-3 md:pb-3">
+        <div className="h-full overflow-hidden rounded-3xl border border-border bg-background">
+          {src && (
+            <iframe
+              ref={frameRef}
+              src={src}
+              title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
+              className="block h-full w-full border-0 bg-background"
+            />
+          )}
+        </div>
       </div>
     </AppShell>
   );

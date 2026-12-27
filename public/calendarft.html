@@ -3050,5 +3050,61 @@ img{
   })();
 </script>
 
+<style>
+/* ===== โหมดฝังในเว็บหลัก: รวมแถบบน+ล่างเป็น Bottom Sheet ===== */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:560px;margin:0 auto;padding:0 10px 10px;
+  background:var(--card);border:1.5px solid var(--border);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:var(--shadow-lift);}
+.dock-handle{display:block;width:100%;height:24px;border:0;background:transparent;cursor:pointer;touch-action:none;}
+.dock-handle::before{content:'';display:block;width:40px;height:5px;margin:0 auto;border-radius:9px;background:var(--border);}
+body.embedded .dock .topbar-wrap{position:static;transform:none !important;width:auto;max-width:none;}
+body.embedded .dock .topbar{border:0;box-shadow:none;padding:0;justify-content:center;}
+body.embedded .dock .bar-btn{display:flex;}
+body.embedded .dock .searching .bar-btn{display:none;}
+body.embedded .dock .bar-icon, body.embedded #searchToggleBtn{display:none;}
+body.embedded .dock .mode-bar{display:none;margin-top:10px;}
+body.embedded .dock.open .mode-bar:not([hidden]){display:flex;}
+body.embedded .app{padding-bottom:110px !important;}
+/* ตอนค้นหา: ย้ายขึ้นบน คีย์บอร์ดจะได้ไม่บัง */
+.dock.searching{top:8px;bottom:auto;left:8px;right:8px;padding:6px 10px;border-bottom:1.5px solid var(--border);border-radius:999px;}
+.dock.searching .dock-handle, .dock.searching .mode-bar{display:none !important;}
+body.embedded .app:has(~ .dock.searching){padding-top:72px;}
+</style>
+<script>
+(function () {
+  if (window.parent === window) return;
+  var wrap = document.getElementById('topbarWrap'), mode = document.getElementById('modeBar');
+  var dock = document.createElement('div');
+  dock.className = 'dock';
+  var handle = document.createElement('button');
+  handle.type = 'button';
+  handle.className = 'dock-handle';
+  function setOpen(v) {
+    dock.classList.toggle('open', v);
+    handle.setAttribute('aria-expanded', v);
+    handle.setAttribute('aria-label', v ? 'ย่อแผงควบคุม' : 'ขยายแผงควบคุม');
+    if (v) window.dispatchEvent(new Event('resize')); // ให้ตัวเลื่อนในแถบโหมดคำนวณตำแหน่งใหม่
+  }
+  setOpen(false);
+  var y = null, dragged = false;
+  handle.addEventListener('pointerdown', function (e) { y = e.clientY; dragged = false; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointerup', function (e) {
+    var d = y === null ? 0 : e.clientY - y; y = null;
+    if (Math.abs(d) > 20) { dragged = true; setOpen(d < 0); }
+  });
+  handle.addEventListener('click', function () {
+    if (dragged) { dragged = false; return; }
+    setOpen(!dock.classList.contains('open'));
+  });
+  dock.append(handle, wrap, mode);
+  document.body.appendChild(dock);
+  // ช่องค้นหาเปิด/ปิด -> ย้ายตำแหน่งแผงตาม
+  new MutationObserver(function () { dock.classList.toggle('searching', wrap.classList.contains('searching')); })
+    .observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  window.ftOpenSearch = function () {
+    if (location.hash.indexOf('#/edit') === 0) location.hash = '';
+    document.getElementById('searchToggleBtn').click();
+  };
+})();
+</script>
 </body>
 </html>
