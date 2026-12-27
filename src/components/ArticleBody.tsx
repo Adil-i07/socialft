@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { CommentThread } from "@/components/CommentThread";
+import { ImageZoom } from "@/components/ImageZoom";
 import { RichHtml } from "@/components/RichHtml";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -80,7 +81,7 @@ export function ArticleBody({ id, slug, html }: { id: string; slug: string; html
           <ol className="list-decimal pl-5">{titles.map((t, i) => (<li key={i}><button type="button" className={`text-left hover:underline ${m?.is_book && i === current ? "font-bold" : ""}`} onClick={() => go(i)}>{t}</button></li>))}</ol>
         </nav>
       )}
-      {sections.map((s, i) => (!m?.is_book || i === current) && <div key={i} id={`sec-${i}`}><RichHtml html={linkify(s)} /></div>)}
+      {sections.map((s, i) => (!m?.is_book || i === current) && <div key={i} id={`sec-${i}`}><ImageZoom><RichHtml html={linkify(s)} /></ImageZoom></div>)}
       {m?.is_book && sections.length > 1 && (
         <div className="flex items-center justify-between">
           <Button variant="secondary" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>ก่อนหน้า</Button>

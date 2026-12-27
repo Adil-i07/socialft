@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { Search, ArrowLeft, BookOpen, Link2, FileText, Printer, User, Clock, Users, Megaphone } from "lucide-react";
 
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { DeleteArticle } from "@/components/DeleteArticle";
+import { ImageZoom } from "@/components/ImageZoom";
 import { ArticleBody } from "@/components/ArticleBody";
 import { AppShell } from "@/components/AppShell";
 import { RichHtml } from "@/components/RichHtml";
@@ -160,9 +162,10 @@ function ArticlePage() {
         </header>
 
         <ArticleBody id={article.id} slug={article.slug ?? ""} html={article.content_html} />
-        <MediaView value={article.media_url} type={article.media_type} />
+        <ImageZoom><MediaView value={article.media_url} type={article.media_type} /></ImageZoom>
         {article.embed_html && <RichHtml html={article.embed_html} />}
         <ArticleEditor key={article.id} id={article.id} />
+        <DeleteArticle key={`del-${article.id}`} id={article.id} authorId={article.author_id} />
       </article>
     </AppShell>
   );
