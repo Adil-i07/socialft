@@ -6,6 +6,8 @@ import { Bell, ChevronRight, Eye, KeyRound, Lock, LogOut, Mail, MessageCircle, S
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { RouteErrorState } from "@/components/RouteErrorState";
+import { MOBILE_CLEARANCE, SettingsSkeleton } from "@/components/skeletons";
 import { useAuth } from "@/hooks/useAuth";
 import {
   browserNotifyEnabled,
@@ -45,6 +47,16 @@ function SettingsPage() {
   }, []);
   
 
+  // รอ auth/โปรไฟล์: ยังไม่มี session รอสั้น ๆ, มี session แล้วรอโปรไฟล์นานขึ้น
+  const hasSession = !!session;
+  const [expiredFor, setExpiredFor] = useState<boolean | null>(null);
+  useEffect(() => {
+    setExpiredFor(null);
+    if (profile) return;
+    const timer = setTimeout(() => setExpiredFor(hasSession), hasSession ? 10_000 : 1_500);
+    return () => clearTimeout(timer);
+  }, [profile, hasSession]);
+
   const toggleNotif = async () => {
     if (notifOn) {
       disableBrowserNotify();
@@ -66,8 +78,20 @@ function SettingsPage() {
   if (!profile) {
     return (
       <AppShell>
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          <KeyRound className="mx-auto mb-2 size-6" aria-hidden /> กรุณาเข้าสู่ระบบเพื่อตั้งค่าบัญชี
+        <div className={MOBILE_CLEARANCE}>
+          {expiredFor !== hasSession ? (
+            <SettingsSkeleton />
+          ) : hasSession ? (
+            <RouteErrorState title="โหลดข้อมูลบัญชีไม่สำเร็จ" onRetry={() => window.location.reload()} />
+          ) : (
+            <RouteErrorState
+              variant="empty"
+              icon={<KeyRound className="size-6" aria-hidden />}
+              title="กรุณาเข้าสู่ระบบเพื่อตั้งค่าบัญชี"
+            >
+              <Link to="/auth" className="text-sm text-primary-deep hover:underline">เข้าสู่ระบบ</Link>
+            </RouteErrorState>
+          )}
         </div>
       </AppShell>
     );
@@ -82,7 +106,7 @@ function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className={`space-y-5 ${MOBILE_CLEARANCE}`}>
         <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep"><Settings className="size-7" aria-hidden />ตั้งค่าบัญชี</h1>
 
         <Link

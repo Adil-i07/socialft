@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Leaf, Loader2, Sprout, UserRoundCheck, Users } from "lucide-react";
+import { Leaf, UserRoundCheck, Users } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
 import { PostCard } from "@/components/PostCard";
 import { FeedReelStrip } from "@/components/FeedReelStrip";
-import { FeedPostSkeleton } from "@/components/skeletons";
+import { RouteErrorState } from "@/components/RouteErrorState";
+import { FeedPostSkeleton, MOBILE_CLEARANCE } from "@/components/skeletons";
 import { FEED_PAGE_SIZE, fetchPostsPage, fetchFollowingPostsPage } from "@/lib/queries";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -44,8 +45,9 @@ function FeedPage() {
 
   const {
     data,
-    isLoading,
+    isPending,
     isError,
+    fetchStatus,
     refetch,
     fetchNextPage,
     hasNextPage,
@@ -77,6 +79,10 @@ function FeedPage() {
     return (data?.pages.flat() ?? []).filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
   }, [data]);
 
+  // ออฟไลน์ (paused) โดยไม่มีข้อมูล นับเป็นโหลดไม่สำเร็จ
+  const failed = !data && (isError || fetchStatus === "paused");
+  const isLoading = isPending && !failed;
+
   const sentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = sentinelRef.current;
@@ -93,7 +99,7 @@ function FeedPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5 animate-slide-up">
+      <div className={cn("space-y-5 animate-slide-up", MOBILE_CLEARANCE)}>
         <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep animate-fade-in">
           <Leaf className="size-7" aria-hidden />
           ฟีดหลัก
@@ -146,35 +152,19 @@ function FeedPage() {
         {tab === "all" && <FeedReelStrip />}
 
         {isLoading && <FeedPostSkeleton count={3} />}
-        {isError && !data && (
-          <div
-            role="alert"
-            className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-destructive/40 p-10 text-center text-destructive"
+        {failed && <RouteErrorState title="โหลดโพสต์ไม่สำเร็จ" onRetry={() => refetch()} />}
+        {!isPending && !failed && posts.length === 0 && (
+          <RouteErrorState
+            variant="empty"
+            title={tab === "following" ? "ยังไม่มีโพสต์จากบัญชีที่คุณติดตาม" : "ยังไม่มีโพสต์"}
+            description={tab === "following" ? undefined : "เริ่มเขียนโพสต์แรกของชุมชนกันเลย"}
           >
-            โหลดโพสต์ไม่สำเร็จ
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="press rounded-lg border border-border px-4 py-1.5 text-sm text-foreground hover:bg-secondary"
-            >
-              ลองอีกครั้ง
-            </button>
-          </div>
-        )}
-        {!isLoading && !isError && posts.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            <Sprout className="size-6" aria-hidden />
-            {tab === "following" ? (
-              <>
-                ยังไม่มีโพสต์จากบัญชีที่คุณติดตาม{" "}
-                <Link to="/friends" className="text-primary-deep hover:underline">
-                  ค้นหาบัญชีเพื่อติดตาม
-                </Link>
-              </>
-            ) : (
-              "ยังไม่มีโพสต์ เริ่มเขียนโพสต์แรกของชุมชนกันเลย"
+            {tab === "following" && (
+              <Link to="/friends" className="text-sm text-primary-deep hover:underline">
+                ค้นหาบัญชีเพื่อติดตาม
+              </Link>
             )}
-          </div>
+          </RouteErrorState>
         )}
         <div className="space-y-5 stagger-children">
           {posts.map((p) => (
@@ -183,12 +173,7 @@ function FeedPage() {
         </div>
 
         <div ref={sentinelRef} aria-hidden className="h-px" />
-        {isFetchingNextPage && (
-          <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            กำลังโหลดโพสต์เพิ่ม...
-          </p>
-        )}
+        {isFetchingNextPage && <FeedPostSkeleton count={1} />}
         {isFetchNextPageError && (
           <div className="flex justify-center">
             <button

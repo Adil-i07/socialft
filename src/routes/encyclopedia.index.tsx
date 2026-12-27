@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Sprout, Loader2, User } from "lucide-react";
+import { BookOpen, User } from "lucide-react";
 
 import { when } from "@/components/ArticleEditor";
 import { CATEGORIES } from "@/lib/encyclopedia";
 import { AppShell } from "@/components/AppShell";
+import { RouteErrorState } from "@/components/RouteErrorState";
+import { EncyclopediaSkeleton, MOBILE_CLEARANCE } from "@/components/skeletons";
 import { fetchPosts } from "@/lib/queries";
 import { htmlToText } from "@/lib/sanitize";
 
@@ -27,10 +29,13 @@ export const Route = createFileRoute("/encyclopedia/")({
 });
 
 function EncyclopediaIndex() {
-  const { data: articles = [], isLoading } = useQuery({
+  const { data, isPending, isError, fetchStatus, refetch } = useQuery({
     queryKey: ["posts", "encyclopedia"],
     queryFn: () => fetchPosts("encyclopedia"),
   });
+
+  const articles = data ?? [];
+  const failed = !data && (isError || fetchStatus === "paused");
 
   const [term, setTerm] = useState("");
   const [cat, setCat] = useState("");
@@ -40,7 +45,7 @@ function EncyclopediaIndex() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className={`space-y-5 ${MOBILE_CLEARANCE}`}>
         <div>
           <h1 className="flex items-center gap-2 brush text-3xl text-primary-deep">
             <BookOpen className="size-7" aria-hidden />
@@ -64,17 +69,17 @@ function EncyclopediaIndex() {
           </Link>
         )}
 
-        {isLoading && (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            กำลังโหลด...
-          </p>
+        {isPending && !failed && <EncyclopediaSkeleton />}
+        {failed && <RouteErrorState title="โหลดบทความไม่สำเร็จ" onRetry={() => refetch()} />}
+        {data && articles.length === 0 && (
+          <RouteErrorState
+            variant="empty"
+            title="ยังไม่มีบทความ"
+            description="ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์"
+          />
         )}
-        {!isLoading && articles.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            <Sprout className="size-6" aria-hidden />
-            ยังไม่มีบทความ ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์
-          </div>
+        {articles.length > 0 && shown.length === 0 && (
+          <RouteErrorState variant="empty" title="ไม่พบบทความ" description="ลองเปลี่ยนคำค้นหรือหมวดหมู่" />
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">

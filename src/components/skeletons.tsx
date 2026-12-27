@@ -339,3 +339,150 @@ export function MobileDrawerSkeleton({
     </div>
   );
 }
+
+/* ───────────────────────── Skeleton รายหน้า ───────────────────────── */
+
+/** ระยะล่างกันแถบนำทางลอยและปุ่ม "+" บนมือถือ */
+export const MOBILE_CLEARANCE = "pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0";
+
+function Status({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="status" aria-busy="true" aria-live="polite" className={className}>
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+const times = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+function Card({ className }: { className?: string }) {
+  return (
+    <div className={cn("skeleton-surface space-y-3 rounded-xl border p-5", className)}>
+      <Bone className="h-3 w-1/3 rounded" />
+      <Bone className="h-5 w-3/4 rounded" />
+      <Bone className="h-3.5 w-full rounded" />
+      <Bone className="h-3.5 w-2/3 rounded" />
+    </div>
+  );
+}
+
+/** การ์ดรีลเต็มจอ */
+export function ReelSkeleton() {
+  return (
+    <Status label="กำลังโหลดรีล" className="flex h-full w-full items-center justify-center p-3 pt-16">
+      <div className="skeleton-surface relative h-full w-full max-w-sm overflow-hidden rounded-2xl border">
+        <Bone className="absolute inset-0 rounded-none" />
+        <div className="absolute bottom-24 right-3 space-y-4">
+          {times(4).map((i) => <Bar key={i} className="size-10 rounded-full" />)}
+        </div>
+        <div className="absolute bottom-5 left-4 w-2/3 space-y-2">
+          <Bar className="h-4 w-1/2 rounded" />
+          <Bar className="h-3 w-full rounded" />
+        </div>
+      </div>
+    </Status>
+  );
+}
+
+/** ชุดรีลถัดไป แสดงต่อท้ายด้านล่าง */
+export function ReelBatchSkeleton({ count = 5 }: { count?: number }) {
+  return (
+    <Status label="กำลังโหลดรีลเพิ่ม" className="grid snap-end grid-cols-5 gap-2 p-3">
+      {times(count).map((i) => <Bone key={i} className="aspect-[9/16] w-full rounded-lg" />)}
+    </Status>
+  );
+}
+
+/** แผงรายละเอียดรีล (เดสก์ท็อป) */
+export function ReelPanelSkeleton() {
+  return (
+    <Status label="กำลังโหลดรายละเอียดรีล" className="space-y-4 p-4">
+      <Bone className="h-5 w-2/3 rounded" />
+      <Bone className="h-3.5 w-full rounded" />
+      <Bone className="h-3.5 w-1/2 rounded" />
+      {times(3).map((i) => (
+        <div key={i} className="flex gap-2 pt-2">
+          <Bone className="size-8 shrink-0 rounded-full" />
+          <Bone className="h-12 flex-1 rounded-lg" />
+        </div>
+      ))}
+    </Status>
+  );
+}
+
+export function EncyclopediaSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <Status label="กำลังโหลดบทความ" className="space-y-4">
+      <Card />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {times(count).map((i) => <Card key={i} />)}
+      </div>
+    </Status>
+  );
+}
+
+export function MapSkeleton() {
+  return (
+    <Status label="กำลังโหลดแผนที่" className="flex h-full flex-col gap-3 bg-background p-4 md:flex-row">
+      <div className="order-2 space-y-3 md:order-1 md:w-80">
+        <Bone className="h-10 w-full rounded-full" />
+        {times(3).map((i) => <Bone key={i} className="h-16 w-full rounded-xl" />)}
+      </div>
+      <Bone className="order-1 min-h-0 flex-1 rounded-2xl md:order-2" />
+    </Status>
+  );
+}
+
+export function CommunitySkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <Status label="กำลังโหลดชุมชน" className={cn("space-y-4", MOBILE_CLEARANCE)}>
+      <Bone className="h-9 w-40 rounded" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {times(count).map((i) => (
+          <div key={i} className="skeleton-surface flex items-center gap-3 rounded-xl border p-4">
+            <Bone className="size-12 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Bone className="h-4 w-2/3 rounded" />
+              <Bone className="h-3 w-1/3 rounded" />
+            </div>
+            <Bone className="h-8 w-20 rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </Status>
+  );
+}
+
+export function ProfileSkeleton() {
+  return (
+    <Status label="กำลังโหลดโปรไฟล์" className={cn("space-y-4", MOBILE_CLEARANCE)}>
+      <Bone className="h-40 w-full rounded-2xl" />
+      <Bone className="size-24 rounded-full" />
+      <Bone className="h-6 w-48 rounded" />
+      <Bone className="h-3.5 w-2/3 rounded" />
+      <Card />
+      <Card />
+    </Status>
+  );
+}
+
+export function SettingsSkeleton() {
+  return (
+    <Status label="กำลังโหลดการตั้งค่า" className="space-y-5">
+      <Bone className="h-9 w-48 rounded" />
+      <Bone className="h-24 w-full rounded-3xl" />
+      {times(3).map((i) => <Card key={i} className="rounded-3xl" />)}
+    </Status>
+  );
+}
+
+/** ใช้ระหว่างรอเปลี่ยนหน้า */
+export function PageSkeleton() {
+  return (
+    <div className={cn("mx-auto min-h-dvh w-full max-w-2xl space-y-4 p-4", MOBILE_CLEARANCE)}>
+      <Bone className="h-9 w-40 rounded" />
+      <FeedPostSkeleton count={2} />
+    </div>
+  );
+}

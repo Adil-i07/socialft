@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Bookmark, Clapperboard, Clock, Ellipsis, Loader2, Megaphone, MessageCircle, RefreshCw } from "lucide-react";
+import { Bell, Bookmark, Clapperboard, Clock, Ellipsis, Megaphone, MessageCircle } from "lucide-react";
 
 import { useReelsFeed } from "@/hooks/useReelsFeed";
 import { AppShell } from "@/components/AppShell";
@@ -12,6 +12,8 @@ import { ShortcutTooltip } from "@/components/ShortcutTooltip";
 import { RichHtml } from "@/components/RichHtml";
 import { Button } from "@/components/ui/button";
 import { AdaptiveMenu } from "@/components/ui/adaptive-menu";
+import { RouteErrorState } from "@/components/RouteErrorState";
+import { ReelBatchSkeleton, ReelPanelSkeleton, ReelSkeleton } from "@/components/skeletons";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchNotifications, fetchReelById, fetchSavedReels, type ReelRow } from "@/lib/queries";
 import { formatDateFT } from "@/lib/ft-date";
@@ -72,7 +74,8 @@ function ReelsPage() {
   const reels = savedMode ? (savedQuery.data ?? []) : feed.reels;
   const isLoading = savedMode ? savedQuery.isLoading : feed.isLoading || linked.isLoading;
   // โหลดชุดถัดไปพลาดต้องไม่ล้างคลิปที่กำลังดู
-  const isError = (savedMode ? savedQuery.isError : feed.isError) && reels.length === 0;
+  const isError =
+    (savedMode ? savedQuery.isError || savedQuery.fetchStatus === "paused" : feed.isError) && reels.length === 0;
   const refetch = savedMode ? savedQuery.refetch : feed.refetch;
 
   const { data: notifications = [] } = useQuery({
@@ -184,16 +187,9 @@ function ReelsPage() {
               </Button>
             </CenterMessage>
           ) : isLoading ? (
-            <CenterMessage icon={<Loader2 className="size-7 animate-spin" aria-label="กำลังโหลดรีล" />}>
-              <p>กำลังโหลดรีล...</p>
-            </CenterMessage>
+            <ReelSkeleton />
           ) : isError ? (
-            <CenterMessage icon={<Clapperboard className="size-8" aria-hidden />}>
-              <p>โหลดรีลไม่สำเร็จ</p>
-              <Button variant="secondary" className="gap-1.5" onClick={() => void refetch()}>
-                <RefreshCw className="size-4" aria-hidden /> ลองใหม่
-              </Button>
-            </CenterMessage>
+            <RouteErrorState title="โหลดรีลไม่สำเร็จ" onRetry={() => refetch()} className="h-full border-0" />
           ) : ordered.length === 0 ? (
             <CenterMessage icon={savedMode ? <Bookmark className="size-8" aria-hidden /> : <Clapperboard className="size-8" aria-hidden />}>
               <p>
@@ -222,8 +218,9 @@ function ReelsPage() {
               </div>
             ))
           )}
-          {!savedMode && feed.isFetchingNextPage && (
-            <div role="status" aria-label="กำลังโหลดรีลเพิ่ม" className="mx-auto my-2 h-24 w-4/5 animate-pulse rounded-2xl bg-secondary" />
+          {!savedMode && feed.isFetchingNextPage && <ReelBatchSkeleton count={5} />}
+          {!savedMode && !feed.isFetchingNextPage && feed.isError && reels.length > 0 && (
+            <RouteErrorState title="โหลดรีลเพิ่มไม่สำเร็จ" onRetry={() => feed.loadMore()} className="m-3 snap-end" />
           )}
         </div>
 
@@ -269,7 +266,9 @@ function ReelsPage() {
             </div>
           </div>
 
-          {activeReel ? (
+          {isLoading ? (
+            <ReelPanelSkeleton />
+          ) : activeReel ? (
             <>
               <div className="max-h-[40%] space-y-2 overflow-y-auto border-b border-border p-4">
                 {savedMode && (
