@@ -84,19 +84,12 @@ function CollapsedRail({
 
   return (
     <>
-      <Link
-        to="/"
-        aria-label="Fā Taek Social"
-        className="press mb-1 grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground brush text-xl"
-      >
-        F
-      </Link>
       <ShortcutTooltip label="ขยายแถบเมนู" side="right">
         <button
           type="button"
           aria-label="ขยายแถบเมนู"
           onClick={onToggle}
-          className="press mb-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-card/70 hover:text-foreground"
+          className="press mb-1 grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"
         >
           <PanelLeftOpen className="size-5" aria-hidden />
         </button>

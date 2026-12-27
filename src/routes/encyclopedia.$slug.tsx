@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Search, ArrowLeft, BookOpen, Link2, FileText, Printer, User, Clock, Users, Megaphone } from "lucide-react";
 
+import { ArticleEditor } from "@/components/ArticleEditor";
 import { AppShell } from "@/components/AppShell";
 import { RichHtml } from "@/components/RichHtml";
 import { MediaView } from "@/components/MediaView";
@@ -160,6 +161,7 @@ function ArticlePage() {
         <RichHtml html={article.content_html} />
         <MediaView value={article.media_url} type={article.media_type} />
         {article.embed_html && <RichHtml html={article.embed_html} />}
+        <ArticleEditor key={article.id} id={article.id} />
       </article>
     </AppShell>
   );

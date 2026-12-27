@@ -9,7 +9,7 @@ import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NAV_SHORTCUT_ROUTES } from "@/lib/nav";
-import { AppSidebar } from "@/components/AppSidebar";
+import { AppSidebar, NavTree } from "@/components/AppSidebar";
 import { SearchBox } from "@/components/SearchBox";
 import { FloatingPostButton } from "@/components/FloatingPostButton";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -29,17 +29,6 @@ import {
   Search, Settings, User, UserRoundCheck, Users, ChevronLeft, ChevronUp, Heart, MessageCircle,
 } from "lucide-react";
 
-// เมนูหลักทั้งหมด (แถบซ้ายบนเดสก์ท็อป และลิ้นชักเมนูบนมือถือ)
-const SIDEBAR_NAV = [
-  { to: "/", icon: Home, label: "หน้าฟีดหลัก", short: "ฟีด" },
-  { to: "/reels", icon: Clapperboard, label: "รีลสั้น", short: "รีล" },
-  { to: "/encyclopedia", icon: BookOpen, label: "สารานุกรมเสรี", short: "สารานุกรม" },
-  { to: "/calendarft", icon: CalendarDays, label: "ปฏิทิน ฝ.ต.", short: "ปฏิทิน" },
-  { to: "/groups", icon: Users, label: "กลุ่ม", short: "กลุ่ม" },
-  { to: "/pages", icon: Megaphone, label: "เพจ", short: "เพจ" },
-  { to: "/my-communities", icon: FolderKanban, label: "ชุมชนของฉัน", short: "ชุมชน" },
-  { to: "/friends", icon: UserRoundCheck, label: "การติดตาม", short: "ติดตาม" },
-] as const;
 
 let sidebarExpanded = false;
 
@@ -133,11 +122,6 @@ export function AppShell({
     void qc.invalidateQueries({ queryKey: ["notifications"] });
   };
 
-  const isActive = (to: string) => {
-    if (to === "/") return pathname === "/";
-    // กลุ่มและเพจรวมอยู่ใน "ชุมชนของฉัน" สำหรับแถบล่างบนมือถือ
-    return pathname.startsWith(to);
-  };
   const communityActive =
     pathname.startsWith("/my-communities") || pathname.startsWith("/groups") || pathname.startsWith("/pages");
   const feedActive = pathname === "/" || pathname.startsWith("/reels");
@@ -155,10 +139,6 @@ export function AppShell({
     void navigate({ to: "/auth" });
   };
 
-  const drawerItem = (active: boolean) =>
-    `press flex items-center gap-3 rounded-xl px-3 py-2.5 text-base ${
-      active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
-    }`;
 
   // เมนูผู้ใช้: ดูโปรไฟล์ / เปลี่ยนสถานะ / ตั้งค่าบัญชี / ออกจากระบบ (ใช้ร่วมกันทั้งเดสก์ท็อปและมือถือ)
   const userMenuBody = (
@@ -361,17 +341,9 @@ export function AppShell({
           <SheetDescription className="sr-only">เมนูนำทางหลัก</SheetDescription>
 
 
-          <nav aria-label="เมนูหลัก" className="mt-4 flex-1 space-y-1 overflow-y-auto">
-            {SIDEBAR_NAV.map((item) => {
-              const active = item.to === "/" ? pathname === "/" : isActive(item.to);
-              return (
-                <Link key={item.to} to={item.to} className={drawerItem(active)}>
-                  <item.icon className="size-5" aria-hidden />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+            <NavTree pathname={pathname} profile={profile ?? null} hasSession={!!session} size="lg" onNavigate={closeMenus} />
+          </div>
 
           {/* ชิดล่าง: ปุ่มบัญชี (อวาตาร์ ชื่อ @username) กดแล้วเปิดเมนูเหมือนบนเดสก์ท็อป */}
           <div className="mt-3 border-t border-border pt-3 pb-[env(safe-area-inset-bottom)]">

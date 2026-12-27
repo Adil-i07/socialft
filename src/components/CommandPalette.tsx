@@ -242,7 +242,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         onMouseMove={() => setActive(index)}
         onClick={() => select(item)}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm",
+          "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm",
           isActive ? "bg-secondary" : "hover:bg-secondary/60",
         )}
       >
@@ -259,7 +259,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           {item.sub && <span className="block truncate text-xs text-muted-foreground">{item.sub}</span>}
         </span>
         {item.keys && (
-          <span className="flex shrink-0 items-center gap-0.5">
+          <span className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100">
             {item.keys.map((k, i) => (
               <Kbd key={`${k}-${i}`}>{k}</Kbd>
             ))}
@@ -304,9 +304,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {isFetching && searching && <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />}
-          <span className="hidden sm:inline">
-            <Kbd>Esc</Kbd>
-          </span>
         </div>
 
         <div id="cp-list" role="listbox" aria-label="ผลการค้นหา" className="flex min-h-0 flex-col">
