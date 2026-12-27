@@ -11,7 +11,6 @@ import {
   Loader2,
   MapPin,
   Pencil,
-  Search,
   Send,
   Share2,
   UserCheck,
@@ -21,21 +20,20 @@ import {
 
 import { AppShell } from "@/components/AppShell";
 import { ProfileFieldsEditor, type ProfileFields } from "@/components/ProfileFieldsEditor";
-import { PostCard } from "@/components/PostCard";
+import { ProfilePosts, ProfileReels, useProfileIndex } from "@/components/ProfileContent";
+import { RouteErrorState } from "@/components/RouteErrorState";
+import { MOBILE_CLEARANCE, ProfileSkeleton } from "@/components/skeletons";
 import { CoverBanner, UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
   fetchFollowCounts,
   fetchFollowStatus,
-  fetchPostsByAuthor,
   fetchProfileByUsername,
   followProfile,
   unfollowProfile,
-  type ReelRow,
 } from "@/lib/queries";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ReelCard } from "@/components/ReelCard";
 import { formatDateFT } from "@/lib/ft-date";
 import { getStatus } from "@/lib/status";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -59,10 +57,6 @@ export const Route = createFileRoute("/profile/$username")({
 });
 
 type SocialLink = { label?: string; url?: string };
-
-function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">{children}</div>;
-}
 
 function ProfilePage() {
   const { username } = Route.useParams();
@@ -91,15 +85,12 @@ function ProfilePage() {
   // เปิดโปรไฟล์ของคนอื่น/เปลี่ยนหน้า -> ออกจากโหมดแก้ไข
   useEffect(() => { setEditing(false); }, [username]);
 
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, isError, fetchStatus, refetch } = useQuery({
     queryKey: ["profile", username],
     queryFn: () => fetchProfileByUsername(username),
   });
-  const { data: posts = [] } = useQuery({
-    queryKey: ["profile-posts", user?.id],
-    queryFn: () => fetchPostsByAuthor(user!.id),
-    enabled: !!user?.id,
-  });
+  const postIndex = useProfileIndex(user?.id);
+  const posts = postIndex.data ?? [];
   const { data: followCounts } = useQuery({
     queryKey: ["follow-counts", user?.id],
     queryFn: () => fetchFollowCounts(user!.id),
@@ -266,14 +257,21 @@ function ProfilePage() {
   if (isLoading) {
     return (
       <AppShell>
-        <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="กำลังโหลด" />
+        <ProfileSkeleton />
       </AppShell>
     );
   }
   if (!user) {
+    const failed = isError || fetchStatus === "paused";
     return (
       <AppShell>
-        <Empty><Search className="mx-auto mb-2 size-6" />ไม่พบ “{username}”</Empty>
+        <div className={MOBILE_CLEARANCE}>
+          {failed ? (
+            <RouteErrorState title="โหลดโปรไฟล์ไม่สำเร็จ" onRetry={() => refetch()} />
+          ) : (
+            <RouteErrorState variant="empty" title={`ไม่พบ “${username}”`} />
+          )}
+        </div>
       </AppShell>
     );
   }
@@ -287,7 +285,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className={`space-y-6 ${MOBILE_CLEARANCE}`}>
         <section className="grid gap-6 lg:grid-cols-2">
           {/* มือถือ: ปกอยู่บน / เดสก์ท็อป: ปกอยู่ฝั่งขวา */}
           <div className="relative lg:order-2">
@@ -541,15 +539,23 @@ function ProfilePage() {
               รีล {reelsOnly.length}
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="posts" className="space-y-4 pt-4">
-            {postsOnly.length === 0 && <Empty>ยังไม่มีโพสต์</Empty>}
-            {postsOnly.map((p) => <PostCard key={p.id} post={p} />)}
+          <TabsContent value="posts" className="pt-4">
+            {postIndex.data ? (
+              <ProfilePosts key={user.id} index={postsOnly} />
+            ) : postIndex.isError ? (
+              <RouteErrorState title="โหลดข้อมูลไม่สำเร็จ" onRetry={() => postIndex.refetch()} />
+            ) : (
+              <ProfileSkeleton />
+            )}
           </TabsContent>
-          <TabsContent value="reels" className="space-y-4 pt-4">
-            {reelsOnly.length === 0 && <Empty>ยังไม่มีรีล</Empty>}
-            {reelsOnly.map((r) => (
-              <ReelCard key={r.id} reel={{ ...r, saves: [] } as ReelRow} active={false} />
-            ))}
+          <TabsContent value="reels" className="pt-4">
+            {postIndex.data ? (
+              <ProfileReels key={user.id} index={reelsOnly} />
+            ) : postIndex.isError ? (
+              <RouteErrorState title="โหลดข้อมูลไม่สำเร็จ" onRetry={() => postIndex.refetch()} />
+            ) : (
+              <ProfileSkeleton />
+            )}
           </TabsContent>
         </Tabs>
       </div>
