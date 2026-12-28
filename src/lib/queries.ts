@@ -19,15 +19,15 @@ export type PostRow = {
   visibility: string;
   created_at: string;
   author: { id: string; username: string; avatar_url: string | null; status?: string | null } | null;
-  page: { id: string; name: string; slug: string } | null;
+  page: { id: string; name: string; slug: string; avatar_url: string | null } | null;
   ect_party: { id: string; name: string; slug: string } | null;
-  group: { id: string; name: string; slug: string } | null;
+  group: { id: string; name: string; slug: string; avatar_url: string | null } | null;
   likes: { user_id: string }[];
   comments: { id: string }[];
 };
 
 const POST_SELECT =
-  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url,status), page:pages!posts_page_id_fkey(id,name,slug), ect_party:ect_parties(id,name,slug), group:groups(id,name,slug), likes(user_id), comments(id)";
+  "*, author:profiles!posts_author_id_fkey(id,username,avatar_url,status), page:pages!posts_page_id_fkey(id,name,slug,avatar_url), ect_party:ect_parties(id,name,slug), group:groups(id,name,slug,avatar_url), likes(user_id), comments(id)";
 
 export async function fetchPosts(kind: "post" | "encyclopedia" = "post") {
   const { data, error } = await supabase

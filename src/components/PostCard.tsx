@@ -9,17 +9,23 @@ import { ImageZoom } from "@/components/ImageZoom";
 import { MediaExtra } from "@/components/MediaExtra";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
-import { UserAvatar } from "@/components/UserAvatar";
-import { VerifiedBadge } from "@/components/VerifiedBadge";
-import { Button } from "@/components/ui/button";
+import { ExpandableHtml } from "@/components/ExpandableHtml";
+import { PostHeader } from "@/components/PostHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { type PostRow } from "@/lib/queries";
-import { formatDateTimeFT } from "@/lib/ft-date";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, Clock, Heart, Link2, MessageCircle, Megaphone, Search, Share2, Users } from "lucide-react";
+import { BookOpen, Forward, MessageCircle, ThumbsUp } from "lucide-react";
 
-export function PostCard({ post, defaultOpenComments = false }: {
-  defaultOpenComments?: boolean; post: PostRow }) {
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const action = "flex cursor-pointer items-center gap-2 hover:text-foreground";
+
+export function PostCard({
+  post,
+  defaultOpenComments = false,
+}: {
+  defaultOpenComments?: boolean;
+  post: PostRow;
+}) {
   const { profile } = useAuth();
   const qc = useQueryClient();
   const [openComments, setOpenComments] = useState(defaultOpenComments);
@@ -47,44 +53,23 @@ export function PostCard({ post, defaultOpenComments = false }: {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const share = () => {
+    const url =
+      post.kind === "encyclopedia" && post.slug
+        ? `${window.location.origin}/encyclopedia/${post.slug}`
+        : `${window.location.origin}/post/${post.id}`;
+    void navigator.clipboard
+      .writeText(url)
+      .then(() => toast.success("คัดลอกลิงก์โพสต์แล้ว"))
+      .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
+  };
+
   return (
     <article className="rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
-      <header className="flex flex-wrap items-center gap-2">
-        <UserAvatar value={post.author?.avatar_url} status={post.author?.status} />
-        <div className="min-w-0">
-          <div className="font-semibold">
-            {post.author?.username ? (
-              <>
-                <Link
-                  to="/profile/$username"
-                  params={{ username: post.author.username }}
-                  className="hover:underline"
-                >
-                  {post.author.username}
-                </Link>
-                <VerifiedBadge username={post.author.username} className="ml-1 align-[-0.15em]" />
-              </>
-            ) : (
-              "ผู้ใช้"
-            )}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            <Clock className="mr-1 inline size-3" />
-            <time dateTime={post.created_at}>{formatDateTimeFT(post.created_at)}</time>
-          </div>
-        </div>
+      <header className="flex items-center gap-2">
+        <PostHeader post={post} />
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
-          {post.group && (
-            <span className="rounded-md bg-primary/60 px-3 py-1 text-xs font-semibold text-primary-foreground">
-              <Users className="mr-1 inline size-3" /> กลุ่ม · {post.group.name}
-            </span>
-          )}
-          {post.page && (
-            <span className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-              <Megaphone className="mr-1 inline size-3" /> เพจ · {post.page.name}
-            </span>
-          )}
           {post.kind === "encyclopedia" && (
             <span className="rounded-md bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
               <BookOpen className="mr-1 inline size-3" /> สารานุกรมเสรี
@@ -97,11 +82,7 @@ export function PostCard({ post, defaultOpenComments = false }: {
       {post.title && (
         <h3 className="mt-3 text-xl font-bold">
           {post.kind === "encyclopedia" && post.slug ? (
-            <Link
-              to="/encyclopedia/$slug"
-              params={{ slug: post.slug }}
-              className="hover:underline"
-            >
+            <Link to="/encyclopedia/$slug" params={{ slug: post.slug }} className="hover:underline">
               {post.title}
             </Link>
           ) : (
@@ -111,61 +92,57 @@ export function PostCard({ post, defaultOpenComments = false }: {
       )}
 
       <ImageZoom disabled={post.kind === "reel"}>
-      <div className="mt-2">
-        <RichHtml html={post.content_html} />
-      </div>
-
-      <MediaView value={post.media_url} type={post.media_type} />
-      <MediaExtra post={post} />
-
-      {post.embed_html && (
-        <div className="mt-3">
-          <RichHtml html={post.embed_html} />
+        <div className="mt-2">
+          <ExpandableHtml key={post.content_html} html={post.content_html} />
         </div>
-      )}
+
+        <MediaView value={post.media_url} type={post.media_type} />
+        <MediaExtra post={post} />
+
+        {post.embed_html && (
+          <div className="mt-3">
+            <RichHtml html={post.embed_html} />
+          </div>
+        )}
       </ImageZoom>
 
-      <footer className="mt-4 flex items-center gap-2 border-t border-border pt-3">
-        <Button
-          variant={liked ? "default" : "secondary"}
-          size="sm"
+      <footer className="mt-4 flex items-center gap-6 border-t border-border pt-3 text-sm font-semibold text-muted-foreground">
+        <button
+          type="button"
+          className={`${action} ${liked ? "text-blue-600 dark:text-blue-400" : ""}`}
+          aria-pressed={liked}
           onClick={() => toggleLike.mutate()}
         >
-          <Heart key={liked ? "on" : "off"} className="size-4 animate-pop" fill={liked ? "currentColor" : "none"} aria-hidden />
+          <ThumbsUp
+            key={liked ? "on" : "off"}
+            className="size-5 animate-pop"
+            fill={liked ? "currentColor" : "none"}
+            aria-hidden
+          />
           <span className="sr-only">ถูกใจ</span>
-          {post.likes.length}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => setOpenComments((v) => !v)}>
-          <MessageCircle className="size-4" /><span className="sr-only">ความคิดเห็น</span>{post.comments.length}
-        </Button>
-        <Button
-          className="ml-auto"
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            const url =
-              post.kind === "encyclopedia" && post.slug
-                ? `${window.location.origin}/encyclopedia/${post.slug}`
-                : `${window.location.origin}/post/${post.id}`;
-            void navigator.clipboard
-              .writeText(url)
-              .then(() => toast.success("คัดลอกลิงก์โพสต์แล้ว"))
-              .catch(() => toast.error("คัดลอกลิงก์ไม่สำเร็จ"));
-          }}
+          {compact.format(post.likes.length)}
+        </button>
+        <button
+          type="button"
+          className={action}
+          aria-expanded={openComments}
+          onClick={() => setOpenComments((v) => !v)}
         >
-          <Share2 className="size-4" /><span className="sr-only">แชร์</span>
-        </Button>
-        <Link to="/post/$id" params={{ id: post.id }}>
-          <Button variant="secondary" size="sm">
-            <Search className="size-4" /><span className="sr-only">เปิดโพสต์</span>
-          </Button>
-        </Link>
-        {post.kind === "encyclopedia" && post.slug && (
-          <Link to="/encyclopedia/$slug" params={{ slug: post.slug }}>
-            <Button variant="secondary" size="sm">
-              <BookOpen className="size-4" /><span className="sr-only">อ่านบทความ</span>
-            </Button>
-          </Link>
+          <MessageCircle className="size-5 -scale-x-100" aria-hidden />
+          <span className="sr-only">ความคิดเห็น</span>
+          {compact.format(post.comments.length)}
+        </button>
+        <button type="button" className={action} onClick={share}>
+          <Forward className="size-5" aria-hidden />
+          <span className="sr-only">แชร์</span>
+        </button>
+        {post.likes.length > 0 && (
+          <span
+            className="ml-auto grid size-5 place-items-center rounded-full bg-blue-600 text-white"
+            aria-hidden
+          >
+            <ThumbsUp className="size-3" fill="currentColor" />
+          </span>
         )}
       </footer>
 
