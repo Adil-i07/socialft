@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CommentThread } from "@/components/CommentThread";
 import { RichHtml } from "@/components/RichHtml";
 import { ImageZoom } from "@/components/ImageZoom";
+import { LikersButton } from "@/components/LikersButton";
 import { MediaExtra } from "@/components/MediaExtra";
 import { MediaView } from "@/components/MediaView";
 import { PostMenu } from "@/components/PostMenu";
@@ -109,7 +110,7 @@ export function PostCard({
       <footer className="mt-4 flex items-center gap-6 border-t border-border pt-3 text-sm font-semibold text-muted-foreground">
         <button
           type="button"
-          className={`${action} ${liked ? "text-blue-600 dark:text-blue-400" : ""}`}
+          className={`${action} ${liked ? "text-primary-deep" : ""}`}
           aria-pressed={liked}
           onClick={() => toggleLike.mutate()}
         >
@@ -136,14 +137,7 @@ export function PostCard({
           <Forward className="size-5" aria-hidden />
           <span className="sr-only">แชร์</span>
         </button>
-        {post.likes.length > 0 && (
-          <span
-            className="ml-auto grid size-5 place-items-center rounded-full bg-blue-600 text-white"
-            aria-hidden
-          >
-            <ThumbsUp className="size-3" fill="currentColor" />
-          </span>
-        )}
+        {post.likes.length > 0 && <LikersButton userIds={post.likes.map((l) => l.user_id)} />}
       </footer>
 
       {openComments && (

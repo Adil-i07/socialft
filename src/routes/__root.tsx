@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import designSystemCss from "../design-system.css?url";
 import { AuthProvider } from "@/hooks/useAuth";
+import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DefaultRouteError } from "@/components/RouteErrorState";
@@ -109,6 +110,7 @@ function RootComponent() {
       <AuthProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <NotificationPrompt />
         <Toaster />
       </AuthProvider>
     </QueryClientProvider>

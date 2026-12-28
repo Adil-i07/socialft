@@ -14,6 +14,7 @@ import {
   browserNotifySupported,
   disableBrowserNotify,
   enableBrowserNotify,
+  showBrowserNotification,
 } from "@/lib/browserNotify";
 import { FtIdLookup } from "@/components/FtIdLookup";
 
@@ -68,6 +69,7 @@ function SettingsPage() {
     if (perm === "granted") {
       setNotifOn(true);
       toast.success("เปิดการแจ้งเตือนบนเบราว์เซอร์แล้ว");
+      void showBrowserNotification("เปิดการแจ้งเตือนสำเร็จแล้ว");
     } else if (perm === "denied") {
       toast.error("เบราว์เซอร์บล็อกการแจ้งเตือนไว้ ไปเปิดอนุญาตที่การตั้งค่าเว็บไซต์ของเบราว์เซอร์");
     } else {
@@ -128,7 +130,7 @@ function SettingsPage() {
         <section className="space-y-2 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] card-motion">
           <h2 className="flex items-center gap-2 font-semibold"><Bell className="size-4" aria-hidden />การแจ้งเตือนบนเบราว์เซอร์</h2>
           <p className="text-sm text-muted-foreground">
-            แสดงป๊อปอัปเมื่อมีคนกดถูกใจ คอมเมนต์ หรือติดตามคุณ ขณะที่เปิดแอปไว้ในเบราว์เซอร์
+            แสดงป๊อปอัปเมื่อมีคนกดถูกใจ คอมเมนต์ ตอบกลับ ติดตาม หรือส่งข้อความถึงคุณ ขณะที่เปิดแอปไว้ในเบราว์เซอร์
           </p>
           {notifSupported ? (
             <div className="flex items-center justify-between gap-3 pt-1">

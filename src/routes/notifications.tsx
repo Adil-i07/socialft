@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, KeyRound, Sprout, Heart, MessageCircle, Megaphone, Clock } from "lucide-react";
+import { Bell, CheckCircle2, KeyRound, Sprout, ThumbsUp, MessageCircle, Megaphone, Clock, Bookmark, UserPlus } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -74,7 +74,16 @@ function NotificationsPage() {
 
         <div className="space-y-2">
           {items.map((n) => {
-            const Icon = n.type === "like" ? Heart : n.type === "comment" ? MessageCircle : Megaphone;
+            const Icon =
+              n.type === "like"
+                ? ThumbsUp
+                : ["comment", "reply", "message"].includes(n.type)
+                  ? MessageCircle
+                  : n.type === "save"
+                    ? Bookmark
+                    : ["follow", "group_join"].includes(n.type)
+                      ? UserPlus
+                      : Megaphone;
             return (
               <button
                 type="button"

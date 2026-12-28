@@ -9,7 +9,7 @@ export function useRealtime(userId: string | null | undefined) {
 
   useEffect(() => {
     const channel = supabase
-      .channel("fatak-realtime")
+      .channel(`fatak-realtime-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => {
         void qc.invalidateQueries({ queryKey: ["posts"] });
       })
@@ -34,15 +34,15 @@ export function useRealtime(userId: string | null | undefined) {
   useEffect(() => {
     if (!userId) return;
     const channel = supabase
-      .channel(`fatak-notif-${userId}`)
+      .channel(`fatak-notif-${userId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         (payload) => {
           void qc.invalidateQueries({ queryKey: ["notifications"] });
           if (payload.eventType === "INSERT") {
-            const msg = (payload.new as { message?: string }).message;
-            if (msg) showBrowserNotification(msg);
+            const row = payload.new as { id?: string; message?: string };
+            if (row.message) void showBrowserNotification(row.message, row.id);
           }
         },
       )

@@ -34,12 +34,39 @@ export function disableBrowserNotify() {
   }
 }
 
-export function showBrowserNotification(message: string) {
+/** เครื่องนี้เคยเปิด/ปิดการแจ้งเตือน หรือเบราว์เซอร์ตัดสินสิทธิ์ไปแล้วว่าบล็อก */
+export function browserNotifyAsked() {
+  if (Notification.permission === "denied") return true;
+  try {
+    const saved = localStorage.getItem(KEY);
+    // "0" ขณะที่ยังไม่เคยอนุญาต = ยังไม่สำเร็จสักครั้ง ให้ถามอีก
+    return saved === "1" || (saved === "0" && Notification.permission === "granted");
+  } catch {
+    return true;
+  }
+}
+
+export async function showBrowserNotification(message: string, id = "fatak-notif") {
   if (!browserNotifyEnabled()) return;
-  const n = new Notification("Fā Taek Social", { body: message, tag: "fatak-notif" });
-  n.onclick = () => {
-    window.focus();
-    window.location.assign("/notifications");
-    n.close();
-  };
+  const options: NotificationOptions = { body: message, tag: id, icon: "/favicon.png" };
+  try {
+    if ("serviceWorker" in navigator) {
+      await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.ready;
+      await registration.showNotification("Fā Taek Social", options);
+      return;
+    }
+  } catch {
+    /* ใช้วิธีสำรองด้านล่าง */
+  }
+  try {
+    const n = new Notification("Fā Taek Social", options);
+    n.onclick = () => {
+      window.focus();
+      window.location.assign("/notifications");
+      n.close();
+    };
+  } catch {
+    /* เบราว์เซอร์ไม่รองรับ */
+  }
 }
