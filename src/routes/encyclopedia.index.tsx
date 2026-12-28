@@ -75,7 +75,7 @@ function EncyclopediaIndex() {
           <RouteErrorState
             variant="empty"
             title="ยังไม่มีบทความ"
-            description="ลองเปิดสวิตช์ “จัดเก็บเข้าสารานุกรมเสรี” ตอนเขียนโพสต์"
+            description="กดปุ่ม + แล้วเลือก “เขียนบทความ”"
           />
         )}
         {articles.length > 0 && shown.length === 0 && (

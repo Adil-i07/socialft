@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clapperboard, LogIn, Plus, SquarePen, X } from "lucide-react";
+import { BookOpen, Clapperboard, LogIn, Plus, SquarePen, X } from "lucide-react";
 
 import { ComposerDialog } from "@/components/ComposerDialog";
 import { ReelUploader } from "@/components/ReelUploader";
@@ -58,6 +58,15 @@ export function FloatingPostButton() {
                 </ShortcutTooltip>
               }
             />
+            <ShortcutTooltip label="เขียนบทความสารานุกรม" shortcut="createArticle" side="left">
+              <Link
+                to="/create/article"
+                onClick={() => setOpen(false)}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary"
+              >
+                <BookOpen className="mr-2 inline size-4" aria-hidden /> เขียนบทความ
+              </Link>
+            </ShortcutTooltip>
             <ReelUploader
               trigger={
                 <ShortcutTooltip label="อัปโหลดรีล" shortcut="uploadReel" side="left">

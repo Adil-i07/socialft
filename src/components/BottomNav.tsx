@@ -55,6 +55,13 @@ export function BottomNav() {
                 </button>
               }
             />
+            <Link
+              to="/create/article"
+              onClick={() => setPlusOpen(false)}
+              className="block rounded-2xl px-3 py-2 text-sm hover:bg-secondary/80"
+            >
+              <BookOpen className="mr-2 inline size-4" /> เขียนบทความ
+            </Link>
             <ReelUploader
               trigger={
                 <button

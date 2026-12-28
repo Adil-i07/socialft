@@ -21,13 +21,14 @@ export function usePlatform() {
 
 /* ───────────────────────── ตารางคีย์ลัด (ใช้ร่วมกับ Dialog/Tooltip) ───────────────────────── */
 
-export type ShortcutId = "search" | "help" | "back" | "createPost" | "uploadReel" | "profile" | "settings" | "map";
+export type ShortcutId = "search" | "help" | "back" | "createPost" | "createArticle" | "uploadReel" | "profile" | "settings" | "map";
 
 export const SHORTCUT_META: Record<ShortcutId, { label: string; mac: string[]; other: string[] }> = {
   search: { label: "โฟกัสช่องค้นหา", mac: ["/"], other: ["/"] },
   help: { label: "เปิด/ปิดหน้าต่างคีย์ลัด", mac: ["?"], other: ["?"] },
   back: { label: "ปิดหน้าต่าง หรือย้อนกลับ", mac: ["Esc"], other: ["Esc"] },
   createPost: { label: "สร้างโพสต์ใหม่", mac: ["⇧", "⌘", "O"], other: ["Ctrl", "O"] },
+  createArticle: { label: "เขียนบทความสารานุกรม", mac: ["⇧", "⌘", "E"], other: ["Ctrl", "E"] },
   uploadReel: { label: "อัปโหลดรีลสั้น", mac: ["⇧", "⌘", "U"], other: ["Ctrl", "U"] },
   map: { label: "ไปหน้าแผนที่", mac: ["M"], other: ["M"] },
   settings: { label: "ตั้งค่าบัญชี", mac: ["⇧", "⌘", "S"], other: ["Ctrl", "S"] },
@@ -76,19 +77,21 @@ export type Resolved =
   | { kind: "search" }
   | { kind: "map" }
   | { kind: "nav"; index: number } // 0–8
-  | { kind: "combo"; id: "createPost" | "uploadReel" | "profile" | "settings" };
+  | { kind: "combo"; id: "createPost" | "createArticle" | "uploadReel" | "profile" | "settings" };
 
 type KeyLike = Pick<KeyboardEvent, "key" | "code" | "shiftKey" | "ctrlKey" | "metaKey" | "altKey">;
 
-const COMBO_BY_LETTER: Record<string, "createPost" | "uploadReel" | "profile" | "settings"> = {
+const COMBO_BY_LETTER: Record<string, "createPost" | "createArticle" | "uploadReel" | "profile" | "settings"> = {
   s: "settings",
   o: "createPost",
+  e: "createArticle",
   u: "uploadReel",
   p: "profile",
 };
-const COMBO_BY_CODE: Record<string, "createPost" | "uploadReel" | "profile" | "settings"> = {
+const COMBO_BY_CODE: Record<string, "createPost" | "createArticle" | "uploadReel" | "profile" | "settings"> = {
   KeyS: "settings",
   KeyO: "createPost",
+  KeyE: "createArticle",
   KeyU: "uploadReel",
   KeyP: "profile",
 };
@@ -192,6 +195,7 @@ export function useKeyboardShortcuts(options: Options) {
           e.preventDefault(); // กันชนคำสั่งเบราว์เซอร์ (เปิดไฟล์ / ดูซอร์ส / พิมพ์) · ใช้ได้แม้กำลังพิมพ์
           if (isModalOpen()) return;
           if (r.id === "createPost") void go({ to: "/create/post" });
+          else if (r.id === "createArticle") void go({ to: "/create/article" });
           else if (r.id === "uploadReel") void go({ to: "/create/reel" });
           else if (r.id === "settings") void go({ to: "/settings" });
           else if (me) void go({ to: "/profile/$username", params: { username: me.username } });

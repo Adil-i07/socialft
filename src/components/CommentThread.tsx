@@ -2,13 +2,12 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { CornerDownRight, Send, Trash2 } from "lucide-react";
+import { CornerDownRight, Trash2 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
-import { GifImage, GifPicker, splitGif } from "@/components/CommentGif";
+import { CommentBox } from "@/components/CommentBox";
+import { CommentImage, splitImage } from "@/components/CommentImage";
 import { RichHtml } from "@/components/RichHtml";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchComments, type CommentRow } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,13 +25,7 @@ type Props = {
 export function CommentThread({ postId, onChanged, enabled = true, className }: Props) {
   const { profile } = useAuth();
   const qc = useQueryClient();
-  const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
-  const [replyDraft, setReplyDraft] = useState("");
-
-  const [gif, setGif] = useState<string | null>(null);
-  const [replyGif, setReplyGif] = useState<string | null>(null);
-  const withGif = (text: string, g: string | null) => [text.trim(), g && `[gif:${g}]`].filter(Boolean).join("\n");
 
   const { data: comments = [] } = useQuery({
     queryKey: ["comments", postId],
@@ -76,14 +69,7 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
       if (error) throw new Error(error.message);
     },
     onSuccess: (_d, vars) => {
-      if (vars.parentId) {
-        setReplyDraft("");
-        setReplyGif(null);
-        setReplyTo(null);
-      } else {
-        setDraft("");
-        setGif(null);
-      }
+      if (vars.parentId) setReplyTo(null);
       refresh();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -101,6 +87,9 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const send = (content: string, parentId: string | null) =>
+    add.mutateAsync({ content, parentId }).then(() => true, () => false);
+
   const renderItem = (c: CommentRow, depth: number): ReactNode => (
     <div key={c.id} className={depth > 0 ? "ml-6 border-l-2 border-border pl-3" : ""}>
       <div className="rounded-2xl bg-muted px-3 py-2 text-sm animate-fade-in">
@@ -114,18 +103,16 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
             {formatDateTimeFT(c.created_at)}
           </span>
         </div>
-        {splitGif(c.content).text && (
-          <RichHtml className="mt-1 break-words [&_p]:!my-0" html={renderMarkup(splitGif(c.content).text, "ft")} />
+        {splitImage(c.content).text && (
+          <RichHtml className="mt-1 break-words [&_p]:!my-0" html={renderMarkup(splitImage(c.content).text, "ft")} />
         )}
-        {splitGif(c.content).gif && <GifImage value={splitGif(c.content).gif!} />}
+        {splitImage(c.content).image && <CommentImage path={splitImage(c.content).image!} />}
         <div className="mt-1 flex items-center gap-3 text-xs">
           <button
             type="button"
             className="press flex items-center gap-1 font-semibold text-primary-deep hover:underline"
             onClick={() => {
               setReplyTo(replyTo?.id === c.id ? null : c);
-              setReplyDraft("");
-              setReplyGif(null);
             }}
           >
             <CornerDownRight className="size-3.5" /> ตอบกลับ
@@ -143,29 +130,16 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
       </div>
 
       {replyTo?.id === c.id && (
-        <div className="mt-2 ml-6 flex gap-2 animate-fade-in">
-          <Input
+        <div className="mt-2 ml-6 animate-fade-in">
+          <CommentBox
             autoFocus
-            value={replyDraft}
-            maxLength={1000}
+            userId={profile?.id}
+            busy={add.isPending}
             placeholder={`ตอบกลับ ${c.author?.username ?? "ผู้ใช้"}...`}
-            onChange={(e) => setReplyDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter")
-                add.mutate({ content: withGif(replyDraft, replyGif), parentId: c.parent_id ?? c.id });
-            }}
+            onSend={(content) => send(content, c.parent_id ?? c.id)}
           />
-          <GifPicker userId={profile?.id} value={replyGif} onChange={setReplyGif} />
-          <Button
-            size="sm"
-            onClick={() => add.mutate({ content: withGif(replyDraft, replyGif), parentId: c.parent_id ?? c.id })}
-          >
-            <Send className="size-4" /> ส่ง
-          </Button>
         </div>
       )}
-
-      {replyTo?.id === c.id && replyGif && <div className="ml-6"><GifImage value={replyGif} /></div>}
 
       <div className="mt-2 space-y-2">
         {(childrenOf.get(c.id) ?? []).map((child) => renderItem(child, depth + 1))}
@@ -182,21 +156,13 @@ export function CommentThread({ postId, onChanged, enabled = true, className }: 
         {roots.map((c) => renderItem(c, 0))}
       </div>
 
-      {gif && <GifImage value={gif} />}
-      <div className="mt-3 flex gap-2">
-        <Input
-          value={draft}
-          maxLength={1000}
-          placeholder="เขียนความคิดเห็น..."
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") add.mutate({ content: withGif(draft, gif), parentId: null });
-          }}
+      <div className="mt-3">
+        <CommentBox
+          userId={profile?.id}
+          busy={add.isPending}
+          placeholder="เพิ่มความคิดเห็น..."
+          onSend={(content) => send(content, null)}
         />
-        <GifPicker userId={profile?.id} value={gif} onChange={setGif} />
-        <Button size="sm" onClick={() => add.mutate({ content: withGif(draft, gif), parentId: null })}>
-          <Send className="size-4" /> ส่ง
-        </Button>
       </div>
     </div>
   );

@@ -92,6 +92,7 @@ export function ShortcutsDialog({
 
           <Section title="สร้างและบัญชี">
             {row("createPost")}
+            {row("createArticle")}
             {row("uploadReel")}
             {row("profile")}
             {row("settings")}

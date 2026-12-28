@@ -21,6 +21,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport } from './routes/ไว้อาลัย'
+import { Route as CreateArticleRouteImport } from './routes/create.article'
 import { Route as CreatePostRouteImport } from './routes/create.post'
 import { Route as CreateReelRouteImport } from './routes/create.reel'
 import { Route as EncyclopediaIndexRouteImport } from './routes/encyclopedia.index'
@@ -97,6 +98,11 @@ const Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route =
       getParentRoute: () => rootRouteImport,
     } as any,
   )
+const CreateArticleRoute = CreateArticleRouteImport.update({
+  id: '/create/article',
+  path: '/create/article',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreatePostRoute = CreatePostRouteImport.update({
   id: '/create/post',
   path: '/create/post',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
   '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
   '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
   '/create/reel': typeof CreateReelRoute
   '/encyclopedia/$slug': typeof EncyclopediaSlugRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/article'
     | '/create/post'
     | '/create/reel'
     | '/encyclopedia/$slug'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/article'
     | '/create/post'
     | '/create/reel'
     | '/encyclopedia/$slug'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/settings'
     | '/ไว้อาลัย'
+    | '/create/article'
     | '/create/post'
     | '/create/reel'
     | '/encyclopedia/$slug'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
+  CreateArticleRoute: typeof CreateArticleRoute
   CreatePostRoute: typeof CreatePostRoute
   CreateReelRoute: typeof CreateReelRoute
   EncyclopediaSlugRoute: typeof EncyclopediaSlugRoute
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/ไว้อาลัย'
       fullPath: '/ไว้อาลัย'
       preLoaderRoute: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/article': {
+      id: '/create/article'
+      path: '/create/article'
+      fullPath: '/create/article'
+      preLoaderRoute: typeof CreateArticleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create/post': {
@@ -532,6 +552,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route:
     Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route,
+  CreateArticleRoute: CreateArticleRoute,
   CreatePostRoute: CreatePostRoute,
   CreateReelRoute: CreateReelRoute,
   EncyclopediaSlugRoute: EncyclopediaSlugRoute,

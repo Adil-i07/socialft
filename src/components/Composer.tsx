@@ -7,8 +7,6 @@ import { MarkupEditor } from "@/components/MarkupEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { EmbedPreview } from "@/components/EmbedPreview";
 import { toEmbed } from "@/lib/embed";
@@ -25,15 +23,17 @@ export type ComposerHandle = { submit: () => void };
 type ComposerProps = {
   targets?: Target;
   bare?: boolean;
+  /** true = เขียนบทความสารานุกรมเสรี */
+  wiki?: boolean;
   onDone?: () => void;
   /** ซ่อนปุ่มโพสต์ท้ายฟอร์ม (หน้า /create/post วางปุ่มไว้ที่แถบบนแทน และสั่งผ่าน ref.submit()) */
   hideSubmit?: boolean;
-  /** แจ้งสถานะให้หน้าที่ครอบรู้ (กำลังบันทึก / โหมดสารานุกรม) เพื่อแสดงปุ่มภายนอก */
-  onStatusChange?: (s: { busy: boolean; isWiki: boolean }) => void;
+  /** แจ้งสถานะให้หน้าที่ครอบรู้ (กำลังบันทึก) เพื่อแสดงปุ่มภายนอก */
+  onStatusChange?: (s: { busy: boolean }) => void;
 };
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { targets, bare = false, onDone, hideSubmit = false, onStatusChange },
+  { targets, bare = false, wiki: isWiki = false, onDone, hideSubmit = false, onStatusChange },
   ref,
 ) {
   const { profile } = useAuth();
@@ -44,7 +44,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const [mode, setMode] = useState<MarkupMode>("ft");
   const [embed, setEmbed] = useState("");
   const [showEmbed, setShowEmbed] = useState(false);
-  const [isWiki, setIsWiki] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -73,8 +72,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const submitRef = useRef<() => void>(() => {});
   useImperativeHandle(ref, () => ({ submit: () => submitRef.current() }), []);
   useEffect(() => {
-    onStatusChange?.({ busy, isWiki });
-  }, [busy, isWiki, onStatusChange]);
+    onStatusChange?.({ busy });
+  }, [busy, onStatusChange]);
 
   if (!profile) {
     return (
@@ -90,7 +89,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setText("");
     setEmbed("");
     setShowEmbed(false);
-    setIsWiki(false);
     setTitle("");
     setSlug("");
     setFiles([]);
@@ -103,7 +101,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     const media: File[] = [];
     for (const f of picked) {
       if (f.type === "application/pdf" || /\.pdf$/i.test(f.name))
-        toast.warning(`${f.name}: ไฟล์ PDF ให้เปลี่ยนเป็นโพสต์บทความแทน (อัปโหลดได้ที่หน้าสร้างโพสต์)`);
+        toast.warning(`${f.name}: ไฟล์ PDF ให้เปลี่ยนเป็นโพสต์บทความแทน (อัปโหลดได้ที่หน้าเขียนบทความ)`);
       else if (!/^(image|video)\//.test(f.type)) toast.error(`${f.name}: ส่งได้เฉพาะรูปและวิดีโอ`);
       else if (f.size > 50 * 1024 * 1024) toast.error(`${f.name}: ไฟล์ใหญ่เกิน 50MB`);
       else media.push(f);
@@ -281,12 +279,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         ))}
         {files.length > 0 && <span className="text-xs text-muted-foreground">{files.length}/10</span>}
 
-        <div className="ml-auto flex items-center gap-2">
-          <Switch id="wiki" checked={isWiki} onCheckedChange={setIsWiki} />
-          <Label htmlFor="wiki" className="flex items-center gap-1.5 text-sm">
-            <BookOpen className="size-4" /> จัดเก็บเข้าสารานุกรมเสรี
-          </Label>
-        </div>
       </div>
 
       {!hideSubmit && (
