@@ -64,7 +64,7 @@ export function CommentBox({ userId, placeholder, autoFocus, busy, onSend }: Pro
         <input
           autoFocus={autoFocus}
           value={text}
-          maxLength={900}
+          maxLength={750}
           aria-label={placeholder}
           placeholder={placeholder}
           enterKeyHint="send"

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { mediaFileName } from "@/lib/media";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 type Media = { src: string; video: boolean };
@@ -59,7 +60,7 @@ export function ImageZoom({ children, disabled = false }: { children: ReactNode;
     setGallery({ list, i: Math.max(0, nodes.indexOf((tile ?? el) as HTMLElement)) });
   };
 
-  const arrow = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white disabled:opacity-30";
+  const arrow = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white disabled:opacity-30";
 
   return (
     <>
@@ -75,7 +76,12 @@ export function ImageZoom({ children, disabled = false }: { children: ReactNode;
       <Dialog open={!!gallery} onOpenChange={(o) => !o && setGallery(null)}>
         <DialogContent
           data-no-swipe
-          onClick={(e) => e.stopPropagation()}
+          overlayClassName="bg-black/55"
+          onClick={(e) => {
+            e.stopPropagation();
+            // แตะพื้นที่ว่างรอบรูปเพื่อปิด
+            if (!(e.target as Element).closest("img,video,button")) setGallery(null);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") go(-1);
             if (e.key === "ArrowRight") go(1);
@@ -103,15 +109,20 @@ export function ImageZoom({ children, disabled = false }: { children: ReactNode;
             if (dy > 100 && dy > Math.abs(dx)) setGallery(null);
             else if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
           }}
-          className="flex h-dvh w-screen max-w-none touch-none items-center justify-center border-0 bg-black p-4 sm:max-w-none sm:rounded-none [&>button]:top-[calc(env(safe-area-inset-top)+0.75rem)] [&>button]:z-10 [&>button]:rounded-full [&>button]:bg-white/20 [&>button]:p-2 [&>button]:text-white [&>button]:opacity-100"
+          className="flex h-dvh w-screen max-w-none touch-none items-center justify-center border-0 bg-transparent p-4 shadow-none sm:max-w-none sm:rounded-none [&>button]:top-[calc(env(safe-area-inset-top)+0.75rem)] [&>button]:z-10 [&>button]:rounded-full [&>button]:bg-black/60 [&>button]:p-2 [&>button]:text-white [&>button]:opacity-100"
         >
           <DialogTitle className="sr-only">ดูสื่อเต็มจอ</DialogTitle>
           <DialogDescription className="sr-only">ปัดซ้ายขวาหรือกดลูกศรเพื่อเลื่อน กด Esc หรือปัดลงเพื่อปิด</DialogDescription>
-          <div className="flex size-full items-center justify-center" style={{ translate: `0 ${drag}px`, opacity: 1 - Math.min(drag, 300) / 400 }}>
+          <div className="flex size-full flex-col items-center justify-center gap-2" style={{ translate: `0 ${drag}px`, opacity: 1 - Math.min(drag, 300) / 400 }}>
             {media?.video ? (
-              <video key={media.src} src={media.src} controls autoPlay playsInline className="max-h-full max-w-full" />
+              <video key={media.src} src={media.src} controls autoPlay playsInline className="max-h-[80dvh] max-w-full rounded-xl" />
             ) : (
-              media && <img src={media.src} alt="" className="max-h-full max-w-full object-contain" />
+              media && <img src={media.src} alt="" className="max-h-[80dvh] max-w-[min(100%,56rem)] rounded-xl object-contain shadow-2xl" />
+            )}
+            {media && (
+              <p className="max-w-full truncate px-4 text-xs text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">
+                {mediaFileName(media.src)}
+              </p>
             )}
           </div>
           {gallery && gallery.list.length > 1 && (

@@ -1,4 +1,5 @@
-import { MediaCarousel } from "@/components/MediaCarousel";
+import { ImageZoom } from "@/components/ImageZoom";
+import { MediaView } from "@/components/MediaView";
 
 // [gif:...] คือคอมเมนต์เก่า ยังแสดงได้เหมือนเดิม
 const IMG = /\[(?:img|gif):([^\]\s]+)\]|(https:\/\/\S+?\.gif(?:\?\S*)?)(?=\s|$)/i;
@@ -11,7 +12,11 @@ export function splitImage(content: string) {
     : { text: content, image: null };
 }
 
-/** แสดงรูปแบบเดียวกับโพสต์และบทความ (กรอบรูป + กดดูเต็มจอ) */
+/** รูปเล็กเอียงแบบเดียวกับโพสต์และบทความ กดดูเต็มได้ */
 export function CommentImage({ path }: { path: string }) {
-  return <MediaCarousel post={{ media_url: path, media_type: "image" }} />;
+  return (
+    <ImageZoom>
+      <MediaView value={path} type="image" alt="รูปในความคิดเห็น" />
+    </ImageZoom>
+  );
 }

@@ -12,7 +12,11 @@ export async function uploadMedia(file: File, userId: string): Promise<UploadedM
   if (file.size > 50 * 1024 * 1024) throw new Error("ไฟล์ใหญ่เกิน 50MB");
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? (isVideo ? "mp4" : "jpg");
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  // เก็บชื่อไฟล์เดิมไว้ใน path (base64url เพราะ Storage ไม่รับชื่อภาษาไทยตรง ๆ)
+  const stem = Array.from(file.name.replace(/\.[^.]*$/, "")).slice(0, 30).join("");
+  const code = btoa(String.fromCharCode(...new TextEncoder().encode(stem)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const path = `${userId}/${crypto.randomUUID()}/n_${code}.${ext}`;
   const { error } = await supabase.storage
     .from(MEDIA_BUCKET)
     .upload(path, file, { contentType: file.type, upsert: false });
@@ -34,4 +38,17 @@ export async function resolveMediaUrl(value: string | null): Promise<string | nu
   if (error || !data?.signedUrl) return null;
   urlCache.set(value, data.signedUrl);
   return data.signedUrl;
+}
+
+/** ชื่อไฟล์สำหรับแสดงใต้รูป (ไฟล์ที่อัปโหลดก่อนหน้านี้จะได้ชื่อรหัสเดิม) */
+export function mediaFileName(src: string): string {
+  const base = src.split(/[?#]/)[0]!.split("/").pop() ?? "";
+  const m = base.match(/^n_([\w-]*)(\.\w+)$/);
+  if (!m) return base;
+  try {
+    const bin = atob(m[1]!.replace(/-/g, "+").replace(/_/g, "/"));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))) + m[2];
+  } catch {
+    return base;
+  }
 }
