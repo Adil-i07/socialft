@@ -75,7 +75,12 @@ function Slider({ items, start = 0, onOpen, className }: { items: Item[]; start?
         className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((m, i) => (
-          <Slide key={m.path} item={m} active={i === index} onOpen={onOpen && (() => onOpen(i))} />
+          <Slide
+            key={m.path}
+            item={m}
+            active={i === index}
+            {...(onOpen ? { onOpen: () => onOpen(i) } : {})}
+          />
         ))}
       </div>
       {items.length > 1 && (
