@@ -1,3 +1,4 @@
+import { SkeletonVideo } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clapperboard, Play } from "lucide-react";
@@ -27,7 +28,7 @@ function ReelThumb({ id, mediaUrl, author }: { id: string; mediaUrl: string | nu
   className="press relative block h-52 w-32 shrink-0 snap-start overflow-hidden rounded-md border border-border bg-secondary"
     >
       {src && (
-        <video
+        <SkeletonVideo
           src={`${src}#t=0.1`}
           muted
           playsInline

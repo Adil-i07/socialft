@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonVideo } from "@/components/ui/skeleton";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -348,7 +349,7 @@ export const ReelCard = forwardRef<
         }`}
       >
         {hasVideo && url ? (
-          <video
+          <SkeletonVideo
             ref={videoRef}
             src={url}
             loop
@@ -363,9 +364,7 @@ export const ReelCard = forwardRef<
             }}
           />
         ) : hasVideo ? (
-          <div className="flex h-full items-center justify-center text-background">
-            <Loader2 className="size-6 animate-spin" aria-label="กำลังโหลด" />
-          </div>
+          <Skeleton className="h-full w-full rounded-none" />
         ) : (
           <div className="flex h-full items-start justify-center bg-card pb-52 pl-6 pr-20 pt-20 text-card-foreground md:items-center md:px-7 md:pb-40">
             <div className="w-full max-w-sm space-y-4 text-center animate-slide-up md:space-y-5">

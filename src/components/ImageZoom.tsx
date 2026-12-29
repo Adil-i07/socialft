@@ -1,3 +1,4 @@
+import { SkeletonImage, SkeletonVideo } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -115,9 +116,9 @@ export function ImageZoom({ children, disabled = false }: { children: ReactNode;
           <DialogDescription className="sr-only">ปัดซ้ายขวาหรือกดลูกศรเพื่อเลื่อน กด Esc หรือปัดลงเพื่อปิด</DialogDescription>
           <div className="flex size-full flex-col items-center justify-center gap-2" style={{ translate: `0 ${drag}px`, opacity: 1 - Math.min(drag, 300) / 400 }}>
             {media?.video ? (
-              <video key={media.src} src={media.src} controls autoPlay playsInline className="max-h-[80dvh] max-w-full rounded-xl" />
+              <SkeletonVideo loadingClassName="aspect-video w-[min(80vw,56rem)]" key={media.src} src={media.src} controls autoPlay playsInline className="max-h-[80dvh] max-w-full rounded-xl" />
             ) : (
-              media && <img src={media.src} alt="" className="max-h-[80dvh] max-w-[min(100%,56rem)] rounded-xl object-contain shadow-2xl" />
+              media && <SkeletonImage loadingClassName="h-[60dvh] w-[min(80vw,56rem)]" src={media.src} alt="" className="max-h-[80dvh] max-w-[min(100%,56rem)] rounded-xl object-contain shadow-2xl" />
             )}
             {media && (
               <p className="max-w-full truncate px-4 text-xs text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">

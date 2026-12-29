@@ -1,3 +1,5 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
+import { CardGridSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -192,7 +194,7 @@ function EctPage() {
         {/* รายชื่อเพจพรรค */}
         <section className="space-y-3">
           <h2 className="font-semibold">เพจพรรคทั้งหมด ({parties.length})</h2>
-          {isLoading && <p className="text-sm text-muted-foreground">กำลังโหลด…</p>}
+          {isLoading && <CardGridSkeleton />}
           <div className="grid gap-4 sm:grid-cols-2">
             {parties.map((p) => (
               <Link
@@ -202,7 +204,7 @@ function EctPage() {
                 className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] card-motion"
               >
                 {p.campaign_images[0] && (
-                  <img
+                  <SkeletonImage
                     src={p.campaign_images[0]}
                     alt={`รูปหาเสียงพรรค ${p.name}`}
                     loading="lazy"

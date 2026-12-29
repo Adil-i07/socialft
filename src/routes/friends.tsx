@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,16 +28,24 @@ export const Route = createFileRoute("/friends")({
 });
 
 function FollowPage() {
-  const { profile } = useAuth();
+  const { profile, loading: authLoading } = useAuth();
   const qc = useQueryClient();
   const [term, setTerm] = useState("");
   const [found, setFound] = useState<MiniProfile[]>([]);
 
-  const { data: rows = [] } = useQuery({
+  const { data: rows = [], isLoading } = useQuery({
     queryKey: ["follows", profile?.id],
     queryFn: () => fetchFollows(profile!.id),
     enabled: !!profile,
   });
+
+  if (authLoading) {
+    return (
+      <AppShell>
+        <ListSkeleton count={7} />
+      </AppShell>
+    );
+  }
 
   if (!profile) {
     return (
@@ -111,10 +120,10 @@ function FollowPage() {
               <TabsTrigger value="followers" className="flex-1">ผู้ติดตาม {followers.length}</TabsTrigger>
             </TabsList>
             <TabsContent value="following" className="rounded-2xl border border-border bg-card px-3">
-              {following.length === 0 ? <Empty /> : following.map((r) => <Row key={r.id} p={r.followee} />)}
+              {isLoading ? <ListSkeleton /> : following.length === 0 ? <Empty /> : following.map((r) => <Row key={r.id} p={r.followee} />)}
             </TabsContent>
             <TabsContent value="followers" className="rounded-2xl border border-border bg-card px-3">
-              {followers.length === 0 ? <Empty /> : followers.map((r) => <Row key={r.id} p={r.follower} />)}
+              {isLoading ? <ListSkeleton /> : followers.length === 0 ? <Empty /> : followers.map((r) => <Row key={r.id} p={r.follower} />)}
             </TabsContent>
           </Tabs>
         )}

@@ -1,6 +1,6 @@
+import { FormSkeleton } from "@/components/skeletons";
 import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,7 +18,7 @@ function EditRedirect() {
   }, [profile, loading]);
   return (
     <AppShell>
-      <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="กำลังโหลด" />
+      <FormSkeleton />
     </AppShell>
   );
 }

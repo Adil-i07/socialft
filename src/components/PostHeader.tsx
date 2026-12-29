@@ -1,3 +1,4 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -112,7 +113,7 @@ export function PostHeader({ post }: { post: PostRow }) {
         <div className="relative mr-1 shrink-0">
           <span className="grid size-12 place-items-center overflow-hidden rounded-xl bg-secondary">
             {image ? (
-              <img src={image} alt="" className="size-full object-cover" />
+              <SkeletonImage src={image} alt="" className="size-full object-cover" />
             ) : (
               <Icon className="size-6" aria-hidden />
             )}

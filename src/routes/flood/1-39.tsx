@@ -1,6 +1,7 @@
+import { FeedPostSkeleton } from "@/components/skeletons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Waves, Megaphone, Loader2, Search, Sprout } from "lucide-react";
+import { Waves, Megaphone, Search, Sprout } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PostCard } from "@/components/PostCard";
@@ -72,10 +73,7 @@ function FloodPage() {
         </div>
 
         {(profileLoading || postsLoading) && (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            กำลังโหลดข้อมูล…
-          </p>
+          <FeedPostSkeleton count={2} />
         )}
 
         {!profileLoading && !profile && (

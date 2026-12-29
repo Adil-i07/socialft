@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 
@@ -32,6 +33,7 @@ function CalendarFtPage() {
   const router = useRouter();
   const navigate = useNavigate();
   const [src, setSrc] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
   // อ่าน #hash จาก URL ตอนเปิดหน้า (ลิงก์ที่แชร์มา) แล้วส่งต่อให้ iframe
   useEffect(() => {
@@ -85,13 +87,15 @@ function CalendarFtPage() {
   return (
     <AppShell immersive fullBleed onSearch={searchCalendar}>
       {/* ดึงขึ้นไปใต้แถบบน (สูง 3.5rem) ให้ปฏิทินเต็มจอ แถบหลักลอยอยู่ข้างบน */}
-      <div className="-mt-14 h-dvh">
+      <div className="relative -mt-14 h-dvh">
+        {!ready && <Skeleton className="absolute inset-0 rounded-none" />}
         {src && (
           <iframe
             ref={frameRef}
+            onLoad={() => setReady(true)}
             src={src}
             title="ปฏิทินศักราชฝาแตก (ฝ.ต.)"
-            className="block h-full w-full border-0 bg-background"
+            className={`relative block h-full w-full border-0 ${ready ? "bg-background" : "opacity-0"}`}
           />
         )}
       </div>

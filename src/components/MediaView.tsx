@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonImage, SkeletonVideo } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { resolveMediaUrl } from "@/lib/media";
@@ -11,7 +12,8 @@ export function MediaView({
   type: string | null;
   alt?: string;
 }) {
-  const [url, setUrl] = useState<string | null>(null);
+  // undefined = กำลังขอลิงก์ · null = ไม่มี/ขอไม่สำเร็จ
+  const [url, setUrl] = useState<string | null | undefined>(undefined);
 
   const [playing, setPlaying] = useState(false);
 
@@ -23,11 +25,12 @@ export function MediaView({
     };
   }, [value]);
 
-  if (!value || !url) return null;
+  if (!value || url === null) return null;
+  if (url === undefined) return <Skeleton className="mt-3 aspect-video w-full rounded-2xl" />;
 
   if (type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url)) {
     if (playing)
-      return <video src={url} controls autoPlay playsInline className="mt-3 w-full rounded-2xl border border-border bg-muted" />;
+      return <SkeletonVideo src={url} controls autoPlay playsInline className="mt-3 w-full rounded-2xl border border-border bg-muted" />;
     // ยังไม่เล่น: แสดงไอคอน play แทนกรอบดำ (ใน ImageZoom กดแล้วเปิดเต็มจอ)
     return (
       <button
@@ -49,7 +52,8 @@ export function MediaView({
   }
 
   return (
-    <img
+    <SkeletonImage
+      loadingClassName="aspect-video"
       src={url}
       alt={alt}
       loading="lazy"

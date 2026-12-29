@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ function GroupsPage() {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
 
-  const { data: groups = [] } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
+  const { data: groups = [], isLoading } = useQuery({ queryKey: ["groups"], queryFn: fetchGroups });
 
   const create = async () => {
     if (!profile) { toast.error("กรุณาเข้าสู่ระบบ"); return; }
@@ -162,7 +163,9 @@ function GroupsPage() {
           })}
         </div>
 
-        {groups.length === 0 && (
+        {isLoading && <CardGridSkeleton />}
+
+        {!isLoading && groups.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             ยังไม่มีกลุ่ม สร้างกลุ่มแรกของชุมชนกันเลย

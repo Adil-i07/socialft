@@ -1,3 +1,4 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus, Plus, Trash2, Vote } from "lucide-react";
@@ -243,7 +244,7 @@ export function EctPartyForm({ userId, initial, onSaved, onCancel }: Props) {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {images.map((url) => (
               <div key={url} className="relative overflow-hidden rounded-2xl border border-border">
-                <img src={url} alt="รูปหาเสียง" loading="lazy" className="aspect-square w-full object-cover" />
+                <SkeletonImage src={url} alt="รูปหาเสียง" loading="lazy" className="aspect-square w-full object-cover" />
                 <button
                   type="button"
                   aria-label="ลบรูป"

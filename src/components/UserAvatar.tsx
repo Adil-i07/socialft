@@ -1,3 +1,4 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
 import type { ReactNode } from "react";
 import { User } from "lucide-react";
 import { useMediaUrl } from "@/hooks/useMediaUrl";
@@ -21,11 +22,11 @@ export function UserAvatar({
   const url = useMediaUrl(value);
   const avatar = (
     <span
-      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-secondary ${className}`}
+      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-secondary ${url === undefined ? "skeleton-bone" : ""} ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.5 }}
       aria-hidden
     >
-      {url ? <img src={url} alt="" className="size-full object-cover" /> : (fallback ?? <User className="size-[55%]" />)}
+      {url ? <SkeletonImage src={url} alt="" className="size-full object-cover" /> : url === undefined ? null : (fallback ?? <User className="size-[55%]" />)}
     </span>
   );
   if (!status) return avatar;
@@ -56,10 +57,11 @@ export function CoverBanner({
       // ใช้ cn (tailwind-merge) เพื่อให้ className ที่ส่งเข้ามา เช่น h-44 ทับค่าเริ่มต้น h-40 ได้
       className={cn(
         "h-40 w-full overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/30 to-accent",
+        url === undefined && "skeleton-bone",
         className,
       )}
     >
-      {url && <img src={url} alt="" className="size-full object-cover" />}
+      {url && <SkeletonImage src={url} alt="" className="size-full object-cover" />}
     </div>
   );
 }

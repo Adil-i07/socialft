@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle2, KeyRound, Sprout, ThumbsUp, MessageCircle, Megaphone, Clock, Bookmark, UserPlus } from "lucide-react";
@@ -28,10 +29,10 @@ export const Route = createFileRoute("/notifications")({
 });
 
 function NotificationsPage() {
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const qc = useQueryClient();
   const router = useRouter();
-  const { data: items = [] } = useQuery({
+  const { data: items = [], isLoading } = useQuery({
     queryKey: ["notifications"],
     queryFn: fetchNotifications,
     enabled: !!session,
@@ -58,14 +59,16 @@ function NotificationsPage() {
           </Button>
         </div>
 
-        {!session && (
+        {(authLoading || isLoading) && <ListSkeleton count={6} />}
+
+        {!authLoading && !session && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <KeyRound className="size-6" aria-hidden />
             เข้าสู่ระบบเพื่อดูการแจ้งเตือนของคุณ
           </div>
         )}
 
-        {session && items.length === 0 && (
+        {session && !isLoading && items.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             ยังไม่มีการแจ้งเตือน

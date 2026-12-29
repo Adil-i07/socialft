@@ -1,3 +1,4 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImageIcon, Trash2, Upload } from "lucide-react";
@@ -52,9 +53,9 @@ export function ImageUploadField({
       </div>
       {url &&
         (preview === "avatar" ? (
-          <img src={url} alt="" className="size-20 rounded-full border border-border object-cover" />
+          <SkeletonImage src={url} alt="" className="size-20 rounded-full border border-border object-cover" />
         ) : (
-          <img src={url} alt="" className="h-28 w-full rounded-2xl border border-border object-cover" />
+          <SkeletonImage src={url} alt="" className="h-28 w-full rounded-2xl border border-border object-cover" />
         ))}
       <input
         ref={inputRef}

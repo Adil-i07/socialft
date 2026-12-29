@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ export function LikersButton({ userIds }: { userIds: string[] }) {
         <ThumbsUp className="size-4" fill="currentColor" aria-hidden />
       </button>
       <AdaptiveDialog open={open} onOpenChange={setOpen} title={`ถูกใจ ${userIds.length} คน`}>
-        {isPending && <p className="text-sm text-muted-foreground">กำลังโหลด…</p>}
+        {isPending && <ListSkeleton count={4} />}
         {isError && <p className="text-sm text-destructive">โหลดรายชื่อไม่สำเร็จ ลองเปิดใหม่อีกครั้ง</p>}
         <ul className="max-h-[60vh] space-y-3 overflow-y-auto">
           {data?.map((user) => (

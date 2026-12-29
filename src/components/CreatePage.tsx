@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/skeletons";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ export function CreatePage({ wiki = false }: { wiki?: boolean }) {
   if (loading) {
     return (
       <AppShell showFloatingPostButton={false}>
-        <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="กำลังโหลด" />
+        <FormSkeleton />
       </AppShell>
     );
   }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
 
@@ -477,12 +478,90 @@ export function SettingsSkeleton() {
   );
 }
 
-/** ใช้ระหว่างรอเปลี่ยนหน้า */
+/** แถวรายชื่อ: เพื่อน · คนถูกใจ · แจ้งเตือน · แชต · ผลค้นหา */
+export function ListSkeleton({ count = 5, className }: { count?: number; className?: string }) {
+  return (
+    <Status label="กำลังโหลดรายการ" className={cn("space-y-1", className)}>
+      {times(count).map((i) => (
+        <div key={i} className="flex items-center gap-3 px-1 py-2.5">
+          <Bone className="size-10 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Bone className={cn("h-3.5 rounded", NAME_W[i % NAME_W.length])} />
+            <Bone className="h-3 w-2/3 rounded" />
+          </div>
+        </div>
+      ))}
+    </Status>
+  );
+}
+
+/** การ์ดเพจ / กลุ่ม / พรรค (ปก + อวาตาร์ + ข้อความ) */
+export function CardGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <Status label="กำลังโหลดรายการ" className="grid gap-4 sm:grid-cols-2">
+      {times(count).map((i) => (
+        <div key={i} className="skeleton-surface space-y-3 rounded-3xl border p-5">
+          <Bone className="h-28 w-full rounded-2xl" />
+          <Bone className="h-5 w-1/2 rounded" />
+          <Bone className="h-3.5 w-full rounded" />
+          <Bone className="h-8 w-24 rounded-lg" />
+        </div>
+      ))}
+    </Status>
+  );
+}
+
+/** หน้าเพจเดี่ยว: ปก + อวาตาร์ + โพสต์ */
+export function CommunityPageSkeleton() {
+  return (
+    <Status label="กำลังโหลดเพจ" className={cn("space-y-4", MOBILE_CLEARANCE)}>
+      <Bone className="h-40 w-full rounded-3xl" />
+      <Bone className="size-20 rounded-full" />
+      <Bone className="h-6 w-48 rounded" />
+      <Bone className="h-3.5 w-2/3 rounded" />
+      <FeedPostSkeleton count={2} showBadge={false} />
+    </Status>
+  );
+}
+
+/** หน้าสร้างโพสต์ / บทความ / รีล / แก้โปรไฟล์ */
+export function FormSkeleton() {
+  return (
+    <Status label="กำลังโหลดแบบฟอร์ม" className={cn("space-y-4", MOBILE_CLEARANCE)}>
+      <Bone className="h-9 w-48 rounded" />
+      <Bone className="h-11 w-full rounded-xl" />
+      <Bone className="h-48 w-full rounded-2xl" />
+      <Bone className="ml-auto h-10 w-28 rounded-lg" />
+    </Status>
+  );
+}
+
+function PageShape({ path }: { path: string }) {
+  if (path === "/") return <FeedPostSkeleton />;
+  if (path === "/reels")
+    return (
+      <div className="h-[75dvh]">
+        <ReelSkeleton />
+      </div>
+    );
+  if (path === "/map" || path === "/calendarft") return <Bone className="h-[80dvh] w-full rounded-2xl" />;
+  if (path === "/encyclopedia") return <EncyclopediaSkeleton />;
+  if (path === "/settings") return <SettingsSkeleton />;
+  if (path.startsWith("/profile/") && path !== "/profile/edit") return <ProfileSkeleton />;
+  if (path.startsWith("/create/") || path === "/profile/edit" || path === "/auth") return <FormSkeleton />;
+  if (["/pages", "/pages/ect", "/groups", "/my-communities"].includes(path)) return <CardGridSkeleton />;
+  if (path.startsWith("/pages/")) return <CommunityPageSkeleton />;
+  if (["/friends", "/messages", "/notifications"].includes(path)) return <ListSkeleton count={7} />;
+  return <FeedPostSkeleton count={2} />;
+}
+
+/** ใช้ระหว่างรอเปลี่ยนหน้า: เลือกโครงตาม URL ปลายทาง */
 export function PageSkeleton() {
+  const path = useRouterState({ select: (s) => s.location.pathname.replace(/(.)\/$/, "$1") });
   return (
     <div className={cn("mx-auto min-h-dvh w-full max-w-2xl space-y-4 p-4", MOBILE_CLEARANCE)}>
       <Bone className="h-9 w-40 rounded" />
-      <FeedPostSkeleton count={2} />
+      <PageShape path={path} />
     </div>
   );
 }

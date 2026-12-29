@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,7 +49,7 @@ function PagesPage() {
   const [category, setCategory] = useState("");
   const [desc, setDesc] = useState("");
 
-  const { data: pages = [] } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
+  const { data: pages = [], isLoading } = useQuery({ queryKey: ["pages"], queryFn: fetchPages });
 
   const onNameChange = (v: string) => {
     setName(v);
@@ -181,7 +182,9 @@ function PagesPage() {
           ))}
         </div>
 
-        {pages.length === 0 && (
+        {isLoading && <CardGridSkeleton />}
+
+        {!isLoading && pages.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
             <Sprout className="size-6" aria-hidden />
             ยังไม่มีเพจ สร้างเพจแรกกันเลย

@@ -1,3 +1,4 @@
+import { SkeletonImage, SkeletonVideo } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
@@ -32,9 +33,9 @@ function Slide({ item, active, onOpen }: { item: Item; active: boolean; onOpen?:
       {!url ? (
         <span aria-hidden className="skeleton-bone block size-full" />
       ) : isVideo ? (
-        <video ref={video} src={url} controls playsInline preload="metadata" className="size-full object-contain" />
+        <SkeletonVideo ref={video} src={url} controls playsInline preload="metadata" className="size-full object-contain" />
       ) : (
-        <img src={url} alt="สื่อประกอบโพสต์" loading="lazy" onClick={onOpen} className={cn("size-full object-contain", onOpen && "cursor-zoom-in")} />
+        <SkeletonImage src={url} alt="สื่อประกอบโพสต์" loading="lazy" onClick={onOpen} className={cn("size-full object-contain", onOpen && "cursor-zoom-in")} />
       )}
       {url && isVideo && onOpen && (
         <button type="button" aria-label="ดูเต็มจอ" onClick={onOpen} className="absolute left-2 top-2 rounded-full bg-black/50 p-2 text-white">

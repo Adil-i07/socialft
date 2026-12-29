@@ -1,3 +1,4 @@
+import { SkeletonImage, SkeletonVideo } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -98,9 +99,9 @@ function ReelTile({ reel }: { reel: PostRow }) {
         {!url ? (
           <Clapperboard className="size-8 text-primary-deep" aria-hidden />
         ) : reel.media_type === "image" ? (
-          <img src={url} alt="" loading="lazy" className="size-full object-cover" />
+          <SkeletonImage src={url} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          <video src={`${url}#t=0.1`} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover" />
+          <SkeletonVideo src={`${url}#t=0.1`} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover" />
         )}
       </button>
       <div className="mt-2 flex items-start gap-1">

@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Megaphone, Newspaper, Sprout, Tag } from "lucide
 import { AppShell } from "@/components/AppShell";
 import { CommunityMedia } from "@/components/CommunityMedia";
 import { CommunityEditor } from "@/components/CommunityEditor";
-import { FeedPostSkeleton } from "@/components/skeletons";
+import { CommunityPageSkeleton, FeedPostSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -96,7 +96,7 @@ function PageDetail() {
   if (pageQ.isLoading) {
     return (
       <AppShell>
-        <p className="p-10 text-center text-muted-foreground">กำลังโหลด…</p>
+        <CommunityPageSkeleton />
       </AppShell>
     );
   }

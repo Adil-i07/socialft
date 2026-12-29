@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/messages")({
 });
 
 function MessagesPage() {
-  const { profile } = useAuth();
+  const { profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { c: activeId } = Route.useSearch();
@@ -49,13 +50,13 @@ function MessagesPage() {
   const [found, setFound] = useState<MiniProfile[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const { data: conversations = [] } = useQuery({
+  const { data: conversations = [], isLoading: conversationsLoading } = useQuery({
     queryKey: ["conversations", profile?.id],
     queryFn: () => fetchConversations(profile!.id),
     enabled: !!profile,
   });
 
-  const { data: messages = [] } = useQuery({
+  const { data: messages = [], isLoading: messagesLoading } = useQuery({
     queryKey: ["messages", activeId],
     queryFn: () => fetchMessages(activeId!),
     enabled: !!activeId,
@@ -100,6 +101,14 @@ function MessagesPage() {
     }, 250);
     return () => clearTimeout(t);
   }, [term, profile]);
+
+  if (authLoading) {
+    return (
+      <AppShell>
+        <ListSkeleton count={7} />
+      </AppShell>
+    );
+  }
 
   if (!profile) {
     return (
@@ -179,7 +188,9 @@ function MessagesPage() {
               </div>
             )}
 
-            {conversations.length === 0 && (
+            {conversationsLoading && <ListSkeleton count={4} />}
+
+            {!conversationsLoading && conversations.length === 0 && (
               <p className="flex items-center gap-1.5 p-3 text-sm text-muted-foreground">
                 <Sprout className="size-4" aria-hidden />
                 ยังไม่มีบทสนทนา ลองค้นหาเพื่อนด้านบน
@@ -236,7 +247,8 @@ function MessagesPage() {
                 </header>
 
                 <div className="flex-1 space-y-2 overflow-y-auto p-4" style={{ maxHeight: "24rem" }}>
-                  {messages.length === 0 && (
+                  {messagesLoading && <ListSkeleton count={4} />}
+                  {!messagesLoading && messages.length === 0 && (
                     <p className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
                       <Hand className="size-4" aria-hidden />
                       ยังไม่มีข้อความ ทักทายกันก่อนเลย

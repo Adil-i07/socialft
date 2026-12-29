@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/skeletons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,7 +9,6 @@ import {
   FileText,
   FolderKanban,
   KeyRound,
-  Loader2,
   Megaphone,
   Pencil,
   RefreshCw,
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/my-communities")({
 });
 
 function MyCommunitiesPage() {
-  const { profile } = useAuth();
+  const { profile, loading: authLoading } = useAuth();
   const {
     data: communities = [],
     isLoading,
@@ -58,6 +58,14 @@ function MyCommunitiesPage() {
     queryFn: () => fetchMyCommunities(profile!.id),
     enabled: !!profile,
   });
+
+  if (authLoading) {
+    return (
+      <AppShell>
+        <CardGridSkeleton />
+      </AppShell>
+    );
+  }
 
   if (!profile) {
     return (
@@ -110,9 +118,7 @@ function MyCommunitiesPage() {
         </div>
 
         {isLoading && (
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> กำลังโหลด...
-          </p>
+          <CardGridSkeleton />
         )}
 
         {isError && (

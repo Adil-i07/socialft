@@ -1,6 +1,7 @@
+import { FeedPostSkeleton } from "@/components/skeletons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PostCard } from "@/components/PostCard";
@@ -41,10 +42,7 @@ function PostPage() {
           </Button>
         </Link>
         {isLoading && (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            กำลังโหลด...
-          </p>
+          <FeedPostSkeleton count={1} />
         )}
         {!isLoading && !post && (
           <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">

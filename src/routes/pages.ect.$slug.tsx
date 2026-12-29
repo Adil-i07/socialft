@@ -1,3 +1,5 @@
+import { SkeletonImage } from "@/components/ui/skeleton";
+import { CommunityPageSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -55,7 +57,7 @@ function EctPartyPage() {
   if (isLoading) {
     return (
       <AppShell>
-        <p className="p-10 text-center text-muted-foreground">กำลังโหลด…</p>
+        <CommunityPageSkeleton />
       </AppShell>
     );
   }
@@ -106,7 +108,7 @@ function EctPartyPage() {
 
         <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
           {hero && (
-            <img
+            <SkeletonImage
               src={hero}
               alt={`รูปหาเสียงพรรค ${party.name}`}
               className="aspect-video w-full object-cover"
@@ -198,7 +200,7 @@ function EctPartyPage() {
             <h2 className="font-semibold">รูปหาเสียง</h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {gallery.map((url) => (
-                <img
+                <SkeletonImage
                   key={url}
                   src={url}
                   alt={`รูปหาเสียงพรรค ${party.name}`}

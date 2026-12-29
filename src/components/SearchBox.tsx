@@ -1,7 +1,8 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, FileText, Loader2, Megaphone, Search, Sprout, User, Users } from "lucide-react";
+import { BookOpen, FileText, Megaphone, Search, Sprout, User, Users } from "lucide-react";
 
 import { globalSearch } from "@/lib/queries";
 
@@ -71,9 +72,7 @@ export function SearchBox({
       {open && term.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] animate-fade-in">
           {isFetching && (
-            <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> กำลังค้นหา…
-            </p>
+            <ListSkeleton count={3} />
           )}
           {!isFetching && total === 0 && (
             <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -146,7 +147,7 @@ function CollapsedRail({
             <>
               <FlyoutHeader>การติดตาม</FlyoutHeader>
               {!hasSession && <p className="px-2.5 py-2 text-sm text-muted-foreground">เข้าสู่ระบบเพื่อดูคนที่คุณติดตาม</p>}
-              {hasSession && following.isLoading && <p className="px-2.5 py-2 text-sm text-muted-foreground">กำลังโหลด…</p>}
+              {hasSession && following.isLoading && <ListSkeleton count={3} />}
               {hasSession && !following.isLoading && list.length === 0 && (
                 <p className="px-2.5 py-2 text-sm text-muted-foreground">ยังไม่ได้ติดตามใคร</p>
               )}
@@ -282,7 +283,7 @@ export function NavTree({
 
       <TreeGroup icon={UserRoundCheck} label="การติดตาม" active={pathname.startsWith("/friends")} size={size}>
         {!hasSession && <p className="px-3 py-2 text-sm text-muted-foreground">เข้าสู่ระบบเพื่อดูคนที่คุณติดตาม</p>}
-        {hasSession && following.isLoading && <p className="px-3 py-2 text-sm text-muted-foreground">กำลังโหลด…</p>}
+        {hasSession && following.isLoading && <ListSkeleton count={3} />}
         {hasSession && !following.isLoading && list.length === 0 && (
           <p className="px-3 py-2 text-sm text-muted-foreground">ยังไม่ได้ติดตามใคร</p>
         )}

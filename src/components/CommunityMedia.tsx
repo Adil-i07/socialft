@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonImage } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Image as ImageIcon, Pencil, X } from "lucide-react";
@@ -49,7 +50,9 @@ export function CommunityMedia({
       <div className="relative">
         <div className="h-28 w-full overflow-hidden rounded-2xl border border-border bg-secondary">
           {cover ? (
-            <img src={cover} alt="" className="h-full w-full object-cover" />
+            <SkeletonImage src={cover} alt="" className="h-full w-full object-cover" />
+          ) : cover === undefined ? (
+            <Skeleton className="h-full w-full" />
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground" aria-hidden>
               <ImageIcon className="size-8" />
@@ -58,7 +61,9 @@ export function CommunityMedia({
         </div>
         <div className="absolute -bottom-5 left-4 flex size-14 items-center justify-center overflow-hidden rounded-full border-2 border-card bg-card shadow">
           {avatar ? (
-            <img src={avatar} alt="" className="h-full w-full object-cover" />
+            <SkeletonImage src={avatar} alt="" className="h-full w-full object-cover" />
+          ) : avatar === undefined ? (
+            <Skeleton className="h-full w-full rounded-full" />
           ) : (
             <ImageIcon className="size-6 text-muted-foreground" aria-hidden />
           )}

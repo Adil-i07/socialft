@@ -1,3 +1,4 @@
+import { SkeletonVideo } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Volume2, VolumeX } from "lucide-react";
@@ -57,7 +58,7 @@ function MourningPage() {
           </div>
 
           <div className="mx-4 overflow-hidden rounded-2xl border border-border bg-foreground sm:mx-8">
-            <video
+            <SkeletonVideo
               ref={videoRef}
               aria-label="วิดีโอไว้อาลัย"
               className="aspect-[32/15] w-full object-contain"

@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/skeletons";
 import { useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ function CreateReelPage() {
   if (loading) {
     return (
       <AppShell showFloatingPostButton={false}>
-        <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="กำลังโหลด" />
+        <FormSkeleton />
       </AppShell>
     );
   }

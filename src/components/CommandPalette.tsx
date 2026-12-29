@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -333,9 +334,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           <div className={cn("p-1.5 sm:max-h-[min(50dvh,24rem)] sm:min-h-16 sm:overflow-y-auto", !hasQuery && "grid grid-cols-2 sm:block")}>
             {hasQuery && !searching && <p className="p-3 text-sm text-muted-foreground">พิมพ์อย่างน้อย 2 ตัวอักษร</p>}
             {loading && (
-              <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden /> กำลังค้นหา…
-              </p>
+              <ListSkeleton count={3} className="col-span-2" />
             )}
             {empty && (
               <p className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
