@@ -139,7 +139,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       // ยังไม่พิมพ์: ทางลัดไปยังหน้าหลัก (แสดงเลขคีย์ลัด 1–9)
       for (const n of MAIN_NAV) {
         items.push({
-          id: `go-${n.to}`, section: "go", label: n.label, icon: n.icon, keys: [n.key],
+          id: `go-${n.to}`, section: "go", label: n.label, icon: n.icon, ...(n.key ? { keys: [n.key] } : {}),
           run: () => void navigate({ to: n.to }),
         });
       }

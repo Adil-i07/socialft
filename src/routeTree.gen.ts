@@ -20,6 +20,7 @@ import { Route as MyCommunitiesRouteImport } from './routes/my-communities'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SgcRouteImport } from './routes/sgc'
 import { Route as Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618RouteImport } from './routes/ไว้อาลัย'
 import { Route as CreateArticleRouteImport } from './routes/create.article'
 import { Route as CreatePostRouteImport } from './routes/create.post'
@@ -88,6 +89,11 @@ const ReelsRoute = ReelsRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SgcRoute = SgcRouteImport.update({
+  id: '/sgc',
+  path: '/sgc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route =
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/sgc': typeof SgcRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/sgc': typeof SgcRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/reels': typeof ReelsRoute
   '/settings': typeof SettingsRoute
+  '/sgc': typeof SgcRoute
   '/ไว้อาลัย': typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   '/create/article': typeof CreateArticleRoute
   '/create/post': typeof CreatePostRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/sgc'
     | '/ไว้อาลัย'
     | '/create/article'
     | '/create/post'
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/sgc'
     | '/ไว้อาลัย'
     | '/create/article'
     | '/create/post'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reels'
     | '/settings'
+    | '/sgc'
     | '/ไว้อาลัย'
     | '/create/article'
     | '/create/post'
@@ -342,6 +354,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ReelsRoute: typeof ReelsRoute
   SettingsRoute: typeof SettingsRoute
+  SgcRoute: typeof SgcRoute
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route: typeof Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route
   CreateArticleRoute: typeof CreateArticleRoute
   CreatePostRoute: typeof CreatePostRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sgc': {
+      id: '/sgc'
+      path: '/sgc'
+      fullPath: '/sgc'
+      preLoaderRoute: typeof SgcRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ไว้อาลัย': {
@@ -550,6 +570,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ReelsRoute: ReelsRoute,
   SettingsRoute: SettingsRoute,
+  SgcRoute: SgcRoute,
   Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route:
     Char3652Char3623Char3657Char3629Char3634Char3621Char3633Char3618Route,
   CreateArticleRoute: CreateArticleRoute,

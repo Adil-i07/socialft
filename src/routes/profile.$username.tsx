@@ -21,6 +21,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { ProfileFieldsEditor, type ProfileFields } from "@/components/ProfileFieldsEditor";
 import { ProfilePosts, ProfileReels, useProfileIndex } from "@/components/ProfileContent";
+import { CardGrid } from "@/components/SgcCards";
 import { RouteErrorState } from "@/components/RouteErrorState";
 import { MOBILE_CLEARANCE, ProfileSkeleton } from "@/components/skeletons";
 import { CoverBanner, UserAvatar } from "@/components/UserAvatar";
@@ -538,6 +539,12 @@ function ProfilePage() {
             >
               รีล {reelsOnly.length}
             </TabsTrigger>
+            <TabsTrigger
+              value="sgc"
+              className="rounded-none border-b-2 border-transparent px-1 pb-3 text-base shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:shadow-none"
+            >
+              ส.ค.ส.
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="posts" className="pt-4">
             {postIndex.data ? (
@@ -556,6 +563,9 @@ function ProfilePage() {
             ) : (
               <ProfileSkeleton />
             )}
+          </TabsContent>
+          <TabsContent value="sgc" className="pt-4">
+            <CardGrid key={user.id} personId={user.id} />
           </TabsContent>
         </Tabs>
       </div>

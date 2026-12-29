@@ -101,7 +101,7 @@ function CollapsedRail({
         className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {MAIN_NAV.map((item) => (
-          <ShortcutTooltip key={item.to} label={item.label} keys={[item.key]} side="right">
+          <ShortcutTooltip key={item.to} label={item.label} keys={item.key ? [item.key] : []} side="right">
             <Link to={item.to} aria-label={item.label} className={railItem(isNavActive(item.to, pathname))}>
               <item.icon className="size-6" aria-hidden />
               <span>{item.short}</span>
